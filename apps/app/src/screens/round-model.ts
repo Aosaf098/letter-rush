@@ -1,0 +1,37 @@
+import type { Category } from "@letter-rush/game-core";
+import type { Answers, CurrentRound } from "@letter-rush/protocol";
+import { wholeSeconds } from "../logic/clock";
+import { CATEGORY_LABEL } from "../logic/wording";
+
+/** One answer row per category the host chose, in the game's order. */
+export function rowsFor(categories: readonly Category[]) {
+  return categories.map((category) => ({ category, label: CATEGORY_LABEL[category] }));
+}
+
+/** When the round really ends: the countdown or the round timer, whichever is first. */
+export function displayEnd(current: Pick<CurrentRound, "endsAt" | "countdown">): number {
+  return current.countdown ? Math.min(current.endsAt, current.countdown.endsAt) : current.endsAt;
+}
+
+/** "Lina is done." / "You're done." + "The round ends in 7 seconds." */
+export function bannerText(
+  countdown: NonNullable<CurrentRound["countdown"]>,
+  nameOf: (seatId: string) => string,
+  you: string,
+  msLeft: number,
+): { who: string; rest: string } {
+  const seconds = wholeSeconds(msLeft);
+  return {
+    who: countdown.bySeatId === you ? "You're done." : `${nameOf(countdown.bySeatId)} is done.`,
+    rest: `The round ends in ${seconds} ${seconds === 1 ? "second" : "seconds"}.`,
+  };
+}
+
+/** Share of the round timer left, 0 to 1, for the progress bar. */
+export function progress(msLeft: number, timerSeconds: number): number {
+  return Math.min(1, Math.max(0, msLeft / (timerSeconds * 1000)));
+}
+
+export function canPressDone(answers: Answers, categories: readonly Category[]): boolean {
+  return categories.every((c) => (answers[c] ?? "").trim() !== "");
+}

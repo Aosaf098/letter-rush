@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { useGame } from "../state/game-context";
 import { useTheme } from "../theme/theme";
 import { Lobby } from "./Lobby";
+import { Round } from "./Round";
 
 /** /room/CODE: shows the screen for the room's phase, or Reconnecting while offline. */
 export function GameScreen() {
@@ -24,6 +25,9 @@ export function GameScreen() {
   switch (state.snapshot.phase) {
     case "lobby":
       return <Lobby state={state} />;
+    case "playing":
+      if (state.snapshot.current) return <Round key={state.snapshot.current.round} state={state} />;
+      return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
     default:
       return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   }
