@@ -10,6 +10,7 @@ import {
 } from "@letter-rush/game-core";
 import {
   ANSWER_GRACE_MS,
+  COUNTDOWN_SECONDS,
   MIN_PLAYERS,
   RESULTS_SECONDS,
   type Ack,
@@ -151,6 +152,7 @@ export class Room {
     if (!seat || !seat.connected) return;
     this.seats.setConnected(playerId, false);
     this.deps.outbox.toAll("room:player-connection", { playerId, connected: false });
+    this.endRoundIfAllDone();
   }
 
   // ---- lobby ----
@@ -193,6 +195,40 @@ export class Room {
     const open = this.openRoundFor(playerId, rawRound, rawAnswers);
     if (!open.ok) return open;
     open.current.answers.set(playerId, open.answers);
+    return { ok: true };
+  }
+
+  /**
+   * Stores the answers and, if every chosen category is filled in, locks them.
+   * The first Done starts the countdown; when every connected player is Done
+   * the round is scored at once.
+   */
+  done(playerId: string, rawRound: unknown, rawAnswers: unknown): Ack {
+    const open = this.openRoundFor(playerId, rawRound, rawAnswers);
+    if (!open.ok) return open;
+    const { current, answers } = open;
+    current.answers.set(playerId, answers);
+    const categories = this.game!.settings.categories;
+    if (!categories.every((c) => (answers[c] ?? "").trim() !== "")) {
+      return { ok: false, error: "not-all-filled" };
+    }
+    current.done.add(playerId);
+    if (current.countdown === null) {
+      const now = Date.now();
+      const endsAt = Math.min(now + this.ms(COUNTDOWN_SECONDS * 1000), current.endsAt);
+      current.countdown = { byPlayerId: playerId, endsAt };
+      this.cancel(current.scoreTimer);
+      current.scoreTimer = this.later(endsAt + this.ms(ANSWER_GRACE_MS) - now, () =>
+        this.scoreCurrent(),
+      );
+      this.deps.outbox.toAll("round:countdown", {
+        round: current.round,
+        byPlayerId: playerId,
+        endsAt,
+        serverNow: now,
+      });
+    }
+    this.endRoundIfAllDone();
     return { ok: true };
   }
 
@@ -275,6 +311,12 @@ export class Room {
     }
     if (current.done.has(playerId)) return { ok: false, error: "round-closed" };
     return { ok: true, current, answers: answers! };
+  }
+
+  private endRoundIfAllDone(): void {
+    const current = this.game?.current;
+    if (!current || current.done.size === 0) return;
+    if (this.seats.connected().every((s) => current.done.has(s.playerId))) this.scoreCurrent();
   }
 
   private scoreCurrent(): void {
