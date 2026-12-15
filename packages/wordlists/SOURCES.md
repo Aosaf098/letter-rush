@@ -6,10 +6,10 @@ what belongs on each list are in `docs/SPEC.md` ("Answer validity").
 | File             | Entries | Source                                                                                              | Licence                            |
 | ---------------- | ------- | --------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | `countries.json` | 198     | Compiled by hand: UN member states, Palestine, Holy See, England, Scotland, Wales, Northern Ireland | Facts; no licence needed           |
-| `flowers.json`   | 178     | Compiled by hand for this project                                                                   | Project's own work                 |
-| `fruits.json`    | 153     | Compiled by hand for this project                                                                   | Project's own work                 |
-| `animals.json`   | 432     | Compiled by hand for this project                                                                   | Project's own work                 |
-| `names.json`     | 10,953  | Wikidata, popular-names-by-country, `names-extra.json` (see below)                                  | CC0 1.0 and the project's own work |
+| `flowers.json`   | 177     | Compiled by hand for this project                                                                   | Project's own work                 |
+| `fruits.json`    | 147     | Compiled by hand for this project                                                                   | Project's own work                 |
+| `animals.json`   | 433     | Compiled by hand for this project                                                                   | Project's own work                 |
+| `names.json`     | 10,938  | Wikidata, popular-names-by-country, `names-extra.json` (see below)                                  | CC0 1.0 and the project's own work |
 
 ## Countries
 

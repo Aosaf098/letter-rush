@@ -110,6 +110,7 @@ describe("countries", () => {
     "Ceylon",
     "Persia",
     "Siam",
+    "Western Samoa",
   ])("%s is banned in strict and lenient mode", (name) => {
     for (const mode of ["strict", "lenient"] as const) {
       expect(check(name, "country", mode)).toEqual({

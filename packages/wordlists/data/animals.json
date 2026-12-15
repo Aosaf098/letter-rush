@@ -8,7 +8,8 @@
       "emoji": "🐍"
     },
     {
-      "name": "Albatross"
+      "name": "Albatross",
+      "emoji": "🐦"
     },
     {
       "name": "Alligator"
@@ -47,6 +48,9 @@
     {
       "name": "Apatosaurus",
       "emoji": "🦕"
+    },
+    {
+      "name": "Ape"
     },
     {
       "name": "Aphid"
@@ -117,7 +121,8 @@
     },
     {
       "name": "Beluga",
-      "alternates": ["Beluga Whale"]
+      "alternates": ["Beluga Whale"],
+      "emoji": "🐋"
     },
     {
       "name": "Bison",
@@ -209,7 +214,8 @@
       "emoji": "🦋"
     },
     {
-      "name": "Buzzard"
+      "name": "Buzzard",
+      "emoji": "🐦"
     },
     {
       "name": "Caiman"
@@ -238,15 +244,12 @@
       "emoji": "🐦"
     },
     {
-      "name": "Caribou",
-      "emoji": "🦌"
-    },
-    {
       "name": "Carp",
       "emoji": "🐟"
     },
     {
-      "name": "Cassowary"
+      "name": "Cassowary",
+      "emoji": "🐦"
     },
     {
       "name": "Cat",
@@ -316,17 +319,20 @@
       "emoji": "🐟"
     },
     {
-      "name": "Condor"
+      "name": "Condor",
+      "emoji": "🐦"
     },
     {
-      "name": "Coot"
+      "name": "Coot",
+      "emoji": "🐦"
     },
     {
       "name": "Coral",
       "emoji": "🪸"
     },
     {
-      "name": "Cormorant"
+      "name": "Cormorant",
+      "emoji": "🐦"
     },
     {
       "name": "Cougar",
@@ -344,7 +350,8 @@
       "emoji": "🦀"
     },
     {
-      "name": "Crane"
+      "name": "Crane",
+      "emoji": "🐦"
     },
     {
       "name": "Crayfish",
@@ -436,10 +443,12 @@
       "name": "Echidna"
     },
     {
-      "name": "Eel"
+      "name": "Eel",
+      "emoji": "🐟"
     },
     {
-      "name": "Egret"
+      "name": "Egret",
+      "emoji": "🐦"
     },
     {
       "name": "Eland"
@@ -461,14 +470,16 @@
       "emoji": "🐧"
     },
     {
-      "name": "Emu"
+      "name": "Emu",
+      "emoji": "🐦"
     },
     {
       "name": "Ermine",
       "alternates": ["Stoat"]
     },
     {
-      "name": "Falcon"
+      "name": "Falcon",
+      "emoji": "🐦"
     },
     {
       "name": "Fennec Fox",
@@ -483,7 +494,8 @@
       "emoji": "🐦"
     },
     {
-      "name": "Firefly"
+      "name": "Firefly",
+      "emoji": "🪲"
     },
     {
       "name": "Flamingo",
@@ -586,18 +598,21 @@
       "emoji": "🐟"
     },
     {
-      "name": "Grouse"
+      "name": "Grouse",
+      "emoji": "🐦"
     },
     {
       "name": "Guinea Fowl",
-      "alternates": ["Guineafowl"]
+      "alternates": ["Guineafowl"],
+      "emoji": "🐦"
     },
     {
       "name": "Guinea Pig"
     },
     {
       "name": "Gull",
-      "alternates": ["Seagull"]
+      "alternates": ["Seagull"],
+      "emoji": "🐦"
     },
     {
       "name": "Guppy",
@@ -628,7 +643,8 @@
       "name": "Hare"
     },
     {
-      "name": "Hawk"
+      "name": "Hawk",
+      "emoji": "🐦"
     },
     {
       "name": "Hedgehog",
@@ -643,7 +659,8 @@
       "emoji": "🦀"
     },
     {
-      "name": "Heron"
+      "name": "Heron",
+      "emoji": "🐦"
     },
     {
       "name": "Herring",
@@ -660,7 +677,8 @@
       "emoji": "🐝"
     },
     {
-      "name": "Hornbill"
+      "name": "Hornbill",
+      "emoji": "🐦"
     },
     {
       "name": "Hornet"
@@ -692,7 +710,8 @@
       "name": "Ibex"
     },
     {
-      "name": "Ibis"
+      "name": "Ibis",
+      "emoji": "🐦"
     },
     {
       "name": "Iguana",
@@ -737,7 +756,8 @@
       "emoji": "🦘"
     },
     {
-      "name": "Kestrel"
+      "name": "Kestrel",
+      "emoji": "🐦"
     },
     {
       "name": "King Cobra",
@@ -748,10 +768,12 @@
       "emoji": "🐦"
     },
     {
-      "name": "Kite"
+      "name": "Kite",
+      "emoji": "🐦"
     },
     {
-      "name": "Kiwi"
+      "name": "Kiwi",
+      "emoji": "🐦"
     },
     {
       "name": "Koala",
@@ -766,7 +788,8 @@
       "emoji": "🦎"
     },
     {
-      "name": "Kookaburra"
+      "name": "Kookaburra",
+      "emoji": "🐦"
     },
     {
       "name": "Krill"
@@ -820,7 +843,8 @@
       "name": "Locust"
     },
     {
-      "name": "Loon"
+      "name": "Loon",
+      "emoji": "🐦"
     },
     {
       "name": "Loris"
@@ -965,7 +989,8 @@
       "emoji": "🐦"
     },
     {
-      "name": "Narwhal"
+      "name": "Narwhal",
+      "emoji": "🐋"
     },
     {
       "name": "Nautilus"
@@ -988,8 +1013,7 @@
       "name": "Okapi"
     },
     {
-      "name": "Opossum",
-      "alternates": ["Possum"]
+      "name": "Opossum"
     },
     {
       "name": "Orangutan",
@@ -1007,10 +1031,12 @@
       "name": "Oryx"
     },
     {
-      "name": "Osprey"
+      "name": "Osprey",
+      "emoji": "🐦"
     },
     {
-      "name": "Ostrich"
+      "name": "Ostrich",
+      "emoji": "🐦"
     },
     {
       "name": "Otter",
@@ -1055,7 +1081,8 @@
       "emoji": "🐠"
     },
     {
-      "name": "Partridge"
+      "name": "Partridge",
+      "emoji": "🐦"
     },
     {
       "name": "Peacock",
@@ -1063,7 +1090,8 @@
       "emoji": "🦚"
     },
     {
-      "name": "Pelican"
+      "name": "Pelican",
+      "emoji": "🐦"
     },
     {
       "name": "Penguin",
@@ -1074,17 +1102,20 @@
       "emoji": "🐟"
     },
     {
-      "name": "Peregrine Falcon"
+      "name": "Peregrine Falcon",
+      "emoji": "🐦"
     },
     {
-      "name": "Pheasant"
+      "name": "Pheasant",
+      "emoji": "🐦"
     },
     {
       "name": "Pig",
       "emoji": "🐖"
     },
     {
-      "name": "Pigeon"
+      "name": "Pigeon",
+      "emoji": "🐦"
     },
     {
       "name": "Pike",
@@ -1120,6 +1151,9 @@
       "name": "Porpoise"
     },
     {
+      "name": "Possum"
+    },
+    {
       "name": "Prairie Dog"
     },
     {
@@ -1142,14 +1176,16 @@
       "emoji": "🐡"
     },
     {
-      "name": "Puffin"
+      "name": "Puffin",
+      "emoji": "🐦"
     },
     {
       "name": "Python",
       "emoji": "🐍"
     },
     {
-      "name": "Quail"
+      "name": "Quail",
+      "emoji": "🐦"
     },
     {
       "name": "Quokka"
@@ -1187,10 +1223,12 @@
     },
     {
       "name": "Reindeer",
-      "emoji": "🦌"
+      "emoji": "🦌",
+      "alternates": ["Caribou"]
     },
     {
-      "name": "Rhea"
+      "name": "Rhea",
+      "emoji": "🐦"
     },
     {
       "name": "Rhinoceros",
@@ -1198,7 +1236,8 @@
       "emoji": "🦏"
     },
     {
-      "name": "Roadrunner"
+      "name": "Roadrunner",
+      "emoji": "🐦"
     },
     {
       "name": "Robin",
@@ -1221,7 +1260,8 @@
       "emoji": "🐟"
     },
     {
-      "name": "Sandpiper"
+      "name": "Sandpiper",
+      "emoji": "🐦"
     },
     {
       "name": "Sardine",
@@ -1252,14 +1292,16 @@
       "emoji": "🐢"
     },
     {
-      "name": "Seahorse"
+      "name": "Seahorse",
+      "alternates": ["Sea Horse"]
     },
     {
       "name": "Seal",
       "emoji": "🦭"
     },
     {
-      "name": "Secretary Bird"
+      "name": "Secretary Bird",
+      "emoji": "🐦"
     },
     {
       "name": "Serval"
@@ -1372,7 +1414,8 @@
       "name": "Stingray"
     },
     {
-      "name": "Stork"
+      "name": "Stork",
+      "emoji": "🐦"
     },
     {
       "name": "Sturgeon",
@@ -1387,7 +1430,8 @@
       "emoji": "🦢"
     },
     {
-      "name": "Swift"
+      "name": "Swift",
+      "emoji": "🐦"
     },
     {
       "name": "Swordfish",
@@ -1414,7 +1458,8 @@
       "name": "Termite"
     },
     {
-      "name": "Tern"
+      "name": "Tern",
+      "emoji": "🐦"
     },
     {
       "name": "Terrapin",
@@ -1447,7 +1492,8 @@
       "emoji": "🐢"
     },
     {
-      "name": "Toucan"
+      "name": "Toucan",
+      "emoji": "🐦"
     },
     {
       "name": "Tree Frog",
@@ -1496,7 +1542,8 @@
       "name": "Vole"
     },
     {
-      "name": "Vulture"
+      "name": "Vulture",
+      "emoji": "🐦"
     },
     {
       "name": "Wallaby"
@@ -1555,7 +1602,8 @@
       "name": "Woodlouse"
     },
     {
-      "name": "Woodpecker"
+      "name": "Woodpecker",
+      "emoji": "🐦"
     },
     {
       "name": "Worm",

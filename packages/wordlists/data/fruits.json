@@ -12,9 +12,6 @@
       "name": "Ackee"
     },
     {
-      "name": "Acorn Squash"
-    },
-    {
       "name": "Almond"
     },
     {
@@ -56,10 +53,6 @@
       "alternates": ["Black Currant"]
     },
     {
-      "name": "Blood Orange",
-      "emoji": "🍊"
-    },
-    {
       "name": "Blueberry",
       "emoji": "🫐"
     },
@@ -71,9 +64,6 @@
     },
     {
       "name": "Breadfruit"
-    },
-    {
-      "name": "Butternut Squash"
     },
     {
       "name": "Calamansi"
@@ -98,10 +88,6 @@
     {
       "name": "Cherry",
       "emoji": "🍒"
-    },
-    {
-      "name": "Cherry Tomato",
-      "emoji": "🍅"
     },
     {
       "name": "Chestnut",
@@ -171,10 +157,6 @@
     },
     {
       "name": "Fig"
-    },
-    {
-      "name": "Gherkin",
-      "emoji": "🥒"
     },
     {
       "name": "Goji Berry",
@@ -414,9 +396,6 @@
     {
       "name": "Prickly Pear",
       "alternates": ["Cactus Pear", "Indian Fig"]
-    },
-    {
-      "name": "Prune"
     },
     {
       "name": "Pumpkin"
