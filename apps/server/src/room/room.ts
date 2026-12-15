@@ -9,7 +9,10 @@ import {
   type Standing,
 } from "@letter-rush/game-core";
 import {
+  ABANDON_SECONDS,
   ANSWER_GRACE_MS,
+  FINISHED_ROOM_SECONDS,
+  LOBBY_SEAT_SECONDS,
   COUNTDOWN_SECONDS,
   MIN_PLAYERS,
   RESULTS_SECONDS,
@@ -30,7 +33,7 @@ import {
   parseSettingsDraft,
 } from "../input";
 import { Seats } from "./seats";
-import { publicPlayer, toSnapshot } from "./views";
+import { currentRoundView, publicPlayer, toSnapshot } from "./views";
 
 /** Multiplies every duration. 1 in production; tests make games fast with a small scale. */
 export type Timing = { scale: number };
@@ -100,6 +103,10 @@ export class Room {
   private _phase: RoomPhase = "lobby";
   private game: Game | null = null;
   private readonly timers = new Set<Timer>();
+  /** Lobby only: frees a disconnected player's seat after LOBBY_SEAT_SECONDS. */
+  private readonly seatTimers = new Map<string, Timer>();
+  /** Running game with nobody connected: abandons it after ABANDON_SECONDS. */
+  private abandonTimer: Timer | undefined;
   private closed = false;
 
   constructor(private readonly deps: RoomDeps) {}
@@ -124,6 +131,10 @@ export class Room {
     const result = this.seats.join(playerId, nickname);
     if (!result.ok) return result;
     const seat = this.seats.get(playerId)!;
+    this.cancel(this.seatTimers.get(playerId));
+    this.seatTimers.delete(playerId);
+    this.cancel(this.abandonTimer);
+    this.abandonTimer = undefined;
     if (result.rejoined) {
       this.deps.outbox.toAll("room:player-connection", { playerId, connected: true });
     } else {
@@ -152,7 +163,21 @@ export class Room {
     if (!seat || !seat.connected) return;
     this.seats.setConnected(playerId, false);
     this.deps.outbox.toAll("room:player-connection", { playerId, connected: false });
-    this.endRoundIfAllDone();
+    const nobodyConnected = this.seats.connected().length === 0;
+    if (this._phase === "lobby") {
+      const timer = this.later(this.ms(LOBBY_SEAT_SECONDS * 1000), () => {
+        this.seatTimers.delete(playerId);
+        this.leave(playerId);
+      });
+      this.seatTimers.set(playerId, timer);
+    } else if (this._phase === "playing") {
+      this.endRoundIfAllDone();
+      if (nobodyConnected && this.abandonTimer === undefined) {
+        this.abandonTimer = this.later(this.ms(ABANDON_SECONDS * 1000), () => this.close());
+      }
+    } else if (nobodyConnected) {
+      this.close();
+    }
   }
 
   // ---- lobby ----
@@ -175,6 +200,13 @@ export class Room {
     }
     const problems = validateSettings(this.settings, this.deps.lists);
     if (problems.length > 0) return { ok: false, error: "bad-settings", problems };
+    const hostBefore = this.seats.hostId;
+    for (const removed of this.seats.removeDisconnected()) {
+      this.cancel(this.seatTimers.get(removed));
+      this.seatTimers.delete(removed);
+      this.deps.outbox.toAll("room:player-left", { playerId: removed });
+    }
+    this.announceHostChange(hostBefore);
     const settings = { ...this.settings, categories: [...this.settings.categories] };
     this.game = {
       settings,
@@ -242,6 +274,9 @@ export class Room {
       seats: this.seats.list(),
       hostId: this.seats.hostId,
       settings: this.game?.settings ?? this.settings,
+      rounds: this.game?.results ?? [],
+      current: this.game?.current ? currentRoundView(this.game.current, forPlayerId) : null,
+      standings: this.game?.standings ?? null,
       now: Date.now(),
     });
   }
@@ -385,6 +420,9 @@ export class Room {
     game.standings = standings;
     this._phase = "finished";
     this.deps.outbox.toAll("game:finished", { standings });
+    this.cancel(this.abandonTimer);
+    this.abandonTimer = undefined;
+    this.later(this.ms(FINISHED_ROOM_SECONDS * 1000), () => this.close());
     void this.record({
       code: this.code,
       startedAt: game.startedAt,
@@ -394,6 +432,7 @@ export class Room {
       rounds: game.results.map((r) => ({ round: r.round, letter: r.letter, scores: r.scores })),
       standings,
     });
+    if (this.seats.connected().length === 0) this.close();
   }
 
   private async record(game: GameRecord): Promise<void> {
