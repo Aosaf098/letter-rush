@@ -9,10 +9,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@letter-rush/game-core": "workspace:*",
+    "@letter-rush/protocol": "workspace:*",
+    "@letter-rush/wordlists": "workspace:*",
     "socket.io": "^4.8.4"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
+    "socket.io-client": "^4.8.4",
     "tsx": "^4.23.16"
   }
 }
