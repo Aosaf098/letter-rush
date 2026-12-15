@@ -121,14 +121,6 @@ export function RunningTotal({ running }: { running: readonly number[] }) {
     >
       {width > 0 && pts.length > 0 ? (
         <Svg width={width} height={height}>
-          <Line
-            x1={0}
-            x2={width}
-            y1={height - 1}
-            y2={height - 1}
-            stroke={colors.line}
-            strokeWidth={1}
-          />
           <Polyline
             points={pts.map((p) => `${p.x},${p.y}`).join(" ")}
             fill="none"

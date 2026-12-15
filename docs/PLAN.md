@@ -68,21 +68,29 @@ one (optional).
 **Done when:** a scripted test plays a full game with 4 fake players,
 including one who disconnects and rejoins.
 
-## Milestone 4: Phone app and website
+## Milestone 4a: The full game in the phone layout
 
-- [ ] Home: create room or join with code, choose nickname
-- [ ] Lobby: player seats, host settings, start button
-- [ ] Round screen: letter, four inputs, timer, Done button that starts the
-      countdown
-- [ ] Round results (tap a player to see their answers) and final scoreboard
-- [ ] "See your game graph" screen: points per round and running total
-- [ ] Reconnect handling and clear error states
-- [ ] Wide layout for the website at 900 px and up (see `docs/DESIGN.md`);
-      keyboard support (Enter moves between answers)
-- [ ] Design pass with Impeccable
+- [x] Home: create room or join with code, choose nickname; How to play
+- [x] Lobby: player seats, host settings (4 of 5 categories), start button
+- [x] Round screen: letter, the chosen categories' inputs, timer, Done button
+      that starts the countdown
+- [x] Round results (tap a player to see their answers) and final scoreboard
+      (Play again, Back to home)
+- [x] "See your game graph" screen: points per round and running total
+- [x] Reconnect handling (automatic rejoin) and clear error states
+- [x] Answer pictures: flag images, word-list emoji, name avatars
+- [x] Light and dark mode; every screen shows the host's chosen categories
+- [x] Dev-only `?player=N` to play several players in one browser
 
 **Done when:** 4 players, some on the phone app (Expo Go) and some in
 browsers, can play a full game together against a locally running server.
+
+## Milestone 4b: Wide layout, keyboard, design pass
+
+- [ ] Wide layout for the website at 900 px and up (see `docs/DESIGN.md`)
+- [ ] Keyboard support: first answer focused, Enter moves between answers,
+      Enter in the last box presses Done, visible focus rings
+- [ ] Design pass with Impeccable
 
 ## Milestone 5: Accounts and history
 

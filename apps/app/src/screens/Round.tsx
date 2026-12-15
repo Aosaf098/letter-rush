@@ -160,7 +160,11 @@ export function Round({ state }: { state: RoomState }) {
               autoCapitalize="words"
               autoCorrect={false}
               maxLength={40}
-              style={[styles.input, { color: locked ? colors.muted : colors.text }]}
+              style={[
+                styles.input,
+                styles.webFocus,
+                { color: locked ? colors.muted : colors.text, outlineColor: colors.accent },
+              ]}
             />
           </Row>
         ))}
@@ -211,6 +215,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   answers: { marginTop: 20 },
   answerRow: { minHeight: 56 },
-  answerLabel: { width: 78 },
+  answerLabel: { width: 84 },
   input: { flex: 1, fontFamily: fonts.regular, fontSize: 17, paddingVertical: 14 },
+  // Web: no black browser box inside the answer card; the caret shows the field. Focus rings come in 4b.
+  webFocus: { outlineColor: "#2F55D4", outlineWidth: 0, borderRadius: 8, paddingHorizontal: 6 },
 });
