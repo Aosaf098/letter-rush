@@ -47,23 +47,23 @@ one (optional).
 
 ## Milestone 3: Game server
 
-- [ ] Create a room (returns a short code), join by code, 4 to 8 players
-- [ ] Host settings: rounds, timer, spelling mode, 4 of 5 categories
-- [ ] Server-run rounds: letter, timer, 10-second countdown when the first
+- [x] Create a room (returns a short code), join by code, 4 to 8 players
+- [x] Host settings: rounds, timer, spelling mode, 4 of 5 categories
+- [x] Server-run rounds: letter, timer, 10-second countdown when the first
       player finishes
-- [ ] Pick letters with `pickLetter(used, random, usableLetters(lists,
+- [x] Pick letters with `pickLetter(used, random, usableLetters(lists,
       categories))`, and pass the prepared lists to `validateSettings`, so a
       letter a chosen category can't answer is never picked
-- [ ] Collect answers, score with `game-core`, broadcast results
-- [ ] Never pass repeated player IDs or repeated categories to `scoreRound`:
+- [x] Collect answers, score with `game-core`, broadcast results
+- [x] Never pass repeated player IDs or repeated categories to `scoreRound`:
       check the host's settings with `validateSettings` before the game
       starts, and keep each player ID once in a room (a rejoin takes back the
       same seat, it doesn't add a second one). Repeats give wrong scores
       (a player cancels themselves; one answer counted four times)
-- [ ] Rejoin with the same player ID; missed rounds score 0
-- [ ] Rooms created and found only through the `RoomDirectory` interface
+- [x] Rejoin with the same player ID; missed rounds score 0
+- [x] Rooms created and found only through the `RoomDirectory` interface
       (in-memory for now); games saved only through `GameRecorder`
-- [ ] Integration tests that simulate several players
+- [x] Integration tests that simulate several players
 
 **Done when:** a scripted test plays a full game with 4 fake players,
 including one who disconnects and rejoins.
