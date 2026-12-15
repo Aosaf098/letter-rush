@@ -1,17 +1,33 @@
 import {
+  pickLetter,
+  rankPlayers,
+  scoreRound,
+  usableLetters,
   validateSettings,
   type GameSettings,
   type PreparedWordLists,
+  type Standing,
 } from "@letter-rush/game-core";
 import {
+  ANSWER_GRACE_MS,
   MIN_PLAYERS,
+  RESULTS_SECONDS,
   type Ack,
+  type Answers,
   type RoomPhase,
   type RoomSnapshot,
+  type RoundResults,
+  type RoundScore,
   type ServerToClientEvents,
 } from "@letter-rush/protocol";
-import type { GameRecorder } from "../game-recorder";
-import { parseNickname, parsePlayerId, parseSettingsDraft } from "../input";
+import type { GameRecord, GameRecorder } from "../game-recorder";
+import {
+  parseAnswers,
+  parseNickname,
+  parsePlayerId,
+  parseRound,
+  parseSettingsDraft,
+} from "../input";
 import { Seats } from "./seats";
 import { publicPlayer, toSnapshot } from "./views";
 
@@ -48,6 +64,28 @@ const DEFAULT_SETTINGS: GameSettings = {
   categories: ["name", "country", "flower", "fruit"],
 };
 
+type Timer = ReturnType<typeof setTimeout>;
+
+type OpenRound = {
+  round: number;
+  letter: string;
+  endsAt: number;
+  countdown: { byPlayerId: string; endsAt: number } | null;
+  answers: Map<string, Answers>;
+  /** Players who pressed Done: their answers are locked. */
+  done: Set<string>;
+  scoreTimer: Timer;
+};
+
+type Game = {
+  settings: GameSettings;
+  usable: string[];
+  startedAt: number;
+  results: RoundResults[];
+  current: OpenRound | null;
+  standings: Standing[] | null;
+};
+
 /**
  * One game room: seats, settings, rounds, answers and timers. All of a game's
  * state lives here. Payloads from players arrive untrusted and are parsed here.
@@ -59,6 +97,8 @@ export class Room {
     categories: [...DEFAULT_SETTINGS.categories],
   };
   private _phase: RoomPhase = "lobby";
+  private game: Game | null = null;
+  private readonly timers = new Set<Timer>();
   private closed = false;
 
   constructor(private readonly deps: RoomDeps) {}
@@ -70,6 +110,8 @@ export class Room {
   get phase(): RoomPhase {
     return this._phase;
   }
+
+  // ---- seats ----
 
   join(rawPlayerId: unknown, rawNickname: unknown): Ack<{ snapshot: RoomSnapshot }> {
     const playerId = parsePlayerId(rawPlayerId);
@@ -91,7 +133,12 @@ export class Room {
     return { ok: true, snapshot: this.snapshot(playerId) };
   }
 
+  /** In the lobby the seat is freed. Once the game has started the player keeps it, disconnected. */
   leave(playerId: string): void {
+    if (this._phase !== "lobby") {
+      this.disconnect(playerId);
+      return;
+    }
     const hostBefore = this.seats.hostId;
     if (!this.seats.leave(playerId)) return;
     this.deps.outbox.toAll("room:player-left", { playerId });
@@ -105,6 +152,8 @@ export class Room {
     this.seats.setConnected(playerId, false);
     this.deps.outbox.toAll("room:player-connection", { playerId, connected: false });
   }
+
+  // ---- lobby ----
 
   updateSettings(playerId: string, raw: unknown): Ack {
     const check = this.hostInLobby(playerId);
@@ -124,9 +173,30 @@ export class Room {
     }
     const problems = validateSettings(this.settings, this.deps.lists);
     if (problems.length > 0) return { ok: false, error: "bad-settings", problems };
+    const settings = { ...this.settings, categories: [...this.settings.categories] };
+    this.game = {
+      settings,
+      usable: usableLetters(this.deps.lists, settings.categories),
+      startedAt: Date.now(),
+      results: [],
+      current: null,
+      standings: null,
+    };
     this._phase = "playing";
+    this.startRound(1);
     return { ok: true };
   }
+
+  // ---- rounds ----
+
+  submitAnswers(playerId: string, rawRound: unknown, rawAnswers: unknown): Ack {
+    const open = this.openRoundFor(playerId, rawRound, rawAnswers);
+    if (!open.ok) return open;
+    open.current.answers.set(playerId, open.answers);
+    return { ok: true };
+  }
+
+  // ---- views ----
 
   snapshot(forPlayerId: string): RoomSnapshot {
     return toSnapshot({
@@ -135,7 +205,7 @@ export class Room {
       you: forPlayerId,
       seats: this.seats.list(),
       hostId: this.seats.hostId,
-      settings: this.settings,
+      settings: this.game?.settings ?? this.settings,
       now: Date.now(),
     });
   }
@@ -143,6 +213,153 @@ export class Room {
   /** Stops every timer. The room sends nothing afterwards. */
   dispose(): void {
     this.closed = true;
+    for (const timer of this.timers) clearTimeout(timer);
+    this.timers.clear();
+  }
+
+  // ---- internals ----
+
+  private ms(milliseconds: number): number {
+    return milliseconds * this.deps.timing.scale;
+  }
+
+  private later(milliseconds: number, fn: () => void): Timer {
+    const timer = setTimeout(() => {
+      this.timers.delete(timer);
+      if (!this.closed) fn();
+    }, milliseconds);
+    this.timers.add(timer);
+    return timer;
+  }
+
+  private cancel(timer: Timer | undefined): void {
+    if (timer === undefined) return;
+    clearTimeout(timer);
+    this.timers.delete(timer);
+  }
+
+  private startRound(round: number): void {
+    const game = this.game!;
+    const used = game.results.map((r) => r.letter);
+    const letter = pickLetter(used, this.deps.random, game.usable);
+    const now = Date.now();
+    const endsAt = now + this.ms(game.settings.timerSeconds * 1000);
+    game.current = {
+      round,
+      letter,
+      endsAt,
+      countdown: null,
+      answers: new Map(),
+      done: new Set(),
+      scoreTimer: this.later(endsAt + this.ms(ANSWER_GRACE_MS) - now, () => this.scoreCurrent()),
+    };
+    this.deps.outbox.toAll("round:started", { round, letter, endsAt, serverNow: now });
+  }
+
+  /** Checks a player's answer message is for the open round; returns the parsed answers. */
+  private openRoundFor(
+    playerId: string,
+    rawRound: unknown,
+    rawAnswers: unknown,
+  ): { ok: true; current: OpenRound; answers: Answers } | Exclude<Ack, { ok: true }> {
+    if (!this.seats.has(playerId)) return { ok: false, error: "not-in-room" };
+    const round = parseRound(rawRound);
+    const game = this.game;
+    const answers = game ? parseAnswers(rawAnswers, game.settings.categories) : null;
+    if (round === null || (game && answers === null)) return { ok: false, error: "bad-input" };
+    if (!game || this._phase !== "playing") return { ok: false, error: "wrong-phase" };
+    const current = game.current;
+    const lastScored = game.results.length;
+    if (current === null || current.round !== round) {
+      return { ok: false, error: round <= lastScored ? "round-closed" : "wrong-round" };
+    }
+    if (current.done.has(playerId)) return { ok: false, error: "round-closed" };
+    return { ok: true, current, answers: answers! };
+  }
+
+  private scoreCurrent(): void {
+    const game = this.game!;
+    const current = game.current!;
+    this.cancel(current.scoreTimer);
+    game.current = null;
+    const { settings } = game;
+
+    // Missed: disconnected when the round ends, unless they pressed Done (locked answers count).
+    const seats = this.seats.list();
+    const playing = seats
+      .filter((s) => s.connected || current.done.has(s.playerId))
+      .map((s) => s.playerId);
+    const scored = scoreRound(
+      {
+        letter: current.letter,
+        mode: settings.mode,
+        categories: settings.categories,
+        players: playing,
+        answers: Object.fromEntries(playing.map((p) => [p, current.answers.get(p) ?? {}])),
+      },
+      this.deps.lists,
+    );
+    const scores: RoundScore[] = seats.map((seat) => {
+      const score = scored.find((s) => s.playerId === seat.playerId);
+      return score
+        ? { ...score, missed: false }
+        : { playerId: seat.playerId, total: 0, answers: {}, missed: true };
+    });
+
+    const totals: Record<string, number> = {};
+    for (const seat of seats) {
+      totals[seat.playerId] = [...game.results.map((r) => r.scores), scores]
+        .map((round) => round.find((s) => s.playerId === seat.playerId)?.total ?? 0)
+        .reduce((sum, t) => sum + t, 0);
+    }
+
+    const last = current.round >= settings.rounds;
+    const nextAt = Date.now() + this.ms(RESULTS_SECONDS * 1000);
+    const results: RoundResults = {
+      round: current.round,
+      letter: current.letter,
+      scores,
+      totals,
+      nextAt,
+      last,
+    };
+    game.results.push(results);
+    this.deps.outbox.toAll("round:results", results);
+    this.later(nextAt - Date.now(), () =>
+      last ? this.finish() : this.startRound(current.round + 1),
+    );
+  }
+
+  private finish(): void {
+    const game = this.game!;
+    const seats = this.seats.list();
+    const roundTotals = Object.fromEntries(
+      seats.map((seat) => [
+        seat.playerId,
+        game.results.map((r) => r.scores.find((s) => s.playerId === seat.playerId)?.total ?? 0),
+      ]),
+    );
+    const standings = rankPlayers(roundTotals);
+    game.standings = standings;
+    this._phase = "finished";
+    this.deps.outbox.toAll("game:finished", { standings });
+    void this.record({
+      code: this.code,
+      startedAt: game.startedAt,
+      endedAt: Date.now(),
+      settings: game.settings,
+      players: seats.map((s) => ({ playerId: s.playerId, nickname: s.nickname })),
+      rounds: game.results.map((r) => ({ round: r.round, letter: r.letter, scores: r.scores })),
+      standings,
+    });
+  }
+
+  private async record(game: GameRecord): Promise<void> {
+    try {
+      await this.deps.recorder.record(game);
+    } catch (error) {
+      console.error(`Could not save game ${game.code}:`, error);
+    }
   }
 
   private hostInLobby(playerId: string): Ack | null {
@@ -160,7 +377,7 @@ export class Room {
 
   private close(): void {
     if (this.closed) return;
-    this.closed = true;
+    this.dispose();
     this.deps.onClose();
   }
 }
