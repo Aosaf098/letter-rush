@@ -107,6 +107,8 @@ export class Room {
   private readonly seatTimers = new Map<string, Timer>();
   /** Running game with nobody connected: abandons it after ABANDON_SECONDS. */
   private abandonTimer: Timer | undefined;
+  /** Finished game: closes the room after FINISHED_ROOM_SECONDS. */
+  private finishedTimer: Timer | undefined;
   private closed = false;
 
   constructor(private readonly deps: RoomDeps) {}
@@ -262,6 +264,26 @@ export class Room {
     }
     this.endRoundIfAllDone();
     return { ok: true };
+  }
+
+  /**
+   * After the final scoreboard: back to the lobby with the same settings and
+   * host. Disconnected players lose their seats.
+   */
+  playAgain(playerId: string): Ack<{ snapshot: RoomSnapshot }> {
+    if (!this.seats.has(playerId)) return { ok: false, error: "not-in-room" };
+    if (this._phase !== "finished" || !this.game) return { ok: false, error: "wrong-phase" };
+    this.cancel(this.finishedTimer);
+    this.finishedTimer = undefined;
+    this.settings = { ...this.game.settings, categories: [...this.game.settings.categories] };
+    this.game = null;
+    this._phase = "lobby";
+    const hostBefore = this.seats.hostId;
+    this.seats.removeDisconnected();
+    this.announceHostChange(hostBefore);
+    const { players, settings } = this.snapshot(playerId);
+    this.deps.outbox.toAll("room:lobby", { players, settings });
+    return { ok: true, snapshot: this.snapshot(playerId) };
   }
 
   // ---- views ----
@@ -422,7 +444,7 @@ export class Room {
     this.deps.outbox.toAll("game:finished", { standings });
     this.cancel(this.abandonTimer);
     this.abandonTimer = undefined;
-    this.later(this.ms(FINISHED_ROOM_SECONDS * 1000), () => this.close());
+    this.finishedTimer = this.later(this.ms(FINISHED_ROOM_SECONDS * 1000), () => this.close());
     void this.record({
       code: this.code,
       startedAt: game.startedAt,
