@@ -1,6 +1,6 @@
 # Milestone 1: Game rules engine (`game-core`): design
 
-Status: draft 2026-12-15 (after builder check), awaiting user approval.
+Status: approved by user 2026-12-15.
 
 ## Intent
 
@@ -190,7 +190,10 @@ The letter passed in is one of `ROUND_LETTERS`, upper or lower case.
   the correct spelling in lenient mode, are one group); any key held by two or more players scores 0 for
   all of them (`duplicate`); a key held by one player scores 10.
 - Returns, per player, each category's check result and points, and the
-  round total (0 to 40).
+  round total (0 to 40). Each answer carries its status, the matched entry
+  (so the app can show "read as Mango"), the reason code if invalid, and
+  `sharedWith`: the other players whose valid answer matched the same entry
+  (so the app can show "Omar too"). Added at user request.
 
 ### Letters
 

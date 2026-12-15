@@ -64,6 +64,12 @@ category.
   every round and every mode.
 - These banned names apply to the Country category only. "Israel" is a real
   first name, so it is valid in a Name round.
+- A country can have more than one accepted form, but only if each one is
+  also an official name, for example "Czechia" and "Czech Republic". An
+  informal or old name is never an accepted form: "Holland" and "Burma"
+  stay banned.
+- A leading "The" is ignored: "The Netherlands" is an N answer and is the
+  same answer as "Netherlands" (see "How answers are compared").
 
 **Flower and Fruit**
 
@@ -99,8 +105,9 @@ modes:
 - A list entry can have alternate accepted forms, for example "Czechia" and
   "Czech Republic". All forms of one entry are the same answer: each is
   valid, and two players who write different forms of it cancel each other
-  as duplicates. For countries, every accepted form must still be an
-  official name ("Holland" is never one).
+  as duplicates. For countries, alternate forms must be other official
+  names only; informal names ("Holland", "Burma") are never alternate forms
+  and stay banned.
 - Different entries in a list are different answers, even when they are
   close. "Jon" and "John" are both valid names and are not the same answer.
 
