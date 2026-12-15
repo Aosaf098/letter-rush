@@ -1,0 +1,246 @@
+import type { RoomSnapshot } from "@letter-rush/protocol";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createIdentity, memoryStore } from "../identity";
+import { createConnection, type SocketLike } from "./connection";
+
+/** A socket whose "server" answers requests with `reply(event, payload)`. */
+class FakeSocket implements SocketLike {
+  connected = false;
+  sent: { event: string; payload: unknown }[] = [];
+  private handlers = new Map<string, ((...args: never[]) => void)[]>();
+  reply: (event: string, payload: unknown) => unknown = () => ({ ok: true });
+
+  on(event: string, fn: (...args: never[]) => void) {
+    this.handlers.set(event, [...(this.handlers.get(event) ?? []), fn]);
+  }
+  emit(event: string, payload: unknown, ack: (r: unknown) => void) {
+    this.sent.push({ event, payload });
+    const answer = this.reply(event, payload);
+    if (answer !== undefined) queueMicrotask(() => ack(answer));
+  }
+  connect() {
+    this.connected = true;
+    this.fire("connect");
+  }
+  disconnect() {
+    this.connected = false;
+    this.fire("disconnect");
+  }
+  fire(event: string, ...args: unknown[]) {
+    for (const fn of this.handlers.get(event) ?? []) fn(...(args as never[]));
+  }
+  ofType(event: string) {
+    return this.sent.filter((s) => s.event === event);
+  }
+}
+
+const snapshot = (code = "K7M2Q", round?: number): RoomSnapshot => ({
+  code,
+  phase: round ? "playing" : "lobby",
+  you: "s1",
+  players: [{ seatId: "s1", nickname: "Sam", connected: true, isHost: true }],
+  settings: {
+    rounds: 5,
+    timerSeconds: 60,
+    mode: "lenient",
+    categories: ["name", "country", "fruit", "animal"],
+  },
+  rounds: [],
+  current: round
+    ? { round, letter: "M", endsAt: 99_000, countdown: null, yourAnswers: {}, youAreDone: false }
+    : null,
+  standings: null,
+  serverNow: 1_000,
+});
+
+const flush = () => vi.advanceTimersByTimeAsync(0);
+
+function setup() {
+  const socket = new FakeSocket();
+  const identity = createIdentity(memoryStore(), { newId: () => "player-abcdefgh-1" });
+  const states: unknown[] = [];
+  const kicked: string[] = [];
+  const statuses: string[] = [];
+  const connection = createConnection({
+    socket,
+    identity,
+    onState: (s) => states.push(s),
+    onStatus: (s) => statuses.push(s),
+    onKicked: (reason) => kicked.push(reason),
+  });
+  return { socket, identity, connection, states, kicked, statuses };
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("connection", () => {
+  it("creates a room and keeps the session", async () => {
+    const { socket, identity, connection } = setup();
+    socket.connect();
+    socket.reply = () => ({ ok: true, snapshot: snapshot() });
+    const ack = await connection.create("Sam");
+    expect(ack.ok).toBe(true);
+    expect(socket.ofType("room:create")[0]!.payload).toEqual({
+      playerId: "player-abcdefgh-1",
+      nickname: "Sam",
+    });
+    expect(await identity.session()).toEqual({ code: "K7M2Q" });
+    expect(await identity.nickname()).toBe("Sam");
+    expect(connection.state()?.snapshot.code).toBe("K7M2Q");
+  });
+
+  it("answers offline at once when the socket is down, without queueing", async () => {
+    const { socket, connection } = setup();
+    expect(await connection.create("Sam")).toEqual({ ok: false, error: "offline" });
+    expect(socket.sent).toEqual([]);
+  });
+
+  it("rejoins on reconnect with the stored session, once per connect", async () => {
+    const { socket, identity, connection, statuses } = setup();
+    await identity.setSession({ code: "K7M2Q" });
+    await identity.setNickname("Sam");
+    socket.reply = (event) =>
+      event === "room:join" ? { ok: true, snapshot: snapshot() } : { ok: true };
+    socket.connect();
+    await flush();
+    socket.disconnect();
+    expect(statuses.at(-1)).toBe("reconnecting");
+    socket.connect();
+    await flush();
+    expect(socket.ofType("room:join").map((s) => s.payload)).toEqual([
+      { code: "K7M2Q", playerId: "player-abcdefgh-1", nickname: "Sam" },
+      { code: "K7M2Q", playerId: "player-abcdefgh-1", nickname: "Sam" },
+    ]);
+    expect(statuses.at(-1)).toBe("connected");
+    expect(connection.state()?.snapshot.code).toBe("K7M2Q");
+  });
+
+  it("a rejoin to a room that is gone clears the session and reports it", async () => {
+    const { socket, identity, connection, kicked } = setup();
+    await identity.setSession({ code: "K7M2Q" });
+    await identity.setNickname("Sam");
+    socket.reply = () => ({ ok: false, error: "room-not-found" });
+    socket.connect();
+    await flush();
+    expect(await identity.session()).toBeNull();
+    expect(kicked).toEqual(["gone"]);
+    expect(connection.state()).toBeNull();
+  });
+
+  it("room:closed and session:replaced send the player home", async () => {
+    const { socket, identity, connection, kicked } = setup();
+    socket.connect();
+    socket.reply = () => ({ ok: true, snapshot: snapshot() });
+    await connection.create("Sam");
+    socket.fire("room:closed");
+    expect(kicked).toEqual(["closed"]);
+    expect(await identity.session()).toBeNull();
+    await connection.create("Sam");
+    socket.fire("session:replaced");
+    expect(kicked).toEqual(["closed", "replaced"]);
+    expect(connection.state()).toBeNull();
+    // A replaced tab doesn't take the seat back on its next reconnect.
+    socket.disconnect();
+    socket.connect();
+    await flush();
+    expect(socket.ofType("room:join")).toHaveLength(0);
+  });
+
+  it("applies server events to the state", async () => {
+    const { socket, connection } = setup();
+    socket.connect();
+    socket.reply = () => ({ ok: true, snapshot: snapshot() });
+    await connection.create("Sam");
+    socket.fire("round:started", { round: 1, letter: "M", endsAt: 61_000, serverNow: 1_000 });
+    expect(connection.state()?.snapshot.current?.letter).toBe("M");
+  });
+
+  it("sends typed answers after 300 ms, only the latest", async () => {
+    const { socket, connection } = setup();
+    socket.connect();
+    socket.reply = () => ({ ok: true, snapshot: snapshot("K7M2Q", 1) });
+    await connection.join("K7M2Q", "Sam");
+    connection.sendAnswers(1, { name: "M" });
+    connection.sendAnswers(1, { name: "Maya" });
+    await vi.advanceTimersByTimeAsync(299);
+    expect(socket.ofType("round:answers")).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(socket.ofType("round:answers").map((s) => s.payload)).toEqual([
+      { round: 1, answers: { name: "Maya" } },
+    ]);
+  });
+
+  it("flush sends waiting answers at once", async () => {
+    const { socket, connection } = setup();
+    socket.connect();
+    socket.reply = () => ({ ok: true, snapshot: snapshot("K7M2Q", 1) });
+    await connection.join("K7M2Q", "Sam");
+    connection.sendAnswers(1, { name: "Maya" });
+    connection.flush();
+    expect(socket.ofType("round:answers")).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(socket.ofType("round:answers")).toHaveLength(1);
+  });
+
+  it("Done replaces waiting answers and locks the state", async () => {
+    const { socket, connection } = setup();
+    socket.connect();
+    socket.reply = () => ({ ok: true, snapshot: snapshot("K7M2Q", 1) });
+    await connection.join("K7M2Q", "Sam");
+    connection.sendAnswers(1, { name: "Ma" });
+    socket.reply = () => ({ ok: true });
+    expect(await connection.done(1, { name: "Maya" })).toEqual({ ok: true });
+    await vi.advanceTimersByTimeAsync(500);
+    expect(socket.ofType("round:answers")).toHaveLength(0);
+    expect(socket.ofType("round:done")[0]!.payload).toEqual({
+      round: 1,
+      answers: { name: "Maya" },
+    });
+    expect(connection.state()?.snapshot.current?.youAreDone).toBe(true);
+  });
+
+  it("no answers are sent once the round's results have arrived", async () => {
+    const { socket, connection } = setup();
+    socket.connect();
+    socket.reply = () => ({ ok: true, snapshot: snapshot("K7M2Q", 1) });
+    await connection.join("K7M2Q", "Sam");
+    connection.sendAnswers(1, { name: "Maya" });
+    socket.fire("round:results", {
+      round: 1,
+      letter: "M",
+      scores: [],
+      totals: {},
+      nextAt: 0,
+      last: false,
+    });
+    await vi.advanceTimersByTimeAsync(500);
+    connection.flush();
+    expect(socket.ofType("round:answers")).toHaveLength(0);
+  });
+
+  it("leave clears the session even if the server doesn't answer", async () => {
+    const { socket, identity, connection } = setup();
+    socket.connect();
+    socket.reply = () => ({ ok: true, snapshot: snapshot() });
+    await connection.create("Sam");
+    socket.reply = () => undefined;
+    void connection.leave();
+    await flush();
+    expect(await identity.session()).toBeNull();
+    expect(connection.state()).toBeNull();
+  });
+
+  it("a request without an answer times out as offline", async () => {
+    const { socket, connection } = setup();
+    socket.connect();
+    socket.reply = () => undefined;
+    const pending = connection.create("Sam");
+    await vi.advanceTimersByTimeAsync(8_000);
+    expect(await pending).toEqual({ ok: false, error: "offline" });
+  });
+});
