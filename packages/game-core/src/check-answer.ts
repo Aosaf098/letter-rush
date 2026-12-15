@@ -7,7 +7,7 @@ import {
   findForm,
   formsStartingWith,
   isBanned,
-  isKnownInAnyCategory,
+  blocksTypoHelp,
   type PreparedWordLists,
 } from "./wordlists";
 
@@ -54,7 +54,7 @@ export function checkAnswer(input: AnswerInput, lists: PreparedWordLists): Answe
   if (input.mode === "strict") return invalid({ code: "not-in-list" });
 
   // Lenient: a real word from another category is a different word, not a typo.
-  if (isKnownInAnyCategory(lists, key)) return invalid({ code: "different-word" });
+  if (blocksTypoHelp(lists, key)) return invalid({ code: "different-word" });
 
   // Lenient: one typo away from an entry that starts with the round's letter.
   const entries = new Map<string, string>();

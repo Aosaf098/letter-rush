@@ -110,8 +110,10 @@ describe("lenient mode", () => {
     expect(lenient("Pinaple", "fruit", "P")).toEqual(invalid("not-in-list")));
   it("Ineapple is wrong-letter even in lenient", () =>
     expect(lenient("Ineapple", "fruit", "P")).toEqual(invalid("wrong-letter")));
-  it("Pearl is a different word in a Fruit round", () =>
-    expect(lenient("Pearl", "fruit", "P")).toEqual(invalid("different-word")));
+  it("a first name does not block typo help: Pearl in a Fruit round is Pear", () =>
+    expect(lenient("Pearl", "fruit", "P")).toEqual(valid("Pear", true)));
+  it("a name that is also on another list still blocks: Rose is a flower", () =>
+    expect(lenient("Rose", "fruit", "R")).toEqual(invalid("different-word")));
   it("Mango as a country is a different word", () =>
     expect(lenient("Mango", "country", "M")).toEqual(invalid("different-word")));
   it("Holland stays banned", () =>

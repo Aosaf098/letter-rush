@@ -186,10 +186,15 @@ modes:
 - Close misspellings are accepted: one missing, extra, wrong or swapped
   letter. Examples: "Pinapple", "Brazill", "Tulipp", "Netherland".
 - A different word is not a misspelling and is not accepted. An answer that
-  is exactly an entry on any of the built-in word lists (in any category), or
-  on the list of banned country names (Holland, Burma, Israel), is a
-  different word and gets no typo help. Example: "Pearl" is a first name, so in a Fruit round
-  it is not treated as a typo of "Pear".
+  is exactly an entry on the Country, Flower, Fruit or Animal list (in any
+  of those categories), or on the list of banned country names (Holland,
+  Burma, Israel), is a different word and gets no typo help. Example:
+  "Chile" is a country, so in a Fruit round it is not treated as a typo of
+  "Chili".
+- The Name list does not block typo help: first names are so many that
+  they would block ordinary typos in the other categories. "Pearl" is a
+  first name, but in a Fruit round it is read as a typo of "Pear", and
+  "Leon" is read as "Lemon".
 - Leniency only forgives typos. It never makes an informal country name like
   "Holland" valid.
 - If an answer is one typo away from two or more entries, it is too unclear

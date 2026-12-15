@@ -59,9 +59,14 @@ describe("spec examples with the real lists", () => {
   ] as const)("lenient corrects %s to %s", (typed, category, entry) => {
     expect(entryOf(typed, category, "lenient")).toBe(entry);
   });
-  it("Pearl is a name, so not a typo of Pear in a Fruit round", () => {
+  it("names don't block typo help: Pearl is read as Pear, Leon as Lemon", () => {
     expect(entryOf("Pearl", "name")).toBe("Pearl");
-    expect(check("Pearl", "fruit", "lenient")).toEqual({
+    expect(entryOf("Pearl", "fruit", "lenient")).toBe("Pear");
+    expect(entryOf("Leon", "name")).toBe("Leon");
+    expect(entryOf("Leon", "fruit", "lenient")).toBe("Lemon");
+  });
+  it("other lists still block typo help: Chile is not read as Chili", () => {
+    expect(check("Chile", "fruit", "lenient")).toEqual({
       status: "invalid",
       reason: { code: "different-word" },
     });

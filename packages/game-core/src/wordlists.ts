@@ -111,7 +111,8 @@ export function prepareWordLists(input: WordListInput): PreparedWordLists {
       }
     }
 
-    for (const key of index.forms.keys()) allKeys.add(key);
+    // Names never block typo help (docs/SPEC.md, Lenient): only the other lists do.
+    if (category !== "name") for (const key of index.forms.keys()) allKeys.add(key);
     for (const key of index.banned) allKeys.add(key);
     byCategory[category] = index;
   }
@@ -133,8 +134,11 @@ export function isBanned(lists: PreparedWordLists, category: Category, key: stri
   return internal(lists).byCategory[category].banned.has(key);
 }
 
-/** True when the key is a form or banned key in any category. */
-export function isKnownInAnyCategory(lists: PreparedWordLists, key: string): boolean {
+/**
+ * True when the key is an exact entry form on a list other than Name, or a
+ * banned key in any category. Such an answer gets no typo help.
+ */
+export function blocksTypoHelp(lists: PreparedWordLists, key: string): boolean {
   return internal(lists).allKeys.has(key);
 }
 
