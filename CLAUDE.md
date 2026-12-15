@@ -155,7 +155,7 @@ Node 24 (see `.nvmrc`). pnpm settings live in `pnpm-workspace.yaml`
 (pnpm 11+ ignores them in `.npmrc`).
 
 - Install: `pnpm install`
-- Test everything: `pnpm test` (Vitest; covers `packages/*` and `apps/server`)
+- Test everything: `pnpm test` (Vitest; covers `packages/*`, `apps/server` and the plain-TypeScript parts of `apps/app`: `src/**/*.test.ts`)
 - Type check: `pnpm typecheck`
 - Lint: `pnpm lint`
 - Format: `pnpm format` (check only: `pnpm format:check`)
