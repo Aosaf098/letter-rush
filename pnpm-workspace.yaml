@@ -5,3 +5,7 @@ packages:
 # pnpm 11+ reads its own settings here, not from .npmrc
 nodeLinker: hoisted
 engineStrict: true
+
+# Packages allowed to run install scripts
+allowBuilds:
+  esbuild: true
