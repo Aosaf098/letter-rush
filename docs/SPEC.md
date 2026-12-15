@@ -24,6 +24,30 @@ The game is played online. Each game runs in a room.
 - A player who disconnects can rejoin the game while it is still running.
   They score 0 for every round they missed.
 
+**Room details**
+
+- Nicknames are 1 to 16 characters and unique within a room, ignoring
+  capital letters. A player who rejoins keeps their original nickname.
+- In the lobby, a player who loses connection keeps their seat for 2
+  minutes; after that the seat is freed.
+- The host can start the game only with at least 4 connected players.
+  Seats whose player is disconnected when the game starts are removed.
+- If the host leaves the lobby, the earliest-joined player who is still
+  connected becomes host.
+- New players cannot join a game that is running. Only players who already
+  have a seat can rejoin.
+- A game carries on if fewer than 4 players stay connected. If nobody is
+  connected for 2 minutes, the game is abandoned and not saved.
+- **Missed rounds:** a player who is disconnected when a round ends has
+  missed it. They score 0 for it, and the answers they had typed are
+  dropped, so they don't cancel anyone else's answers. Exception: if they
+  pressed Done before disconnecting, their locked answers count as normal.
+- **Play again:** after the final scoreboard, any player in the room can
+  choose Play again. The room goes back to its lobby with the same settings
+  and the same host. Connected players stay seated; disconnected players
+  lose their seats (if that includes the host, the earliest-joined
+  connected player becomes host).
+
 ## Game setup (before the game starts)
 
 The host chooses:
@@ -51,9 +75,14 @@ every choice of 4 categories has at least 20 usable letters.
 3. The first player to fill in all four categories can start a 10-second
    countdown for everyone. The round ends when that countdown or the round
    timer runs out, whichever comes first.
-4. Answers are checked and scored. Scores are shown.
-5. The next round starts. After the last round, the player with the most
-   points wins.
+   - A player presses Done to finish; Done needs all four answers filled
+     in. The first Done starts the countdown; later ones don't restart it.
+   - Done locks that player's answers for the rest of the round.
+   - If every connected player has pressed Done, the round ends right away.
+4. Answers are checked and scored. Scores are shown for 10 seconds.
+5. The next round starts by itself. After the last round, its results are
+   shown for 10 seconds, then the final scoreboard. The player with the
+   most points wins.
 
 ## Answer validity
 

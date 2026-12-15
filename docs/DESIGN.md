@@ -112,7 +112,9 @@ colour-blind players can tell them apart.
    someone finishes, four answer fields, Done.
 5. **Round results:** your score, the selected player's answers (starts on
    yours), standings. Tapping a player in the standings shows their
-   answers.
+   answers. The footer counts down to the next round from 10 seconds:
+   "Next round starts in 10 seconds" (the screen image shows 5; the
+   pause is 10, see `docs/SPEC.md` "Round flow").
 6. **Final scoreboard:** winner, tie-break explanation, standings, See
    your game graph, Play again, Back to home.
 7. **Your game graph:** total, place, perfect rounds; bar chart of points
