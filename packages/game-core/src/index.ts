@@ -10,3 +10,7 @@ export {
 } from "./settings";
 export type { GameSettings, SettingsProblem, SpellingMode } from "./settings";
 export { pickLetter, ROUND_LETTERS } from "./letters";
+export { prepareWordLists } from "./wordlists";
+export type { PreparedWordLists, WordEntryInput, WordListInput } from "./wordlists";
+export { checkAnswer } from "./check-answer";
+export type { AnswerCheck, AnswerInput, InvalidReason } from "./check-answer";

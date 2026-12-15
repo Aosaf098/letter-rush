@@ -1,0 +1,116 @@
+import { CATEGORIES, type Category } from "./categories";
+import { normaliseAnswer } from "./normalise";
+
+export type WordEntryInput = string | { name: string; alternates?: readonly string[] };
+
+export type WordListInput = Record<
+  Category,
+  { entries: readonly WordEntryInput[]; banned?: readonly string[] }
+>;
+
+/** One accepted spelling of an entry: its name or an alternate. */
+export type WordForm = {
+  /** Comparison key of this form. */
+  formKey: string;
+  /** Display name of the entry this form belongs to. */
+  entry: string;
+  /** Comparison key of the entry's name (what duplicates group by). */
+  entryKey: string;
+};
+
+type CategoryIndex = {
+  forms: Map<string, WordForm>;
+  formsByLetter: Map<string, WordForm[]>;
+  banned: Set<string>;
+};
+
+declare const preparedBrand: unique symbol;
+
+/** Word lists indexed for fast lookup. Build once with prepareWordLists. */
+export type PreparedWordLists = {
+  readonly [preparedBrand]: true;
+};
+
+type Internal = {
+  byCategory: Record<Category, CategoryIndex>;
+  allKeys: Set<string>;
+};
+
+function internal(lists: PreparedWordLists): Internal {
+  return lists as unknown as Internal;
+}
+
+function keyOf(word: string, category: Category): string {
+  const key = normaliseAnswer(word);
+  if (key === "") throw new Error(`Empty word list entry "${word}" in ${category}`);
+  return key;
+}
+
+/** Builds the lookup index. Throws, naming the word and category, on bad data. */
+export function prepareWordLists(input: WordListInput): PreparedWordLists {
+  const allKeys = new Set<string>();
+  const byCategory = {} as Record<Category, CategoryIndex>;
+
+  for (const category of CATEGORIES) {
+    const { entries, banned = [] } = input[category];
+    const index: CategoryIndex = {
+      forms: new Map(),
+      formsByLetter: new Map(),
+      banned: new Set(banned.map((word) => keyOf(word, category))),
+    };
+
+    for (const entry of entries) {
+      const name = typeof entry === "string" ? entry : entry.name;
+      const alternates = typeof entry === "string" ? [] : (entry.alternates ?? []);
+      const entryKey = keyOf(name, category);
+      for (const word of [name, ...alternates]) {
+        const formKey = keyOf(word, category);
+        if (index.forms.has(formKey)) {
+          throw new Error(`Duplicate word "${word}" in ${category}`);
+        }
+        if (index.banned.has(formKey)) {
+          throw new Error(`Word "${word}" in ${category} is also banned`);
+        }
+        const form: WordForm = { formKey, entry: name, entryKey };
+        index.forms.set(formKey, form);
+        const group = index.formsByLetter.get(formKey[0] as string) ?? [];
+        group.push(form);
+        index.formsByLetter.set(formKey[0] as string, group);
+      }
+    }
+
+    for (const key of index.forms.keys()) allKeys.add(key);
+    for (const key of index.banned) allKeys.add(key);
+    byCategory[category] = index;
+  }
+
+  return { byCategory, allKeys } as unknown as PreparedWordLists;
+}
+
+/** The form with this key in the category, if any. */
+export function findForm(
+  lists: PreparedWordLists,
+  category: Category,
+  key: string,
+): WordForm | undefined {
+  return internal(lists).byCategory[category].forms.get(key);
+}
+
+/** True when the key is banned in the category. */
+export function isBanned(lists: PreparedWordLists, category: Category, key: string): boolean {
+  return internal(lists).byCategory[category].banned.has(key);
+}
+
+/** True when the key is a form or banned key in any category. */
+export function isKnownInAnyCategory(lists: PreparedWordLists, key: string): boolean {
+  return internal(lists).allKeys.has(key);
+}
+
+/** The category's forms whose key starts with the given (normalised) letter. */
+export function formsStartingWith(
+  lists: PreparedWordLists,
+  category: Category,
+  letterKey: string,
+): readonly WordForm[] {
+  return internal(lists).byCategory[category].formsByLetter.get(letterKey) ?? [];
+}
