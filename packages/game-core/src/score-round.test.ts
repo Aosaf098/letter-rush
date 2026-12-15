@@ -157,3 +157,36 @@ describe("scoreRound", () => {
     expect(JSON.parse(JSON.stringify(r))).toEqual(r);
   });
 });
+
+describe("scoreRound hostile input", () => {
+  it("treats non-string answers as blank without throwing", () => {
+    const answers = {
+      a: { fruit: 5, animal: {}, country: null, name: true },
+      b: { fruit: "Pear" },
+    } as unknown as Record<string, Partial<Record<Category, string>>>;
+    const r = score("P", "strict", answers);
+    const a = r.find((p) => p.playerId === "a");
+    expect(a?.total).toBe(0);
+    for (const c of ["name", "country", "fruit", "animal"] as const) {
+      expect(a?.answers[c]?.text).toBe("");
+      expect(a?.answers[c]?.check).toEqual({ status: "blank" });
+    }
+    expect(r.find((p) => p.playerId === "b")?.total).toBe(10);
+  });
+  it("does not read inherited properties for odd player IDs", () => {
+    const r = scoreRound(
+      {
+        letter: "P",
+        mode: "strict",
+        categories: ["name", "country", "fruit", "animal"],
+        players: ["constructor", "toString"],
+        answers: {},
+      },
+      FIXTURE_LISTS,
+    );
+    for (const p of r) {
+      expect(p.total).toBe(0);
+      for (const a of Object.values(p.answers)) expect(a.check).toEqual({ status: "blank" });
+    }
+  });
+});

@@ -52,3 +52,26 @@ describe("prepareWordLists", () => {
     expect(() => prepareWordLists({ ...empty, fruit: { entries: ["..."] } })).toThrow(/empty/i);
   });
 });
+
+describe("prepareWordLists runtime validation", () => {
+  const bad = (patch: Record<string, unknown>) => prepareWordLists({ ...empty, ...patch } as never);
+  it("rejects alternates that is a string", () => {
+    expect(() => bad({ country: { entries: [{ name: "Peru", alternates: "Iran" }] } })).toThrow(
+      /country.*Peru|Peru.*country/,
+    );
+  });
+  it("rejects a null name", () => {
+    expect(() => bad({ fruit: { entries: [{ name: null }] } })).toThrow(/fruit/);
+  });
+  it("rejects entries that is not an array", () => {
+    expect(() => bad({ animal: { entries: "Panda" } })).toThrow(/animal/);
+  });
+  it("rejects banned containing a number", () => {
+    expect(() => bad({ country: { entries: [], banned: [5] } })).toThrow(/country/);
+  });
+  it("rejects a non-string alternate", () => {
+    expect(() => bad({ flower: { entries: [{ name: "Rose", alternates: [1] }] } })).toThrow(
+      /flower/,
+    );
+  });
+});

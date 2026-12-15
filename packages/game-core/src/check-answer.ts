@@ -1,4 +1,5 @@
 import type { Category } from "./categories";
+import { ROUND_LETTERS } from "./letters";
 import { normaliseAnswer } from "./normalise";
 import type { SpellingMode } from "./settings";
 import { isWithinOneEdit } from "./distance";
@@ -36,10 +37,14 @@ function invalid(reason: InvalidReason): AnswerCheck {
 /** Decides whether one typed answer is valid for the round. */
 export function checkAnswer(input: AnswerInput, lists: PreparedWordLists): AnswerCheck {
   const { category } = input;
+  const letterKey = normaliseAnswer(input.letter);
+  if (!ROUND_LETTERS.includes(letterKey.toUpperCase())) {
+    throw new Error(`Invalid round letter "${input.letter}"`);
+  }
   const key = normaliseAnswer(input.text);
   if (key === "") return { status: "blank" };
 
-  if (!key.startsWith(normaliseAnswer(input.letter))) return invalid({ code: "wrong-letter" });
+  if (!key.startsWith(letterKey)) return invalid({ code: "wrong-letter" });
 
   const form = findForm(lists, category, key);
   if (form) return { status: "valid", entry: form.entry, key: form.entryKey, corrected: false };
@@ -53,7 +58,7 @@ export function checkAnswer(input: AnswerInput, lists: PreparedWordLists): Answe
 
   // Lenient: one typo away from an entry that starts with the round's letter.
   const entries = new Map<string, string>();
-  for (const candidate of formsStartingWith(lists, category, normaliseAnswer(input.letter))) {
+  for (const candidate of formsStartingWith(lists, category, letterKey)) {
     if (isWithinOneEdit(key, candidate.formKey)) entries.set(candidate.entryKey, candidate.entry);
   }
   if (entries.size === 0) return invalid({ code: "not-in-list" });

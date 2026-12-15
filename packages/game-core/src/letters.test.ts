@@ -29,3 +29,13 @@ describe("pickLetter", () => {
     expect(() => pickLetter(ROUND_LETTERS, () => 0)).toThrow(/no letters left/i);
   });
 });
+
+describe("pickLetter with out-of-range random", () => {
+  it("clamps a random value of 1 to the last unused letter", () => {
+    expect(pickLetter([], () => 1)).toBe("Y");
+    expect(pickLetter(["Y"], () => 1)).toBe("W");
+  });
+  it("treats a negative random value as 0", () => {
+    expect(pickLetter([], () => -0.5)).toBe("A");
+  });
+});

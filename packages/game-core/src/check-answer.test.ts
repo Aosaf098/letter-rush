@@ -139,3 +139,12 @@ describe("lenient mode", () => {
     expect(lenient("Pran", "country", "P")).toEqual(invalid("not-in-list")); // one letter from Iran, but Iran is an I word
   });
 });
+
+describe("checkAnswer round letter validation", () => {
+  it.each(["", "Q", "pp", " ", "1"])("throws for round letter %j", (letter) => {
+    expect(() => check("Mango", "fruit", letter)).toThrow();
+  });
+  it("accepts a lower-case round letter", () => {
+    expect(check("pear", "fruit", "p")).toEqual(valid("Pear"));
+  });
+});

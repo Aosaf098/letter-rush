@@ -32,7 +32,10 @@ export function scoreRound(input: RoundInput, lists: PreparedWordLists): PlayerR
 
   const checked = players.map((playerId) =>
     categories.map((category) => {
-      const text = answers[playerId]?.[category] ?? "";
+      const playerAnswers = Object.hasOwn(answers, playerId) ? answers[playerId] : undefined;
+      const raw =
+        playerAnswers && Object.hasOwn(playerAnswers, category) ? playerAnswers[category] : "";
+      const text = typeof raw === "string" ? raw : "";
       return { text, check: checkAnswer({ text, category, letter, mode }, lists) };
     }),
   );

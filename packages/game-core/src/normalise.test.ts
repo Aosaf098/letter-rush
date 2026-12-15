@@ -32,3 +32,12 @@ describe("normaliseAnswer", () => {
     }
   });
 });
+
+describe("normaliseAnswer invisible characters", () => {
+  it("removes zero-width and format characters", () => {
+    expect(normaliseAnswer("​")).toBe("");
+    expect(normaliseAnswer("Pe­ar​")).toBe("pear");
+    expect(normaliseAnswer("﻿Pear")).toBe("pear");
+    expect(normaliseAnswer("Pe‌ar‍")).toBe("pear");
+  });
+});

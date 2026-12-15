@@ -46,12 +46,44 @@ function keyOf(word: string, category: Category): string {
   return key;
 }
 
+function describe(value: unknown): string {
+  return typeof value === "string" ? `"${value}"` : (JSON.stringify(value) ?? String(value));
+}
+
+/** Checks the runtime shape of one category's input; the data may come from untyped JSON. */
+function validateShape(category: Category, list: unknown): void {
+  const bad = (what: string, value: unknown): never => {
+    throw new Error(`Invalid word list in ${category}: ${what} ${describe(value)}`);
+  };
+  if (typeof list !== "object" || list === null) return bad("list is not an object:", list);
+  const { entries, banned } = list as { entries?: unknown; banned?: unknown };
+  if (!Array.isArray(entries)) return bad("entries is not an array:", entries);
+  if (banned !== undefined) {
+    if (!Array.isArray(banned)) return bad("banned is not an array:", banned);
+    for (const word of banned)
+      if (typeof word !== "string") bad("banned item is not a string:", word);
+  }
+  for (const entry of entries) {
+    if (typeof entry === "string") continue;
+    if (typeof entry !== "object" || entry === null) return bad("entry is not valid:", entry);
+    const { name, alternates } = entry as { name?: unknown; alternates?: unknown };
+    if (typeof name !== "string") bad("entry name is not a string:", entry);
+    if (alternates === undefined) continue;
+    if (!Array.isArray(alternates))
+      bad(`alternates of ${describe(name)} is not an array:`, alternates);
+    for (const alt of alternates as unknown[]) {
+      if (typeof alt !== "string") bad(`alternate of ${describe(name)} is not a string:`, alt);
+    }
+  }
+}
+
 /** Builds the lookup index. Throws, naming the word and category, on bad data. */
 export function prepareWordLists(input: WordListInput): PreparedWordLists {
   const allKeys = new Set<string>();
   const byCategory = {} as Record<Category, CategoryIndex>;
 
   for (const category of CATEGORIES) {
+    validateShape(category, input[category]);
     const { entries, banned = [] } = input[category];
     const index: CategoryIndex = {
       forms: new Map(),

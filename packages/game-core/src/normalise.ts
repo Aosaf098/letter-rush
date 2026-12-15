@@ -8,6 +8,7 @@ const DROPPED = /['’‘`.]/g;
  */
 export function normaliseAnswer(text: string): string {
   const key = text
+    .replace(/\p{Cf}/gu, "")
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
