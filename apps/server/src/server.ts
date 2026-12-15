@@ -1,9 +1,22 @@
 import http from "node:http";
+import type { ClientToServerEvents, ServerToClientEvents } from "@letter-rush/protocol";
 import { Server } from "socket.io";
 import type { ServerConfig } from "./config";
+import { makeDeps, type ServerDeps } from "./deps";
+import { attachSocketHandlers, type SocketData } from "./socket-handlers";
+
+/** Largest message a client may send, in bytes. Answers are short. */
+const MAX_MESSAGE_BYTES = 16_384;
 
 /** Creates the HTTP + Socket.IO server without listening. Holds no module-level state. */
-export function createServer(config: ServerConfig): { httpServer: http.Server; io: Server } {
+export function createServer(
+  config: ServerConfig,
+  overrides: Partial<ServerDeps> = {},
+): {
+  httpServer: http.Server;
+  io: Server<ClientToServerEvents, ServerToClientEvents, object, SocketData>;
+  deps: ServerDeps;
+} {
   const httpServer = http.createServer((req, res) => {
     const path = (req.url ?? "/").split("?")[0];
     if (req.method === "GET" && path === "/health") {
@@ -15,7 +28,13 @@ export function createServer(config: ServerConfig): { httpServer: http.Server; i
     res.end(JSON.stringify({ error: "not found" }));
   });
 
-  const io = new Server(httpServer, { cors: { origin: config.allowedOrigins } });
+  const io = new Server<ClientToServerEvents, ServerToClientEvents, object, SocketData>(
+    httpServer,
+    { cors: { origin: config.allowedOrigins }, maxHttpBufferSize: MAX_MESSAGE_BYTES },
+  );
 
-  return { httpServer, io };
+  const deps = makeDeps(overrides);
+  attachSocketHandlers(io, deps);
+
+  return { httpServer, io, deps };
 }
