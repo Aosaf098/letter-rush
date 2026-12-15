@@ -82,6 +82,11 @@ colour-blind players can tell them apart.
   (Mango 🥭, Hibiscus 🌺). Many have no emoji of their own: use 🌼 as the
   flower fallback, and show no picture for a fruit without one.
 - **Animal:** an emoji per word-list entry where one exists; otherwise none.
+- **Which emoji fit:** an entry's own emoji, or the emoji for the kind of
+  thing it clearly is (🐟 for Salmon, 🐦 for Robin, 🪲 for a beetle). Never a
+  look-alike species (no 🐆 for Jaguar). Only emoji from Emoji 15.0 or
+  earlier and no joined (ZWJ) sequences, so they show on older phones
+  (no 🍋‍🟩 lime).
 - **Name:** a small person avatar, a different colour for each player.
 - **Invalid and blank answers:** no picture.
 

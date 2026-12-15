@@ -34,10 +34,18 @@ The host chooses:
 4. Categories: any 4 of Name, Country, Flower, Fruit and Animal (exactly 4,
    the same for the whole game)
 
+The settings are rejected if the game would run out of letters: there must
+be at least as many usable letters (see "Round flow") for the chosen
+categories as there are rounds. The built-in word lists are kept so that
+every choice of 4 categories has at least 20 usable letters.
+
 ## Round flow
 
 1. A random letter is picked. Hard letters (Q, X, Z) are skipped. Each letter
-   is used once per game, with no repeats.
+   is used once per game, with no repeats. A letter is also skipped when one
+   of the game's chosen categories has no answers for it on the built-in word
+   lists. Example: no country starts with W, so W is never picked in a game
+   that includes Country, and can be picked in a game without it.
 2. Each player writes one answer per category, starting with that letter.
 3. The first player to fill in all four categories can start a 10-second
    countdown for everyone. The round ends when that countdown or the round
@@ -56,7 +64,28 @@ category.
 
 **Country**
 
+- The countries are the 193 UN member states plus Palestine and the Holy
+  See, minus Israel: 194 countries.
 - Only the official country name counts.
+- A country is accepted by its short English name: "Russia", "South Korea",
+  "Syria", "Laos", "Bolivia", "Tanzania", "Iran". Long formal names that
+  would start with a different letter are not accepted: "Republic of
+  Korea" is not an R answer and "United Republic of Tanzania" is not a U
+  answer. A formal name that starts with the same word as the short name
+  is accepted as another form of it: "United States of America", "Russian
+  Federation", "Brunei Darussalam".
+- These countries have two official short names, and both are accepted as
+  forms of one answer: "Czechia" / "Czech Republic", "Viet Nam" /
+  "Vietnam", "Türkiye" / "Turkey", "Cabo Verde" / "Cape Verde", "Holy See"
+  / "Vatican City".
+- "St" is accepted for "Saint": "St Lucia" is the same answer as "Saint
+  Lucia".
+- Initials are not accepted: "USA", "UK", "UAE" and "DRC" are invalid.
+- The banned list (invalid in every round and every mode) includes
+  "Holland", "Burma", "Israel", "Swaziland", "Macedonia", "East Timor",
+  "Ivory Coast", "Zaire", "Ceylon", "Persia", "Siam" and other informal or
+  old names. Parts of a country that are often called countries
+  ("England", "Scotland", "Wales") are also banned.
 - Informal or old names are invalid in every round and every mode. Examples:
   "Holland" is invalid and "Netherlands" is valid. "Burma" is invalid and
   "Myanmar" is valid.
@@ -75,15 +104,39 @@ category.
 
 - Any common English name counts. Example: "Eggplant" is valid in an E round
   and "Aubergine" is valid in an A round.
+- Common names an ordinary player would know. Scientific (Latin) names and
+  obscure entries are not on the lists. Where a letter has no common
+  answer, the list may hold the best-known real one instead (for example a
+  fruit for I), so that letter stays playable.
+- Fruit includes fruits that are usually cooked as vegetables ("Tomato",
+  "Cucumber", "Pepper", "Pumpkin", "Eggplant", "Olive") and nuts ("Almond",
+  "Walnut", "Coconut"). Beans, peas, grains and root or leaf vegetables are
+  not fruits.
+- Named varieties are not separate answers: "Granny Smith" is not a fruit
+  answer, "Apple" is. A fruit that is sold under its own name counts on
+  its own ("Clementine", "Satsuma", "Tangerine").
 
 **Name**
 
-- A real person's first name.
+- A real person's first name, from many countries and cultures, not only
+  English ones. The list comes from open name data (see
+  `packages/wordlists/SOURCES.md`).
+- Different spellings of a name are different entries ("Jon" and "John").
 
 **Animal**
 
 - Any common English name of an animal counts. Example: "Monkey" is valid in
   an M round.
+- Mammals, birds, fish, reptiles, amphibians, insects and other
+  invertebrates all count. Both general names ("Wolf", "Eagle") and
+  well-known kinds ("Polar Bear", "Bald Eagle") count, each as its own
+  answer.
+- Breeds are not answers: "Labrador" and "Siamese" are invalid; "Dog" and
+  "Cat" are valid.
+- Well-known extinct animals count ("Dodo", "Mammoth"). Made-up animals
+  ("Unicorn", "Dragon") and dinosaurs, whose names are scientific
+  ("Tyrannosaurus"), do not.
+- Scientific (Latin) names and obscure entries are not on the list.
 
 **How answers are compared**
 
@@ -197,8 +250,3 @@ of how that player did across the whole game:
 - Their best round and how many perfect (40-point) rounds they had
 
 Guests can see the graph too, but it is not saved.
-
-## Still to decide
-
-- Which list the rest of the countries come from (for example, the UN member
-  and observer states, adjusted by the rule above)
