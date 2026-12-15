@@ -56,13 +56,7 @@ export function Row({
   const { colors } = useTheme();
   return (
     <View
-      style={[
-        styles.row,
-        first
-          ? null
-          : { borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: colors.line },
-        style,
-      ]}
+      style={[styles.row, first ? null : { borderTopWidth: 1, borderTopColor: colors.line }, style]}
     >
       {children}
     </View>

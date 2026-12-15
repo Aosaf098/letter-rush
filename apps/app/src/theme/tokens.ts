@@ -71,7 +71,7 @@ export function seatColor(scheme: Scheme, seatId: string): string {
 
 /** Sizes from docs/DESIGN.md "Shapes and spacing". */
 export const sizes = {
-  screenPadding: 20,
+  screenPadding: 24,
   buttonHeight: 52,
   buttonRadius: 12,
   cardRadius: 16,
