@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": []
   },
-  "include": ["src", "data", "scripts"]
+  "include": ["src", "data"]
 }
