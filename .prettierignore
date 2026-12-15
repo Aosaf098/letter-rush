@@ -1,0 +1,9 @@
+docs/
+CLAUDE.md
+pnpm-lock.yaml
+node_modules/
+dist/
+.expo/
+coverage/
+graphify-out/
+.superpowers/

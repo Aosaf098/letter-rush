@@ -9,12 +9,12 @@ one (optional).
 
 ## Milestone 0: Repo and tooling
 
-- [ ] pnpm monorepo with `apps/app`, `apps/server`, `packages/game-core`,
+- [x] pnpm monorepo with `apps/app`, `apps/server`, `packages/game-core`,
       `packages/wordlists`
-- [ ] TypeScript strict, Vitest, ESLint, Prettier
+- [x] TypeScript strict, Vitest, ESLint, Prettier
 - [ ] Expo app opens in the browser and on a phone with Expo Go
-- [ ] Server starts locally and answers a health check
-- [ ] Fill in the Commands section of `CLAUDE.md`
+- [x] Server starts locally and answers a health check
+- [x] Fill in the Commands section of `CLAUDE.md`
 
 **Done when:** `pnpm test` and `pnpm typecheck` pass on an empty project.
 

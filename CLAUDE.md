@@ -139,11 +139,16 @@ servers later without a rewrite.
 
 ## Commands
 
-Fill these in once the repo is scaffolded (Milestone 0):
+Node 24 (see `.nvmrc`). pnpm settings live in `pnpm-workspace.yaml`
+(pnpm 11+ ignores them in `.npmrc`).
 
 - Install: `pnpm install`
-- Test everything: `pnpm test`
+- Test everything: `pnpm test` (Vitest; covers `packages/*` and `apps/server`)
 - Type check: `pnpm typecheck`
-- Run server locally: `pnpm --filter server dev`
+- Lint: `pnpm lint`
+- Format: `pnpm format` (check only: `pnpm format:check`)
+- Run server locally: `pnpm --filter server dev` (health check: `http://localhost:3000/health`)
 - Run the web app locally: `pnpm --filter app web`
 - Run the phone app with Expo Go: `pnpm --filter app start`
+- Check the Expo setup: `pnpm dlx expo-doctor` (run inside `apps/app`)
+- Add an app dependency: `pnpm --filter app exec expo install <pkg>` (picks SDK-matched versions)
