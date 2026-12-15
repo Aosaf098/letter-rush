@@ -4,7 +4,9 @@ import { View } from "react-native";
 import { useGame } from "../state/game-context";
 import { useTheme } from "../theme/theme";
 import { Lobby } from "./Lobby";
+import { Final } from "./Final";
 import { Round } from "./Round";
+import { RoundResults } from "./RoundResults";
 
 /** /room/CODE: shows the screen for the room's phase, or Reconnecting while offline. */
 export function GameScreen() {
@@ -27,8 +29,11 @@ export function GameScreen() {
       return <Lobby state={state} />;
     case "playing":
       if (state.snapshot.current) return <Round key={state.snapshot.current.round} state={state} />;
+      if (state.snapshot.rounds.length > 0) {
+        return <RoundResults key={state.snapshot.rounds.length} state={state} />;
+      }
       return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
-    default:
-      return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+    case "finished":
+      return <Final state={state} />;
   }
 }
