@@ -136,6 +136,15 @@ servers later without a rewrite.
 - Don't add libraries without a clear reason. Say why when you add one.
 - Keep secrets (Supabase keys, server URLs with keys) out of the repo. Use
   `.env` files that are git-ignored.
+- Secrets go only in the server's `.env` (`apps/server/.env`). Anything
+  named `EXPO_PUBLIC_...` is built into the phone app and the website, so
+  everyone can read it: never put a secret in an `EXPO_PUBLIC_` variable or
+  in `apps/app/.env`.
+- Each of `apps/server` and `apps/app` has a committed `.env.example` that
+  explains every variable. Copy it to `.env` for local use. When you add a
+  variable, add it to the matching `.env.example` too. The server loads
+  `.env` with Node's `--env-file-if-exists`; real environment variables
+  (set on the host) override it.
 
 ## Commands
 
