@@ -1,0 +1,155 @@
+# Letter Rush: game spec
+
+## Overview
+
+Letter Rush is an online multiplayer word game based on the classic Name,
+Country, Flowers and Fruits. It is played in the phone app (iPhone and Android)
+and on the website. Each round a random letter is picked, and every
+player writes one answer per category that starts with that letter. Only
+unique, valid answers score.
+
+Categories: the host picks any **4** of these **5**: **Name**, **Country**,
+**Flower**, **Fruit**, **Animal**.
+
+## Rooms and online play
+
+The game is played online. Each game runs in a room.
+
+- A player creates a room and becomes its host. The room gets a code to share.
+- Other players join the room with that code.
+- A room holds 4 to 8 players.
+- The host sets up the game and starts it when everyone has joined.
+- All players in the room play the same rounds at the same time, with the
+  same letter and timer.
+- A player who disconnects can rejoin the game while it is still running.
+  They score 0 for every round they missed.
+
+## Game setup (before the game starts)
+
+The host chooses:
+
+1. Number of rounds: 5, 10, 12, 15 or 20
+2. Round timer: 45 seconds, 1 minute or 1 minute 30 seconds
+3. Spelling mode: **Strict** or **Lenient** (applies to the whole game)
+4. Categories: any 4 of Name, Country, Flower, Fruit and Animal (exactly 4,
+   the same for the whole game)
+
+## Round flow
+
+1. A random letter is picked. Hard letters (Q, X, Z) are skipped. Each letter
+   is used once per game, with no repeats.
+2. Each player writes one answer per category, starting with that letter.
+3. The first player to fill in all four categories can start a 10-second
+   countdown for everyone. The round ends when that countdown or the round
+   timer runs out, whichever comes first.
+4. Answers are checked and scored. Scores are shown.
+5. The next round starts. After the last round, the player with the most
+   points wins.
+
+## Answer validity
+
+An answer is valid only if it is real, fits its category and starts with the
+round's letter. Blank or invalid answers score zero.
+
+Answers are checked automatically against built-in word lists for each
+category.
+
+**Country**
+
+- Only the official country name counts.
+- Informal or old names are invalid in every round and every mode. Examples:
+  "Holland" is invalid and "Netherlands" is valid. "Burma" is invalid and
+  "Myanmar" is valid.
+- "Palestine" counts as a country. "Israel" does not count and is invalid in
+  every round and every mode.
+
+**Flower and Fruit**
+
+- Any common English name counts. Example: "Eggplant" is valid in an E round
+  and "Aubergine" is valid in an A round.
+
+**Name**
+
+- A real person's first name.
+
+**Animal**
+
+- Any common English name of an animal counts. Example: "Monkey" is valid in
+  an M round.
+
+## Spelling modes
+
+**Strict**
+
+- The answer must be spelled exactly right. "Pineapple" scores and
+  "Pinapple" doesn't.
+
+**Lenient**
+
+- Close misspellings are accepted: one missing, extra, wrong or swapped
+  letter. Examples: "Pinapple", "Brazill", "Tulipp", "Netherland".
+- A different word is not a misspelling and is not accepted.
+- Leniency only forgives typos. It never makes an informal country name like
+  "Holland" valid.
+
+## Scoring
+
+- A valid answer that no other player wrote: **10 points**.
+- A perfect round (all four answers valid and unique) scores **40 points**,
+  the most possible in one round.
+- If two or more players write the same answer, **none of them** gets points
+  for it.
+- In lenient mode, misspellings are matched to the correct word before
+  checking for duplicates. "Pineapple" and "Pinapple" are the same answer, so
+  neither scores.
+- In strict mode, a misspelled answer is invalid and doesn't count when
+  checking for duplicates. If one player writes "Pineapple" and another
+  writes "Pinapple", "Pineapple" still scores.
+- Answers are compared ignoring capital letters and extra spaces.
+- Blank or invalid answers score 0.
+
+## Winning
+
+The player with the highest total after the last round wins.
+
+**Tie-break:** if players are tied on total points, the player with the most
+40-point rounds wins. If they are still tied, the player with the most
+30-point rounds wins. If they are still tied, the player with the most
+20-point rounds wins.
+
+## Accounts and history
+
+Players choose how to play when they open the app:
+
+- **Sign in with email**
+- **Sign in with Google**
+- **Play as guest:** no account. A guest can create and join rooms like
+  anyone else, but nothing is saved after the game.
+
+Signed-in players get a game history: every finished game is saved with its
+date, the players, the final standings, their own score and their answers
+for each round.
+
+- A guest can sign in later. Games played as a guest before that are not
+  added.
+- Signed-in players can delete their account and history from inside the
+  app.
+
+## After the game
+
+The final scoreboard has a **See your game graph** button. It opens a graph
+of how that player did across the whole game:
+
+- Points for each round (0 to 40), with each round's letter
+- Running total after each round
+- Their best round and how many perfect (40-point) rounds they had
+
+Guests can see the graph too, but it is not saved.
+
+## Still to decide
+
+- What happens if players are still tied after all three tie-breaks
+- Which list the rest of the countries come from (for example, the UN member
+  and observer states, adjusted by the rule above)
+- Whether answers with accents (for example "Côte d'Ivoire") also match
+  without them ("Cote d'Ivoire")

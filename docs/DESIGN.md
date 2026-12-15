@@ -1,0 +1,153 @@
+# Letter Rush: design guide
+
+The look and feel of the app. Screen images are in `docs/design/phone/` and
+`docs/design/laptop/`. Match
+them closely, and use the exact values below instead of guessing.
+
+## Look
+
+Clean and calm. A soft off-white (near-black in dark mode), one blue
+accent, generous spacing, thin borders and no gradients or decoration.
+The app supports light and dark mode and follows the device's setting.
+
+It runs as a phone app and as a website. Every screen has two layouts:
+
+- **Phone layout** (phone app, and the website on screens narrower than
+  900 px): the phone screen images in `docs/design/phone/`.
+- **Wide layout** (the website at 900 px and wider): the laptop screen
+  images in `docs/design/laptop/`. See "Wide layout" below.
+
+## Font
+
+- **Inter** (Google Fonts), weights 400, 500, 600, 700.
+- Screen titles 20 px / 650. Big headlines 26 to 30 px / 650 to 700.
+- Body 15 to 16 px. Labels and captions 12 to 13 px.
+- Numbers use tabular figures so scores line up.
+
+## Colours
+
+| Token | Light | Dark | Used for |
+| --- | --- | --- | --- |
+| bg | #F6F6F3 | #101214 | Screen background |
+| card | #FFFFFF | #1A1D20 | Cards, inputs, secondary buttons |
+| text | #16181B | #ECEDEE | Main text |
+| muted | #5C636B | #9CA2A9 | Labels, captions |
+| line | #DEDED8 | #2E3237 | Borders, dividers |
+| accent | #2F55D4 | #8EA6FF | Primary buttons, the round's letter, charts |
+| onAccent | #FFFFFF | #0C1330 | Text on accent |
+| soft | #E8EDFB | #1F2740 | Selected chips, avatars, info banners |
+| softText | #2340A8 | #B9C8FF | Text on soft |
+| segment | #EBEBE6 | #1C1F22 | Segmented control track |
+
+**Answer status colours**
+
+| Status | Text light | Background light | Text dark | Background dark | Symbol |
+| --- | --- | --- | --- | --- | --- |
+| Scored (+10) | #17703F | #E2F2E8 | #6AD39B | #16291E | check |
+| Duplicate | #9A4A00 | #FCEBD9 | #F2A957 | #2E2215 | = |
+| Invalid | #B42929 | #FBE4E4 | #F48888 | #321A1A | × |
+| Blank | muted | #EEEEEA | muted | #24272B | none |
+
+Always show the symbol and label with the colour, never colour alone, so
+colour-blind players can tell them apart.
+
+## Shapes and spacing
+
+- Screen padding 20 to 24 px at the sides.
+- Primary and secondary buttons: 52 px tall, 12 px corners.
+- Cards and lists: 16 px corners, 1 px `line` border, no shadows.
+- Status pills: 28 px tall, fully rounded.
+- Every tappable thing is at least 44 × 44 px.
+
+## Components
+
+- **Primary button:** accent background, onAccent text. One per screen.
+- **Secondary button:** card background, 1 px line border, text colour.
+- **Text button:** no background, muted text (for "Leave game", "Back to
+  home").
+- **Segmented control:** segment-coloured track, selected option on card
+  colour with a faint shadow.
+- **Category chips (Lobby):** five buttons in a row. Selected: soft
+  background, 1.5 px softText border. Exactly 4 must be selected, and the
+  Start button stays disabled until then.
+- **Player avatars:** circle with the player's initial on soft colour. The
+  host has a 2 px accent ring. Empty seats are dashed circles.
+
+## Answer pictures (round results)
+
+- **Country:** the country's flag as a small image (21 × 14 px, 2 px
+  corners). Use a flag image library, not flag emoji, which don't show on
+  Windows and look different on each device.
+- **Fruit and flower:** an emoji stored next to each word-list entry
+  (Mango 🥭, Hibiscus 🌺). Many have no emoji of their own: use 🌼 as the
+  flower fallback, and show no picture for a fruit without one.
+- **Animal:** an emoji per word-list entry where one exists; otherwise none.
+- **Name:** a small person avatar, a different colour for each player.
+- **Invalid and blank answers:** no picture.
+
+## Wording
+
+- Explain invalid answers by category: "not a name", "not a country",
+  "not a flower", "not a fruit", "not an animal". Never "not in the list".
+- Explain duplicates by naming who else wrote it: "Omar too", "Lina, Priya
+  too".
+- When lenient mode corrects a word, say so: "read as Mango".
+- Short, plain sentences. No exclamation marks.
+
+## Screens
+
+1. **Welcome:** Continue with Google, Continue with email, or Play as
+   guest. The Google button must follow Google's official sign-in button
+   style and logo.
+2. **Home:** nickname, Create a room, join with a code.
+3. **Lobby:** room code with copy and share, 8 player seats, host settings
+   (categories, rounds, timer, spelling), Start game.
+4. **Round:** round number, timer, big letter, countdown banner when
+   someone finishes, four answer fields, Done.
+5. **Round results:** your score, the selected player's answers (starts on
+   yours), standings. Tapping a player in the standings shows their
+   answers.
+6. **Final scoreboard:** winner, tie-break explanation, standings, See
+   your game graph, Play again, Back to home.
+7. **Your game graph:** total, place, perfect rounds; bar chart of points
+   per round with each round's letter; line chart of the running total.
+8. **Reconnecting:** seat is saved, missed rounds score 0, Try again,
+   Leave game.
+
+## Don'ts
+
+- No emoji in buttons, titles or menus. Emoji appear only as answer
+  pictures.
+- No gradients, coloured left-border cards or drop shadows on cards.
+- No fake status bar or keyboard drawn into screens.
+
+## Wide layout (website, 900 px and wider)
+
+- **Top bar** on every screen: 72 px tall, Letter Rush logo on the left
+  with the room code and round next to it, and the screen's main link or
+  status on the right (timer, "Leave room", "Back to home"). A 1 px `line`
+  border under it.
+- **Content** in a centred container, max 1180 px wide, 32 px side padding.
+- **Columns** that wrap onto one column when the window narrows (flex with
+  wrap, gaps of 40 to 56 px):
+  - Welcome: headline on the left, sign-in card (400 px) on the right.
+  - Home: "Create a room" and "Join a room" cards side by side.
+  - Lobby: room code and 8 player seats on the left, game settings card on
+    the right.
+  - Round: big letter tile and countdown banner on the left, the four
+    answer boxes (72 px rows, 20 px text) in the middle, "Scores so far" on
+    the right. A 4 px progress line under the top bar shows time left.
+  - Round results: letter, your score and clickable standings on the left,
+    the selected player's answers on the right.
+  - Final scoreboard: winner, tie-break note and buttons on the left,
+    final standings on the right.
+  - Your game graph: the two charts side by side in cards.
+  - Reconnecting: one centred column, 460 px wide.
+- Larger type than phone: page titles 26 to 52 px, answers 18 to 20 px.
+
+## Keyboard (laptops)
+
+- The first answer box is focused when a round starts.
+- Enter moves to the next answer box; Enter in the last box presses Done.
+- Every button can be reached with Tab and shows a visible focus ring in
+  the accent colour.

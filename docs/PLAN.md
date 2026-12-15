@@ -1,0 +1,127 @@
+# Letter Rush: build and launch plan
+
+Work through the milestones in order. Each one ends with something that runs
+and tests that pass. Tick items off as they are done.
+
+Everything here is free until the website goes live. Going live costs a few dollars a month
+for the game server once real players use it, plus a domain name if you want
+one (optional).
+
+## Milestone 0: Repo and tooling
+
+- [ ] pnpm monorepo with `apps/app`, `apps/server`, `packages/game-core`,
+      `packages/wordlists`
+- [ ] TypeScript strict, Vitest, ESLint, Prettier
+- [ ] Expo app opens in the browser and on a phone with Expo Go
+- [ ] Server starts locally and answers a health check
+- [ ] Fill in the Commands section of `CLAUDE.md`
+
+**Done when:** `pnpm test` and `pnpm typecheck` pass on an empty project.
+
+## Milestone 1: Game rules engine (`game-core`), test-first
+
+- [ ] Answer normalisation (case, trimming, spaces)
+- [ ] Word-list lookup per category
+- [ ] Lenient matching (distance 1) that maps an answer to its list entry
+- [ ] Strict matching
+- [ ] Letter picker: skips Q, X, Z, no repeats in a game
+- [ ] Round scoring: validity, duplicates, 10 points each
+- [ ] Game totals and tie-breaks (40, then 30, then 20-point rounds)
+- [ ] Tests for every example in `docs/SPEC.md`
+
+**Done when:** every rule in the spec has a passing test.
+
+## Milestone 2: Word lists
+
+- [ ] Countries: official names only
+- [ ] Flowers and fruits: common English names, including alternates such as
+      Eggplant and Aubergine
+- [ ] Animals: common English names
+- [ ] First names: a large list from an open dataset with a licence that
+      allows use in the game
+- [ ] Emoji for fruits, flowers and animals where one exists (see
+      `docs/DESIGN.md`)
+- [ ] A script that checks the lists for duplicates and bad entries
+
+**Done when:** each letter (except Q, X, Z) has answers in every category.
+
+## Milestone 3: Game server
+
+- [ ] Create a room (returns a short code), join by code, 4 to 8 players
+- [ ] Host settings: rounds, timer, spelling mode, 4 of 5 categories
+- [ ] Server-run rounds: letter, timer, 10-second countdown when the first
+      player finishes
+- [ ] Collect answers, score with `game-core`, broadcast results
+- [ ] Rejoin with the same player ID; missed rounds score 0
+- [ ] Rooms created and found only through the `RoomDirectory` interface
+      (in-memory for now); games saved only through `GameRecorder`
+- [ ] Integration tests that simulate several players
+
+**Done when:** a scripted test plays a full game with 4 fake players,
+including one who disconnects and rejoins.
+
+## Milestone 4: Phone app and website
+
+- [ ] Home: create room or join with code, choose nickname
+- [ ] Lobby: player seats, host settings, start button
+- [ ] Round screen: letter, four inputs, timer, Done button that starts the
+      countdown
+- [ ] Round results (tap a player to see their answers) and final scoreboard
+- [ ] "See your game graph" screen: points per round and running total
+- [ ] Reconnect handling and clear error states
+- [ ] Wide layout for the website at 900 px and up (see `docs/DESIGN.md`);
+      keyboard support (Enter moves between answers)
+- [ ] Design pass with Impeccable
+
+**Done when:** 4 players, some on the phone app (Expo Go) and some in
+browsers, can play a full game together against a locally running server.
+
+## Milestone 5: Accounts and history
+
+- [ ] Supabase project (free tier): Auth with email and Google
+- [ ] Welcome screen: sign in with email or Google, or play as guest
+- [ ] Server verifies Supabase tokens; guests keep working with no account
+- [ ] Save each finished game for signed-in players
+- [ ] History screen: past games, tap one to see standings and answers
+- [ ] Delete account and history from inside the app
+
+**Done when:** a signed-in player finishes a game and sees it in their
+history, and a guest can still play a full game.
+
+## Milestone 6: Deploy to the web
+
+- [ ] Deploy the game server to a host with WebSocket support (Render,
+      Railway or Fly.io)
+- [ ] Deploy the web app as a static site (Vercel, Netlify or Cloudflare
+      Pages)
+- [ ] Set the production server URL and Supabase keys as environment
+      variables, never in the code
+- [ ] Add the live site's address to Supabase's allowed sign-in URLs
+- [ ] Favicon, page title and a link preview image for sharing
+- [ ] Privacy policy page (needed because you store accounts and game history)
+- [ ] Optional: connect your own domain
+- [ ] Load test with fake players (k6 or Artillery) against the live server:
+      find how many players and rooms one server handles before it slows
+      down, and write the number in this file
+- [ ] Play a few full games with friends on the live site and fix what they
+      report
+
+**Done when:** friends can open the link, sign in or play as guests, and
+finish games with no blocking bugs. The phone app (through Expo Go) can
+join the same live games.
+
+## Later: scale up (only when real players need it)
+
+- [ ] Move `RoomDirectory` to Redis so several game servers can share it
+- [ ] Run several game servers behind a load balancer; route each room's
+      players to the server that hosts it
+- [ ] Turn `GameRecorder` into a queue that saves games in batches
+- [ ] Add servers automatically as traffic grows
+
+## Later: publish the phone apps
+
+- Apple Developer Program ($99 a year) and Google Play developer account
+  ($25 once)
+- Add Sign in with Apple: Apple requires it (or an equivalent) when an
+  iPhone app offers Google sign-in
+- Store listings, screenshots, beta testing, and review
