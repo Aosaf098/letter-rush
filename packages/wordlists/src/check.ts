@@ -38,7 +38,7 @@ const formsOf = (entry: ListEntry) =>
   typeof entry === "string" ? [entry] : [entry.name, ...(entry.alternates ?? [])];
 
 function isSingleEmoji(text: string): boolean {
-  if (text.includes("‍")) return false;
+  if (text.includes("‍")) return false; // zero-width joiner: a joined (ZWJ) emoji
   const graphemes = [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(text)];
   return graphemes.length === 1 && /\p{Extended_Pictographic}/u.test(text);
 }
