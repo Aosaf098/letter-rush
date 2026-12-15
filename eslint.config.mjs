@@ -7,12 +7,19 @@ import tseslint from "typescript-eslint";
 const APP = "apps/app";
 
 // eslint-config-expo is written for an app at the repo root. Scope every entry to apps/app.
-const expoForApp = expoConfig.map((entry) => ({
-  ...entry,
-  files: entry.files
-    ? entry.files.map((pattern) => `${APP}/${pattern.replace(/^\*\*\//, "**/")}`)
-    : [`${APP}/**/*.{js,jsx,ts,tsx,mjs,cjs}`],
-}));
+const inApp = (pattern) => `${APP}/${pattern}`;
+const isIgnoreOnly = (entry) =>
+  Object.keys(entry).every((key) => key === "ignores" || key === "name");
+
+const expoForApp = expoConfig.map((entry) =>
+  // An entry with only `ignores` is a global ignore; adding `files` would disable it.
+  isIgnoreOnly(entry)
+    ? { ...entry, ignores: entry.ignores.map(inApp) }
+    : {
+        ...entry,
+        files: entry.files ? entry.files.map(inApp) : [inApp("**/*.{js,jsx,ts,tsx,mjs,cjs}")],
+      },
+);
 
 export default defineConfig([
   globalIgnores([
