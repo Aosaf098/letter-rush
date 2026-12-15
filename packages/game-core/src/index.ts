@@ -14,3 +14,5 @@ export { prepareWordLists } from "./wordlists";
 export type { PreparedWordLists, WordEntryInput, WordListInput } from "./wordlists";
 export { checkAnswer } from "./check-answer";
 export type { AnswerCheck, AnswerInput, InvalidReason } from "./check-answer";
+export { scoreRound } from "./score-round";
+export type { PlayerRoundScore, RoundInput, ScoredAnswer } from "./score-round";
