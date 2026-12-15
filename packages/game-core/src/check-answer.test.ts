@@ -89,3 +89,53 @@ describe("strict mode", () => {
   it("Netherland is not-in-list", () =>
     expect(check("Netherland", "country", "N")).toEqual(invalid("not-in-list")));
 });
+
+describe("lenient mode", () => {
+  const lenient = (text: string, category: Category, letter: string) =>
+    check(text, category, letter, "lenient");
+  it("forgives a missing letter", () =>
+    expect(lenient("Pinapple", "fruit", "P")).toEqual(valid("Pineapple", true)));
+  it("forgives an extra letter", () =>
+    expect(lenient("Brazill", "country", "B")).toEqual(valid("Brazil", true)));
+  it("forgives a wrong letter", () =>
+    expect(lenient("Peas", "fruit", "P")).toEqual(valid("Pear", true)));
+  it("forgives swapped neighbours", () =>
+    expect(lenient("Tuilp", "flower", "T")).toEqual(valid("Tulip", true)));
+  it("corrects the spec examples", () => {
+    expect(lenient("Tulipp", "flower", "T")).toEqual(valid("Tulip", true));
+    expect(lenient("Netherland", "country", "N")).toEqual(valid("Netherlands", true));
+    expect(lenient("Czech Republik", "country", "C")).toEqual(valid("Czechia", true));
+  });
+  it("Pinaple (two typos) is not-in-list", () =>
+    expect(lenient("Pinaple", "fruit", "P")).toEqual(invalid("not-in-list")));
+  it("Ineapple is wrong-letter even in lenient", () =>
+    expect(lenient("Ineapple", "fruit", "P")).toEqual(invalid("wrong-letter")));
+  it("Pearl is a different word in a Fruit round", () =>
+    expect(lenient("Pearl", "fruit", "P")).toEqual(invalid("different-word")));
+  it("Mango as a country is a different word", () =>
+    expect(lenient("Mango", "country", "M")).toEqual(invalid("different-word")));
+  it("Holland stays banned", () =>
+    expect(lenient("Holland", "country", "H")).toEqual(invalid("banned")));
+  it("Hollland (typo of a banned name) is not-in-list", () =>
+    expect(lenient("Hollland", "country", "H")).toEqual(invalid("not-in-list")));
+  it("Israel typed as a country is banned, not a typo of anything", () =>
+    expect(lenient("Israel", "country", "I")).toEqual(invalid("banned")));
+  it("Lon is ambiguous between Lion and Loon", () => {
+    expect(lenient("Lon", "animal", "L")).toEqual({
+      status: "invalid",
+      reason: { code: "ambiguous", candidates: ["Lion", "Loon"] },
+    });
+  });
+  it("Ira is ambiguous between Iran and Iraq", () => {
+    expect(lenient("Ira", "country", "I")).toEqual({
+      status: "invalid",
+      reason: { code: "ambiguous", candidates: ["Iran", "Iraq"] },
+    });
+  });
+  it("Gry Wolf maps to Gray Wolf (two forms of one entry are not two words)", () => {
+    expect(lenient("Gry Wolf", "animal", "G")).toEqual(valid("Gray Wolf", true));
+  });
+  it("only matches entries that start with the round's letter", () => {
+    expect(lenient("Pran", "country", "P")).toEqual(invalid("not-in-list")); // one letter from Iran, but Iran is an I word
+  });
+});

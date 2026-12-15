@@ -1,7 +1,14 @@
 import type { Category } from "./categories";
 import { normaliseAnswer } from "./normalise";
 import type { SpellingMode } from "./settings";
-import { findForm, isBanned, type PreparedWordLists } from "./wordlists";
+import { isWithinOneEdit } from "./distance";
+import {
+  findForm,
+  formsStartingWith,
+  isBanned,
+  isKnownInAnyCategory,
+  type PreparedWordLists,
+} from "./wordlists";
 
 export type InvalidReason =
   | { code: "wrong-letter" }
@@ -39,6 +46,21 @@ export function checkAnswer(input: AnswerInput, lists: PreparedWordLists): Answe
 
   if (isBanned(lists, category, key)) return invalid({ code: "banned" });
 
-  // Strict mode stops here. Lenient steps 6 and 7 (different word, typo match) follow in Task 5.
-  return invalid({ code: "not-in-list" });
+  if (input.mode === "strict") return invalid({ code: "not-in-list" });
+
+  // Lenient: a real word from another category is a different word, not a typo.
+  if (isKnownInAnyCategory(lists, key)) return invalid({ code: "different-word" });
+
+  // Lenient: one typo away from an entry that starts with the round's letter.
+  const entries = new Map<string, string>();
+  for (const candidate of formsStartingWith(lists, category, normaliseAnswer(input.letter))) {
+    if (isWithinOneEdit(key, candidate.formKey)) entries.set(candidate.entryKey, candidate.entry);
+  }
+  if (entries.size === 0) return invalid({ code: "not-in-list" });
+  if (entries.size > 1) {
+    const candidates = [...entries.values()].sort((a, b) => a.localeCompare(b));
+    return invalid({ code: "ambiguous", candidates });
+  }
+  const [[entryKey, entry]] = [...entries] as [[string, string]];
+  return { status: "valid", entry, key: entryKey, corrected: true };
 }
