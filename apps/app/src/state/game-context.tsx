@@ -28,7 +28,7 @@ const GameContext = createContext<Game | null>(null);
 /** One connection to the game server for the whole app. */
 export function GameProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<RoomState | null>(null);
-  const [status, setStatus] = useState<Status>("idle");
+  const [status, setStatus] = useState<Status>("connecting");
   const [kicked, setKicked] = useState<KickReason | null>(null);
 
   const { connection, identity, socket } = useMemo(() => {

@@ -1,0 +1,30 @@
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect } from "react";
+import { View } from "react-native";
+import { useGame } from "../state/game-context";
+import { useTheme } from "../theme/theme";
+import { Lobby } from "./Lobby";
+
+/** /room/CODE: shows the screen for the room's phase, or Reconnecting while offline. */
+export function GameScreen() {
+  const { colors } = useTheme();
+  const router = useRouter();
+  const { code } = useLocalSearchParams<{ code: string }>();
+  const { state, status } = useGame();
+
+  // The address follows the room this device is actually in.
+  useEffect(() => {
+    if (state && state.snapshot.code !== code) router.replace(`/room/${state.snapshot.code}`);
+  }, [state, code, router]);
+
+  if (!state) {
+    if (status === "idle") return <Redirect href="/" />;
+    return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  }
+  switch (state.snapshot.phase) {
+    case "lobby":
+      return <Lobby state={state} />;
+    default:
+      return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  }
+}
