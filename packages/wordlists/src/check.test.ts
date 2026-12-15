@@ -142,7 +142,7 @@ describe("near pairs", () => {
 });
 
 describe("the real lists", () => {
-  it.skip("have no errors", () => {
+  it("have no errors", () => {
     expect(checkWordLists(wordlists).errors).toEqual([]);
   });
 });

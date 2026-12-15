@@ -33,15 +33,15 @@ one (optional).
 
 ## Milestone 2: Word lists
 
-- [ ] Countries: official names only
-- [ ] Flowers and fruits: common English names, including alternates such as
+- [x] Countries: official names only
+- [x] Flowers and fruits: common English names, including alternates such as
       Eggplant and Aubergine
-- [ ] Animals: common English names
-- [ ] First names: a large list from an open dataset with a licence that
+- [x] Animals: common English names
+- [x] First names: a large list from an open dataset with a licence that
       allows use in the game
-- [ ] Emoji for fruits, flowers and animals where one exists (see
+- [x] Emoji for fruits, flowers and animals where one exists (see
       `docs/DESIGN.md`)
-- [ ] A script that checks the lists for duplicates and bad entries
+- [x] A script that checks the lists for duplicates and bad entries
 
 **Done when:** each letter (except Q, X, Z) has answers in every category.
 
@@ -51,6 +51,9 @@ one (optional).
 - [ ] Host settings: rounds, timer, spelling mode, 4 of 5 categories
 - [ ] Server-run rounds: letter, timer, 10-second countdown when the first
       player finishes
+- [ ] Pick letters with `pickLetter(used, random, usableLetters(lists,
+      categories))`, and pass the prepared lists to `validateSettings`, so a
+      letter a chosen category can't answer is never picked
 - [ ] Collect answers, score with `game-core`, broadcast results
 - [ ] Never pass repeated player IDs or repeated categories to `scoreRound`:
       check the host's settings with `validateSettings` before the game
