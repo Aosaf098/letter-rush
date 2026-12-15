@@ -5,6 +5,7 @@ import { useGame } from "../state/game-context";
 import { useTheme } from "../theme/theme";
 import { Lobby } from "./Lobby";
 import { Final } from "./Final";
+import { Reconnecting } from "./Reconnecting";
 import { Round } from "./Round";
 import { RoundResults } from "./RoundResults";
 
@@ -22,8 +23,10 @@ export function GameScreen() {
 
   if (!state) {
     if (status === "idle") return <Redirect href="/" />;
+    if (status === "reconnecting") return <Reconnecting state={null} />;
     return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   }
+  if (status === "reconnecting") return <Reconnecting state={state} />;
   switch (state.snapshot.phase) {
     case "lobby":
       return <Lobby state={state} />;

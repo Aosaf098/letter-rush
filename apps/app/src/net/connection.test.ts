@@ -235,6 +235,18 @@ describe("connection", () => {
     expect(connection.state()).toBeNull();
   });
 
+  it("can't reach the server at start: reconnecting if there is a room to rejoin, else idle", async () => {
+    const withRoom = setup();
+    await withRoom.identity.setSession({ code: "K7M2Q" });
+    withRoom.socket.fire("connect_error", new Error("down"));
+    await flush();
+    expect(withRoom.statuses.at(-1)).toBe("reconnecting");
+    const fresh = setup();
+    fresh.socket.fire("connect_error", new Error("down"));
+    await flush();
+    expect(fresh.statuses.at(-1)).toBe("idle");
+  });
+
   it("a request without an answer times out as offline", async () => {
     const { socket, connection } = setup();
     socket.connect();

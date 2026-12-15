@@ -152,6 +152,16 @@ export function createConnection(deps: {
     void rejoin();
   });
   socket.on("disconnect", () => deps.onStatus(state ? "reconnecting" : "idle"));
+  // The server can't be reached (the socket keeps retrying on its own).
+  socket.on("connect_error", () => {
+    if (state) {
+      deps.onStatus("reconnecting");
+      return;
+    }
+    void identity
+      .session()
+      .then((session) => deps.onStatus(session && !parked ? "reconnecting" : "idle"));
+  });
   socket.on("room:closed", () => void leaveRoom("closed"));
   socket.on("session:replaced", () => {
     parked = true;
