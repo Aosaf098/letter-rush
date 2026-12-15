@@ -18,7 +18,7 @@ import { Room, type RoomDeps, type RoomOutbox } from "./room";
 export function makeLists(letters: readonly string[] = ROUND_LETTERS): PreparedWordLists {
   const input = Object.fromEntries(
     CATEGORIES.map((c) => [c, { entries: letters.flatMap((l) => [`${l} ${c}`, `${l} ${c} two`]) }]),
-  ) as WordListInput;
+  ) as unknown as WordListInput;
   return prepareWordLists(input);
 }
 
