@@ -134,6 +134,13 @@ describe("checkWordLists", () => {
   });
 });
 
+describe("near pairs", () => {
+  it("only lists pairs that share a first letter", () => {
+    const lists = { ...base(), animal: { entries: ["Bat", "Cat", "Lion", "Loon"] } };
+    expect(checkWordLists(lists, loose).nearPairs.animal).toEqual([["Lion", "Loon"]]);
+  });
+});
+
 describe("the real lists", () => {
   it.skip("have no errors", () => {
     expect(checkWordLists(wordlists).errors).toEqual([]);

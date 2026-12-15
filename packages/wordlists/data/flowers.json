@@ -1,1 +1,576 @@
-{ "entries": [] }
+{
+  "entries": [
+    {
+      "name": "Aconite",
+      "alternates": ["Monkshood"]
+    },
+    {
+      "name": "African Daisy",
+      "alternates": ["Osteospermum"]
+    },
+    {
+      "name": "African Violet"
+    },
+    {
+      "name": "Agapanthus"
+    },
+    {
+      "name": "Allium"
+    },
+    {
+      "name": "Alstroemeria",
+      "alternates": ["Peruvian Lily"]
+    },
+    {
+      "name": "Alyssum",
+      "alternates": ["Sweet Alyssum"]
+    },
+    {
+      "name": "Amaryllis"
+    },
+    {
+      "name": "Anemone",
+      "alternates": ["Windflower"]
+    },
+    {
+      "name": "Angel's Trumpet",
+      "alternates": ["Brugmansia"]
+    },
+    {
+      "name": "Anthurium"
+    },
+    {
+      "name": "Aster"
+    },
+    {
+      "name": "Astilbe"
+    },
+    {
+      "name": "Azalea"
+    },
+    {
+      "name": "Baby's Breath",
+      "alternates": ["Gypsophila"]
+    },
+    {
+      "name": "Begonia"
+    },
+    {
+      "name": "Bellflower",
+      "alternates": ["Campanula"]
+    },
+    {
+      "name": "Bird of Paradise"
+    },
+    {
+      "name": "Black-eyed Susan",
+      "alternates": ["Rudbeckia"]
+    },
+    {
+      "name": "Blanket Flower",
+      "alternates": ["Gaillardia"]
+    },
+    {
+      "name": "Bleeding Heart"
+    },
+    {
+      "name": "Bluebell"
+    },
+    {
+      "name": "Bluebonnet"
+    },
+    {
+      "name": "Borage"
+    },
+    {
+      "name": "Bottlebrush"
+    },
+    {
+      "name": "Bougainvillea"
+    },
+    {
+      "name": "Buddleia",
+      "alternates": ["Butterfly Bush"]
+    },
+    {
+      "name": "Buttercup"
+    },
+    {
+      "name": "Calendula",
+      "alternates": ["Pot Marigold"]
+    },
+    {
+      "name": "California Poppy"
+    },
+    {
+      "name": "Calla Lily",
+      "alternates": ["Arum Lily"]
+    },
+    {
+      "name": "Camellia"
+    },
+    {
+      "name": "Candytuft"
+    },
+    {
+      "name": "Canna",
+      "alternates": ["Canna Lily"]
+    },
+    {
+      "name": "Carnation"
+    },
+    {
+      "name": "Celosia"
+    },
+    {
+      "name": "Chamomile",
+      "alternates": ["Camomile"]
+    },
+    {
+      "name": "Cherry Blossom",
+      "alternates": ["Sakura"],
+      "emoji": "🌸"
+    },
+    {
+      "name": "Chrysanthemum",
+      "alternates": ["Mum"]
+    },
+    {
+      "name": "Clematis"
+    },
+    {
+      "name": "Clover"
+    },
+    {
+      "name": "Columbine"
+    },
+    {
+      "name": "Coneflower",
+      "alternates": ["Echinacea"]
+    },
+    {
+      "name": "Coreopsis"
+    },
+    {
+      "name": "Cornflower",
+      "alternates": ["Bachelor's Button"]
+    },
+    {
+      "name": "Cosmos"
+    },
+    {
+      "name": "Cowslip"
+    },
+    {
+      "name": "Crocus"
+    },
+    {
+      "name": "Cyclamen"
+    },
+    {
+      "name": "Daffodil"
+    },
+    {
+      "name": "Dahlia"
+    },
+    {
+      "name": "Daisy"
+    },
+    {
+      "name": "Dandelion"
+    },
+    {
+      "name": "Daphne"
+    },
+    {
+      "name": "Daylily"
+    },
+    {
+      "name": "Delphinium"
+    },
+    {
+      "name": "Dianthus"
+    },
+    {
+      "name": "Dogwood"
+    },
+    {
+      "name": "Easter Lily"
+    },
+    {
+      "name": "Edelweiss"
+    },
+    {
+      "name": "Elderflower"
+    },
+    {
+      "name": "Evening Primrose"
+    },
+    {
+      "name": "Flame Lily"
+    },
+    {
+      "name": "Forget-me-not"
+    },
+    {
+      "name": "Foxglove"
+    },
+    {
+      "name": "Frangipani",
+      "alternates": ["Plumeria"]
+    },
+    {
+      "name": "Freesia"
+    },
+    {
+      "name": "Fuchsia"
+    },
+    {
+      "name": "Gardenia"
+    },
+    {
+      "name": "Gazania"
+    },
+    {
+      "name": "Gentian"
+    },
+    {
+      "name": "Geranium",
+      "alternates": ["Pelargonium"]
+    },
+    {
+      "name": "Gerbera",
+      "alternates": ["Gerbera Daisy"]
+    },
+    {
+      "name": "Gladiolus"
+    },
+    {
+      "name": "Globe Amaranth"
+    },
+    {
+      "name": "Goldenrod"
+    },
+    {
+      "name": "Gorse"
+    },
+    {
+      "name": "Grape Hyacinth",
+      "alternates": ["Muscari"]
+    },
+    {
+      "name": "Harebell"
+    },
+    {
+      "name": "Hawthorn"
+    },
+    {
+      "name": "Heather"
+    },
+    {
+      "name": "Heliotrope"
+    },
+    {
+      "name": "Hellebore",
+      "alternates": ["Christmas Rose"]
+    },
+    {
+      "name": "Hibiscus",
+      "emoji": "🌺"
+    },
+    {
+      "name": "Hollyhock"
+    },
+    {
+      "name": "Honeysuckle"
+    },
+    {
+      "name": "Hyacinth",
+      "emoji": "🪻"
+    },
+    {
+      "name": "Hydrangea"
+    },
+    {
+      "name": "Impatiens",
+      "alternates": ["Busy Lizzie"]
+    },
+    {
+      "name": "Indian Paintbrush"
+    },
+    {
+      "name": "Iris"
+    },
+    {
+      "name": "Ixora"
+    },
+    {
+      "name": "Jacaranda"
+    },
+    {
+      "name": "Jasmine"
+    },
+    {
+      "name": "Jonquil"
+    },
+    {
+      "name": "Kalanchoe"
+    },
+    {
+      "name": "Kangaroo Paw"
+    },
+    {
+      "name": "Lady's Slipper"
+    },
+    {
+      "name": "Lantana"
+    },
+    {
+      "name": "Larkspur"
+    },
+    {
+      "name": "Lavender"
+    },
+    {
+      "name": "Lilac"
+    },
+    {
+      "name": "Lily"
+    },
+    {
+      "name": "Lily of the Valley"
+    },
+    {
+      "name": "Lisianthus"
+    },
+    {
+      "name": "Lobelia"
+    },
+    {
+      "name": "Lotus",
+      "emoji": "🪷"
+    },
+    {
+      "name": "Lupin",
+      "alternates": ["Lupine"]
+    },
+    {
+      "name": "Magnolia"
+    },
+    {
+      "name": "Mallow"
+    },
+    {
+      "name": "Marguerite"
+    },
+    {
+      "name": "Marigold"
+    },
+    {
+      "name": "Marsh Marigold"
+    },
+    {
+      "name": "Meadowsweet"
+    },
+    {
+      "name": "Mimosa"
+    },
+    {
+      "name": "Mock Orange"
+    },
+    {
+      "name": "Moonflower"
+    },
+    {
+      "name": "Morning Glory"
+    },
+    {
+      "name": "Myrtle"
+    },
+    {
+      "name": "Narcissus"
+    },
+    {
+      "name": "Nasturtium"
+    },
+    {
+      "name": "Nigella",
+      "alternates": ["Love-in-a-mist"]
+    },
+    {
+      "name": "Oleander"
+    },
+    {
+      "name": "Orange Blossom"
+    },
+    {
+      "name": "Orchid"
+    },
+    {
+      "name": "Oxeye Daisy"
+    },
+    {
+      "name": "Pansy"
+    },
+    {
+      "name": "Pasque Flower"
+    },
+    {
+      "name": "Passion Flower"
+    },
+    {
+      "name": "Peace Lily"
+    },
+    {
+      "name": "Penstemon"
+    },
+    {
+      "name": "Peony"
+    },
+    {
+      "name": "Periwinkle",
+      "alternates": ["Vinca"]
+    },
+    {
+      "name": "Petunia"
+    },
+    {
+      "name": "Phlox"
+    },
+    {
+      "name": "Pincushion Flower",
+      "alternates": ["Scabiosa", "Scabious"]
+    },
+    {
+      "name": "Plumbago"
+    },
+    {
+      "name": "Poinsettia"
+    },
+    {
+      "name": "Poppy"
+    },
+    {
+      "name": "Primrose",
+      "alternates": ["Primula"]
+    },
+    {
+      "name": "Protea"
+    },
+    {
+      "name": "Queen Anne's Lace"
+    },
+    {
+      "name": "Ranunculus"
+    },
+    {
+      "name": "Red Hot Poker",
+      "alternates": ["Torch Lily"]
+    },
+    {
+      "name": "Rhododendron"
+    },
+    {
+      "name": "Rose",
+      "emoji": "🌹"
+    },
+    {
+      "name": "Salvia"
+    },
+    {
+      "name": "Sea Holly"
+    },
+    {
+      "name": "Snapdragon"
+    },
+    {
+      "name": "Snowdrop"
+    },
+    {
+      "name": "Spider Lily"
+    },
+    {
+      "name": "Stargazer Lily"
+    },
+    {
+      "name": "Statice"
+    },
+    {
+      "name": "Stock"
+    },
+    {
+      "name": "Strawflower"
+    },
+    {
+      "name": "Sunflower",
+      "emoji": "🌻"
+    },
+    {
+      "name": "Sweet Pea"
+    },
+    {
+      "name": "Sweet William"
+    },
+    {
+      "name": "Tansy"
+    },
+    {
+      "name": "Thistle"
+    },
+    {
+      "name": "Tiger Lily"
+    },
+    {
+      "name": "Trillium"
+    },
+    {
+      "name": "Trumpet Vine"
+    },
+    {
+      "name": "Tuberose"
+    },
+    {
+      "name": "Tulip",
+      "emoji": "🌷"
+    },
+    {
+      "name": "Ursinia"
+    },
+    {
+      "name": "Valerian"
+    },
+    {
+      "name": "Verbena"
+    },
+    {
+      "name": "Viola"
+    },
+    {
+      "name": "Violet"
+    },
+    {
+      "name": "Wallflower"
+    },
+    {
+      "name": "Waratah"
+    },
+    {
+      "name": "Water Hyacinth"
+    },
+    {
+      "name": "Water Lily"
+    },
+    {
+      "name": "Wisteria"
+    },
+    {
+      "name": "Yarrow"
+    },
+    {
+      "name": "Ylang-ylang"
+    },
+    {
+      "name": "Zinnia"
+    }
+  ]
+}

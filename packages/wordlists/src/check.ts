@@ -24,7 +24,7 @@ export type CheckReport = {
   gaps: Record<Category, string[]>;
   /** Per category, how many forms start with each round letter. */
   coverage: Record<Category, Record<string, number>>;
-  /** Per category (never names), entries one typo apart, for human review. */
+  /** Per category (never names), same-letter entries one typo apart, for human review. */
   nearPairs: Record<Category, [string, string][]>;
 };
 
@@ -93,7 +93,9 @@ function nearPairsIn(entries: readonly ListEntry[]): [string, string][] {
     for (let j = i + 1; j < keyed.length; j++) {
       const a = keyed[i]!;
       const b = keyed[j]!;
-      if (a.key !== b.key && isWithinOneEdit(a.key, b.key)) pairs.push([a.name, b.name]);
+      // Only same-letter pairs matter: an answer must start with the round's letter.
+      if (a.key[0] !== b.key[0] || a.key === b.key) continue;
+      if (isWithinOneEdit(a.key, b.key)) pairs.push([a.name, b.name]);
     }
   }
   return pairs;

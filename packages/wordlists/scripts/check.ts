@@ -25,7 +25,9 @@ for (const c of CATEGORIES) {
   console.log(`  ${c.padEnd(8)} ${report.gaps[c].join(", ") || "none"}`);
 }
 
-console.log("\nNear pairs (one typo apart; lenient answers between them are ambiguous):");
+console.log(
+  "\nNear pairs (same first letter, one typo apart: a lenient typo between them is ambiguous):",
+);
 for (const c of CATEGORIES) {
   const pairs = report.nearPairs[c];
   if (c === "name") continue;

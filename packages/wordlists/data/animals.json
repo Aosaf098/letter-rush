@@ -1,1 +1,1587 @@
-{ "entries": [] }
+{
+  "entries": [
+    {
+      "name": "Aardvark"
+    },
+    {
+      "name": "Adder",
+      "emoji": "🐍"
+    },
+    {
+      "name": "Albatross"
+    },
+    {
+      "name": "Alligator"
+    },
+    {
+      "name": "Allosaurus"
+    },
+    {
+      "name": "Alpaca"
+    },
+    {
+      "name": "Anaconda",
+      "emoji": "🐍"
+    },
+    {
+      "name": "Anchovy",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Angelfish",
+      "emoji": "🐠"
+    },
+    {
+      "name": "Ankylosaurus"
+    },
+    {
+      "name": "Ant",
+      "emoji": "🐜"
+    },
+    {
+      "name": "Anteater"
+    },
+    {
+      "name": "Antelope"
+    },
+    {
+      "name": "Apatosaurus",
+      "emoji": "🦕"
+    },
+    {
+      "name": "Aphid"
+    },
+    {
+      "name": "Arctic Fox",
+      "emoji": "🦊"
+    },
+    {
+      "name": "Armadillo"
+    },
+    {
+      "name": "Axolotl"
+    },
+    {
+      "name": "Aye-aye"
+    },
+    {
+      "name": "Baboon",
+      "emoji": "🐒"
+    },
+    {
+      "name": "Badger",
+      "emoji": "🦡"
+    },
+    {
+      "name": "Bald Eagle",
+      "emoji": "🦅"
+    },
+    {
+      "name": "Barn Owl",
+      "emoji": "🦉"
+    },
+    {
+      "name": "Barnacle"
+    },
+    {
+      "name": "Barracuda",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Barramundi",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Bass",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Bat",
+      "emoji": "🦇"
+    },
+    {
+      "name": "Bear",
+      "emoji": "🐻"
+    },
+    {
+      "name": "Beaver",
+      "emoji": "🦫"
+    },
+    {
+      "name": "Bee",
+      "emoji": "🐝"
+    },
+    {
+      "name": "Beetle",
+      "emoji": "🪲"
+    },
+    {
+      "name": "Beluga",
+      "alternates": ["Beluga Whale"]
+    },
+    {
+      "name": "Bison",
+      "emoji": "🦬"
+    },
+    {
+      "name": "Black Bear",
+      "emoji": "🐻"
+    },
+    {
+      "name": "Black Mamba",
+      "emoji": "🐍"
+    },
+    {
+      "name": "Black Widow",
+      "emoji": "🕷️"
+    },
+    {
+      "name": "Blackbird",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Blue Jay",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Blue Whale",
+      "emoji": "🐋"
+    },
+    {
+      "name": "Bluebird",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Boa",
+      "alternates": ["Boa Constrictor"],
+      "emoji": "🐍"
+    },
+    {
+      "name": "Boar",
+      "alternates": ["Wild Boar"],
+      "emoji": "🐗"
+    },
+    {
+      "name": "Bobcat"
+    },
+    {
+      "name": "Bonobo"
+    },
+    {
+      "name": "Brachiosaurus",
+      "emoji": "🦕"
+    },
+    {
+      "name": "Bream",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Brontosaurus",
+      "emoji": "🦕"
+    },
+    {
+      "name": "Brown Bear",
+      "emoji": "🐻"
+    },
+    {
+      "name": "Budgerigar",
+      "alternates": ["Budgie"],
+      "emoji": "🦜"
+    },
+    {
+      "name": "Buffalo",
+      "emoji": "🐃"
+    },
+    {
+      "name": "Bull",
+      "emoji": "🐂"
+    },
+    {
+      "name": "Bullfrog",
+      "emoji": "🐸"
+    },
+    {
+      "name": "Bumblebee",
+      "emoji": "🐝"
+    },
+    {
+      "name": "Butterfly",
+      "emoji": "🦋"
+    },
+    {
+      "name": "Buzzard"
+    },
+    {
+      "name": "Caiman"
+    },
+    {
+      "name": "Camel",
+      "emoji": "🐫"
+    },
+    {
+      "name": "Canary",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Capuchin",
+      "alternates": ["Capuchin Monkey"],
+      "emoji": "🐒"
+    },
+    {
+      "name": "Capybara"
+    },
+    {
+      "name": "Caracal"
+    },
+    {
+      "name": "Cardinal",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Caribou",
+      "emoji": "🦌"
+    },
+    {
+      "name": "Carp",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Cassowary"
+    },
+    {
+      "name": "Cat",
+      "emoji": "🐈"
+    },
+    {
+      "name": "Caterpillar",
+      "emoji": "🐛"
+    },
+    {
+      "name": "Catfish",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Centipede"
+    },
+    {
+      "name": "Chameleon",
+      "emoji": "🦎"
+    },
+    {
+      "name": "Cheetah"
+    },
+    {
+      "name": "Chicken",
+      "emoji": "🐔"
+    },
+    {
+      "name": "Chimpanzee",
+      "alternates": ["Chimp"]
+    },
+    {
+      "name": "Chinchilla"
+    },
+    {
+      "name": "Chipmunk",
+      "emoji": "🐿️"
+    },
+    {
+      "name": "Cicada"
+    },
+    {
+      "name": "Clam"
+    },
+    {
+      "name": "Clownfish",
+      "emoji": "🐠"
+    },
+    {
+      "name": "Cobra",
+      "emoji": "🐍"
+    },
+    {
+      "name": "Cockatiel",
+      "emoji": "🦜"
+    },
+    {
+      "name": "Cockatoo",
+      "emoji": "🦜"
+    },
+    {
+      "name": "Cockroach",
+      "emoji": "🪳"
+    },
+    {
+      "name": "Cod",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Condor"
+    },
+    {
+      "name": "Coot"
+    },
+    {
+      "name": "Coral",
+      "emoji": "🪸"
+    },
+    {
+      "name": "Cormorant"
+    },
+    {
+      "name": "Cougar",
+      "alternates": ["Puma", "Mountain Lion"]
+    },
+    {
+      "name": "Cow",
+      "emoji": "🐄"
+    },
+    {
+      "name": "Coyote"
+    },
+    {
+      "name": "Crab",
+      "emoji": "🦀"
+    },
+    {
+      "name": "Crane"
+    },
+    {
+      "name": "Crayfish",
+      "alternates": ["Crawfish"]
+    },
+    {
+      "name": "Cricket",
+      "emoji": "🦗"
+    },
+    {
+      "name": "Crocodile",
+      "emoji": "🐊"
+    },
+    {
+      "name": "Crow",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Cuckoo",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Cuttlefish"
+    },
+    {
+      "name": "Deer",
+      "emoji": "🦌"
+    },
+    {
+      "name": "Dingo"
+    },
+    {
+      "name": "Diplodocus",
+      "emoji": "🦕"
+    },
+    {
+      "name": "Dodo",
+      "emoji": "🦤"
+    },
+    {
+      "name": "Dog",
+      "emoji": "🐕"
+    },
+    {
+      "name": "Dolphin",
+      "emoji": "🐬"
+    },
+    {
+      "name": "Donkey",
+      "emoji": "🫏"
+    },
+    {
+      "name": "Dormouse"
+    },
+    {
+      "name": "Dove",
+      "emoji": "🕊️"
+    },
+    {
+      "name": "Dragonfly"
+    },
+    {
+      "name": "Dromedary",
+      "emoji": "🐪"
+    },
+    {
+      "name": "Duck",
+      "emoji": "🦆"
+    },
+    {
+      "name": "Dugong"
+    },
+    {
+      "name": "Dung Beetle",
+      "emoji": "🪲"
+    },
+    {
+      "name": "Eagle",
+      "emoji": "🦅"
+    },
+    {
+      "name": "Earthworm",
+      "emoji": "🪱"
+    },
+    {
+      "name": "Earwig"
+    },
+    {
+      "name": "Echidna"
+    },
+    {
+      "name": "Eel"
+    },
+    {
+      "name": "Egret"
+    },
+    {
+      "name": "Eland"
+    },
+    {
+      "name": "Elephant",
+      "emoji": "🐘"
+    },
+    {
+      "name": "Elephant Seal",
+      "emoji": "🦭"
+    },
+    {
+      "name": "Elk",
+      "emoji": "🦌"
+    },
+    {
+      "name": "Emperor Penguin",
+      "emoji": "🐧"
+    },
+    {
+      "name": "Emu"
+    },
+    {
+      "name": "Ermine",
+      "alternates": ["Stoat"]
+    },
+    {
+      "name": "Falcon"
+    },
+    {
+      "name": "Fennec Fox",
+      "alternates": ["Fennec"],
+      "emoji": "🦊"
+    },
+    {
+      "name": "Ferret"
+    },
+    {
+      "name": "Finch",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Firefly"
+    },
+    {
+      "name": "Flamingo",
+      "emoji": "🦩"
+    },
+    {
+      "name": "Flea"
+    },
+    {
+      "name": "Flounder",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Fly",
+      "emoji": "🪰"
+    },
+    {
+      "name": "Fox",
+      "emoji": "🦊"
+    },
+    {
+      "name": "Frog",
+      "emoji": "🐸"
+    },
+    {
+      "name": "Fruit Bat",
+      "emoji": "🦇"
+    },
+    {
+      "name": "Gazelle"
+    },
+    {
+      "name": "Gecko",
+      "emoji": "🦎"
+    },
+    {
+      "name": "Gerbil"
+    },
+    {
+      "name": "Gibbon"
+    },
+    {
+      "name": "Gila Monster",
+      "emoji": "🦎"
+    },
+    {
+      "name": "Giraffe",
+      "emoji": "🦒"
+    },
+    {
+      "name": "Gnat"
+    },
+    {
+      "name": "Goat",
+      "emoji": "🐐"
+    },
+    {
+      "name": "Golden Eagle",
+      "emoji": "🦅"
+    },
+    {
+      "name": "Goldfinch",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Goldfish",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Goose",
+      "emoji": "🪿"
+    },
+    {
+      "name": "Gopher"
+    },
+    {
+      "name": "Gorilla",
+      "emoji": "🦍"
+    },
+    {
+      "name": "Grasshopper"
+    },
+    {
+      "name": "Gray Wolf",
+      "alternates": ["Grey Wolf"],
+      "emoji": "🐺"
+    },
+    {
+      "name": "Great White Shark",
+      "alternates": ["Great White"],
+      "emoji": "🦈"
+    },
+    {
+      "name": "Grizzly Bear",
+      "alternates": ["Grizzly"],
+      "emoji": "🐻"
+    },
+    {
+      "name": "Grouper",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Grouse"
+    },
+    {
+      "name": "Guinea Fowl",
+      "alternates": ["Guineafowl"]
+    },
+    {
+      "name": "Guinea Pig"
+    },
+    {
+      "name": "Gull",
+      "alternates": ["Seagull"]
+    },
+    {
+      "name": "Guppy",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Haddock",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Hake",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Halibut",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Hammerhead Shark",
+      "alternates": ["Hammerhead"],
+      "emoji": "🦈"
+    },
+    {
+      "name": "Hamster",
+      "emoji": "🐹"
+    },
+    {
+      "name": "Hare"
+    },
+    {
+      "name": "Hawk"
+    },
+    {
+      "name": "Hedgehog",
+      "emoji": "🦔"
+    },
+    {
+      "name": "Hen",
+      "emoji": "🐔"
+    },
+    {
+      "name": "Hermit Crab",
+      "emoji": "🦀"
+    },
+    {
+      "name": "Heron"
+    },
+    {
+      "name": "Herring",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Hippopotamus",
+      "alternates": ["Hippo"],
+      "emoji": "🦛"
+    },
+    {
+      "name": "Honeybee",
+      "alternates": ["Honey Bee"],
+      "emoji": "🐝"
+    },
+    {
+      "name": "Hornbill"
+    },
+    {
+      "name": "Hornet"
+    },
+    {
+      "name": "Horse",
+      "emoji": "🐎"
+    },
+    {
+      "name": "Housefly",
+      "emoji": "🪰"
+    },
+    {
+      "name": "Howler Monkey",
+      "emoji": "🐒"
+    },
+    {
+      "name": "Hummingbird",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Humpback Whale",
+      "emoji": "🐋"
+    },
+    {
+      "name": "Hyena"
+    },
+    {
+      "name": "Ibex"
+    },
+    {
+      "name": "Ibis"
+    },
+    {
+      "name": "Iguana",
+      "emoji": "🦎"
+    },
+    {
+      "name": "Iguanodon"
+    },
+    {
+      "name": "Impala"
+    },
+    {
+      "name": "Jackal"
+    },
+    {
+      "name": "Jackdaw",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Jackrabbit"
+    },
+    {
+      "name": "Jaguar"
+    },
+    {
+      "name": "Jay",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Jellyfish",
+      "emoji": "🪼"
+    },
+    {
+      "name": "Jerboa"
+    },
+    {
+      "name": "Kakapo",
+      "emoji": "🦜"
+    },
+    {
+      "name": "Kangaroo",
+      "emoji": "🦘"
+    },
+    {
+      "name": "Kestrel"
+    },
+    {
+      "name": "King Cobra",
+      "emoji": "🐍"
+    },
+    {
+      "name": "Kingfisher",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Kite"
+    },
+    {
+      "name": "Kiwi"
+    },
+    {
+      "name": "Koala",
+      "emoji": "🐨"
+    },
+    {
+      "name": "Koi",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Komodo Dragon",
+      "emoji": "🦎"
+    },
+    {
+      "name": "Kookaburra"
+    },
+    {
+      "name": "Krill"
+    },
+    {
+      "name": "Kudu"
+    },
+    {
+      "name": "Ladybird",
+      "alternates": ["Ladybug"],
+      "emoji": "🐞"
+    },
+    {
+      "name": "Lark",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Leech"
+    },
+    {
+      "name": "Lemming"
+    },
+    {
+      "name": "Lemur"
+    },
+    {
+      "name": "Leopard",
+      "emoji": "🐆"
+    },
+    {
+      "name": "Lion",
+      "emoji": "🦁"
+    },
+    {
+      "name": "Lionfish",
+      "emoji": "🐠"
+    },
+    {
+      "name": "Lizard",
+      "emoji": "🦎"
+    },
+    {
+      "name": "Llama",
+      "emoji": "🦙"
+    },
+    {
+      "name": "Lobster",
+      "emoji": "🦞"
+    },
+    {
+      "name": "Locust"
+    },
+    {
+      "name": "Loon"
+    },
+    {
+      "name": "Loris"
+    },
+    {
+      "name": "Louse"
+    },
+    {
+      "name": "Lovebird",
+      "emoji": "🦜"
+    },
+    {
+      "name": "Lynx"
+    },
+    {
+      "name": "Macaque",
+      "emoji": "🐒"
+    },
+    {
+      "name": "Macaw",
+      "emoji": "🦜"
+    },
+    {
+      "name": "Mackerel",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Magpie",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Mallard",
+      "emoji": "🦆"
+    },
+    {
+      "name": "Mamba",
+      "emoji": "🐍"
+    },
+    {
+      "name": "Mammoth",
+      "alternates": ["Woolly Mammoth"],
+      "emoji": "🦣"
+    },
+    {
+      "name": "Manatee"
+    },
+    {
+      "name": "Mandrill",
+      "emoji": "🐒"
+    },
+    {
+      "name": "Manta Ray"
+    },
+    {
+      "name": "Mantis",
+      "alternates": ["Praying Mantis"]
+    },
+    {
+      "name": "Marlin",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Marmoset",
+      "emoji": "🐒"
+    },
+    {
+      "name": "Marmot"
+    },
+    {
+      "name": "Meerkat"
+    },
+    {
+      "name": "Megalodon",
+      "emoji": "🦈"
+    },
+    {
+      "name": "Midge"
+    },
+    {
+      "name": "Millipede"
+    },
+    {
+      "name": "Mink"
+    },
+    {
+      "name": "Minnow",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Mockingbird",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Mole"
+    },
+    {
+      "name": "Mongoose"
+    },
+    {
+      "name": "Monitor Lizard",
+      "emoji": "🦎"
+    },
+    {
+      "name": "Monkey",
+      "emoji": "🐒"
+    },
+    {
+      "name": "Monkfish",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Moose",
+      "emoji": "🫎"
+    },
+    {
+      "name": "Mosquito",
+      "emoji": "🦟"
+    },
+    {
+      "name": "Moth"
+    },
+    {
+      "name": "Mouse",
+      "emoji": "🐁"
+    },
+    {
+      "name": "Mule"
+    },
+    {
+      "name": "Musk Ox",
+      "alternates": ["Muskox"]
+    },
+    {
+      "name": "Muskrat"
+    },
+    {
+      "name": "Mussel"
+    },
+    {
+      "name": "Myna",
+      "alternates": ["Mynah"],
+      "emoji": "🐦"
+    },
+    {
+      "name": "Narwhal"
+    },
+    {
+      "name": "Nautilus"
+    },
+    {
+      "name": "Newt"
+    },
+    {
+      "name": "Nightingale",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Ocelot"
+    },
+    {
+      "name": "Octopus",
+      "emoji": "🐙"
+    },
+    {
+      "name": "Okapi"
+    },
+    {
+      "name": "Opossum",
+      "alternates": ["Possum"]
+    },
+    {
+      "name": "Orangutan",
+      "emoji": "🦧"
+    },
+    {
+      "name": "Orca",
+      "alternates": ["Killer Whale"]
+    },
+    {
+      "name": "Oriole",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Oryx"
+    },
+    {
+      "name": "Osprey"
+    },
+    {
+      "name": "Ostrich"
+    },
+    {
+      "name": "Otter",
+      "emoji": "🦦"
+    },
+    {
+      "name": "Owl",
+      "emoji": "🦉"
+    },
+    {
+      "name": "Ox",
+      "emoji": "🐂"
+    },
+    {
+      "name": "Oyster",
+      "emoji": "🦪"
+    },
+    {
+      "name": "Panda",
+      "alternates": ["Giant Panda"],
+      "emoji": "🐼"
+    },
+    {
+      "name": "Pangolin"
+    },
+    {
+      "name": "Panther"
+    },
+    {
+      "name": "Parakeet",
+      "emoji": "🦜"
+    },
+    {
+      "name": "Parasaurolophus"
+    },
+    {
+      "name": "Parrot",
+      "emoji": "🦜"
+    },
+    {
+      "name": "Parrotfish",
+      "emoji": "🐠"
+    },
+    {
+      "name": "Partridge"
+    },
+    {
+      "name": "Peacock",
+      "alternates": ["Peafowl"],
+      "emoji": "🦚"
+    },
+    {
+      "name": "Pelican"
+    },
+    {
+      "name": "Penguin",
+      "emoji": "🐧"
+    },
+    {
+      "name": "Perch",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Peregrine Falcon"
+    },
+    {
+      "name": "Pheasant"
+    },
+    {
+      "name": "Pig",
+      "emoji": "🐖"
+    },
+    {
+      "name": "Pigeon"
+    },
+    {
+      "name": "Pike",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Piranha",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Plaice",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Platypus"
+    },
+    {
+      "name": "Polar Bear",
+      "emoji": "🐻"
+    },
+    {
+      "name": "Pollock",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Pony",
+      "emoji": "🐎"
+    },
+    {
+      "name": "Porcupine"
+    },
+    {
+      "name": "Porpoise"
+    },
+    {
+      "name": "Prairie Dog"
+    },
+    {
+      "name": "Prawn",
+      "emoji": "🦐"
+    },
+    {
+      "name": "Proboscis Monkey",
+      "emoji": "🐒"
+    },
+    {
+      "name": "Pteranodon"
+    },
+    {
+      "name": "Pterodactyl"
+    },
+    {
+      "name": "Pufferfish",
+      "alternates": ["Blowfish", "Puffer Fish"],
+      "emoji": "🐡"
+    },
+    {
+      "name": "Puffin"
+    },
+    {
+      "name": "Python",
+      "emoji": "🐍"
+    },
+    {
+      "name": "Quail"
+    },
+    {
+      "name": "Quokka"
+    },
+    {
+      "name": "Rabbit",
+      "emoji": "🐇"
+    },
+    {
+      "name": "Raccoon",
+      "emoji": "🦝"
+    },
+    {
+      "name": "Ram",
+      "emoji": "🐏"
+    },
+    {
+      "name": "Rat",
+      "emoji": "🐀"
+    },
+    {
+      "name": "Rattlesnake",
+      "emoji": "🐍"
+    },
+    {
+      "name": "Raven",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Red Fox",
+      "emoji": "🦊"
+    },
+    {
+      "name": "Red Panda"
+    },
+    {
+      "name": "Reindeer",
+      "emoji": "🦌"
+    },
+    {
+      "name": "Rhea"
+    },
+    {
+      "name": "Rhinoceros",
+      "alternates": ["Rhino"],
+      "emoji": "🦏"
+    },
+    {
+      "name": "Roadrunner"
+    },
+    {
+      "name": "Robin",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Rooster",
+      "alternates": ["Cockerel"],
+      "emoji": "🐓"
+    },
+    {
+      "name": "Sabre-toothed Tiger",
+      "alternates": ["Saber-toothed Tiger"]
+    },
+    {
+      "name": "Salamander"
+    },
+    {
+      "name": "Salmon",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Sandpiper"
+    },
+    {
+      "name": "Sardine",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Scallop"
+    },
+    {
+      "name": "Scorpion",
+      "emoji": "🦂"
+    },
+    {
+      "name": "Sea Anemone"
+    },
+    {
+      "name": "Sea Cucumber"
+    },
+    {
+      "name": "Sea Lion"
+    },
+    {
+      "name": "Sea Otter",
+      "emoji": "🦦"
+    },
+    {
+      "name": "Sea Turtle",
+      "emoji": "🐢"
+    },
+    {
+      "name": "Seahorse"
+    },
+    {
+      "name": "Seal",
+      "emoji": "🦭"
+    },
+    {
+      "name": "Secretary Bird"
+    },
+    {
+      "name": "Serval"
+    },
+    {
+      "name": "Shark",
+      "emoji": "🦈"
+    },
+    {
+      "name": "Sheep",
+      "emoji": "🐑"
+    },
+    {
+      "name": "Shrew"
+    },
+    {
+      "name": "Shrimp",
+      "emoji": "🦐"
+    },
+    {
+      "name": "Skink",
+      "emoji": "🦎"
+    },
+    {
+      "name": "Skunk",
+      "emoji": "🦨"
+    },
+    {
+      "name": "Sloth",
+      "emoji": "🦥"
+    },
+    {
+      "name": "Slug"
+    },
+    {
+      "name": "Snail",
+      "emoji": "🐌"
+    },
+    {
+      "name": "Snake",
+      "emoji": "🐍"
+    },
+    {
+      "name": "Snapper",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Snow Leopard"
+    },
+    {
+      "name": "Snowy Owl",
+      "emoji": "🦉"
+    },
+    {
+      "name": "Sole",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Sparrow",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Sperm Whale",
+      "emoji": "🐋"
+    },
+    {
+      "name": "Spider",
+      "emoji": "🕷️"
+    },
+    {
+      "name": "Spider Monkey",
+      "emoji": "🐒"
+    },
+    {
+      "name": "Spinosaurus"
+    },
+    {
+      "name": "Sponge"
+    },
+    {
+      "name": "Springbok"
+    },
+    {
+      "name": "Squid",
+      "emoji": "🦑"
+    },
+    {
+      "name": "Squirrel",
+      "emoji": "🐿️"
+    },
+    {
+      "name": "Stag Beetle",
+      "emoji": "🪲"
+    },
+    {
+      "name": "Starfish",
+      "alternates": ["Sea Star"]
+    },
+    {
+      "name": "Starling",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Stegosaurus"
+    },
+    {
+      "name": "Stick Insect"
+    },
+    {
+      "name": "Stingray"
+    },
+    {
+      "name": "Stork"
+    },
+    {
+      "name": "Sturgeon",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Swallow",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Swan",
+      "emoji": "🦢"
+    },
+    {
+      "name": "Swift"
+    },
+    {
+      "name": "Swordfish",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Tamarin",
+      "emoji": "🐒"
+    },
+    {
+      "name": "Tapir"
+    },
+    {
+      "name": "Tarantula",
+      "emoji": "🕷️"
+    },
+    {
+      "name": "Tarsier"
+    },
+    {
+      "name": "Tasmanian Devil"
+    },
+    {
+      "name": "Termite"
+    },
+    {
+      "name": "Tern"
+    },
+    {
+      "name": "Terrapin",
+      "emoji": "🐢"
+    },
+    {
+      "name": "Thrush",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Tick"
+    },
+    {
+      "name": "Tiger",
+      "emoji": "🐅"
+    },
+    {
+      "name": "Tiger Shark",
+      "emoji": "🦈"
+    },
+    {
+      "name": "Tilapia",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Toad"
+    },
+    {
+      "name": "Tortoise",
+      "emoji": "🐢"
+    },
+    {
+      "name": "Toucan"
+    },
+    {
+      "name": "Tree Frog",
+      "emoji": "🐸"
+    },
+    {
+      "name": "Triceratops"
+    },
+    {
+      "name": "Trout",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Tuna",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Turkey",
+      "emoji": "🦃"
+    },
+    {
+      "name": "Turtle",
+      "emoji": "🐢"
+    },
+    {
+      "name": "Tyrannosaurus",
+      "alternates": ["T-Rex", "Tyrannosaurus Rex"],
+      "emoji": "🦖"
+    },
+    {
+      "name": "Urchin",
+      "alternates": ["Sea Urchin"]
+    },
+    {
+      "name": "Vampire Bat",
+      "emoji": "🦇"
+    },
+    {
+      "name": "Velociraptor"
+    },
+    {
+      "name": "Viper",
+      "emoji": "🐍"
+    },
+    {
+      "name": "Vole"
+    },
+    {
+      "name": "Vulture"
+    },
+    {
+      "name": "Wallaby"
+    },
+    {
+      "name": "Walrus"
+    },
+    {
+      "name": "Warbler",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Warthog"
+    },
+    {
+      "name": "Wasp"
+    },
+    {
+      "name": "Water Buffalo",
+      "emoji": "🐃"
+    },
+    {
+      "name": "Weasel"
+    },
+    {
+      "name": "Weevil",
+      "emoji": "🪲"
+    },
+    {
+      "name": "Whale",
+      "emoji": "🐋"
+    },
+    {
+      "name": "Whale Shark",
+      "emoji": "🦈"
+    },
+    {
+      "name": "Whiting",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Wildebeest",
+      "alternates": ["Gnu"]
+    },
+    {
+      "name": "Wolf",
+      "emoji": "🐺"
+    },
+    {
+      "name": "Wolverine"
+    },
+    {
+      "name": "Wombat"
+    },
+    {
+      "name": "Woodlouse"
+    },
+    {
+      "name": "Woodpecker"
+    },
+    {
+      "name": "Worm",
+      "emoji": "🪱"
+    },
+    {
+      "name": "Wren",
+      "emoji": "🐦"
+    },
+    {
+      "name": "Yak"
+    },
+    {
+      "name": "Yellowfin Tuna",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Yellowjacket"
+    },
+    {
+      "name": "Yellowtail",
+      "emoji": "🐟"
+    },
+    {
+      "name": "Zebra",
+      "emoji": "🦓"
+    }
+  ]
+}

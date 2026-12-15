@@ -1,1 +1,545 @@
-{ "entries": [] }
+{
+  "entries": [
+    {
+      "name": "Açaí",
+      "alternates": ["Acai Berry"]
+    },
+    {
+      "name": "Acerola",
+      "alternates": ["Barbados Cherry"]
+    },
+    {
+      "name": "Ackee"
+    },
+    {
+      "name": "Acorn Squash"
+    },
+    {
+      "name": "Almond"
+    },
+    {
+      "name": "Apple",
+      "emoji": "🍎"
+    },
+    {
+      "name": "Apricot"
+    },
+    {
+      "name": "Avocado",
+      "emoji": "🥑"
+    },
+    {
+      "name": "Bael"
+    },
+    {
+      "name": "Banana",
+      "emoji": "🍌"
+    },
+    {
+      "name": "Barberry"
+    },
+    {
+      "name": "Bergamot"
+    },
+    {
+      "name": "Bilberry"
+    },
+    {
+      "name": "Bitter Melon",
+      "alternates": ["Bitter Gourd"]
+    },
+    {
+      "name": "Blackberry"
+    },
+    {
+      "name": "Blackcurrant",
+      "alternates": ["Black Currant"]
+    },
+    {
+      "name": "Blood Orange",
+      "emoji": "🍊"
+    },
+    {
+      "name": "Blueberry",
+      "emoji": "🫐"
+    },
+    {
+      "name": "Boysenberry"
+    },
+    {
+      "name": "Brazil Nut"
+    },
+    {
+      "name": "Breadfruit"
+    },
+    {
+      "name": "Butternut Squash"
+    },
+    {
+      "name": "Calamansi"
+    },
+    {
+      "name": "Cantaloupe",
+      "emoji": "🍈"
+    },
+    {
+      "name": "Cape Gooseberry",
+      "alternates": ["Physalis", "Goldenberry"]
+    },
+    {
+      "name": "Cashew"
+    },
+    {
+      "name": "Chayote"
+    },
+    {
+      "name": "Cherimoya"
+    },
+    {
+      "name": "Cherry",
+      "emoji": "🍒"
+    },
+    {
+      "name": "Cherry Tomato",
+      "emoji": "🍅"
+    },
+    {
+      "name": "Chestnut",
+      "emoji": "🌰"
+    },
+    {
+      "name": "Chili",
+      "alternates": ["Chilli", "Chili Pepper", "Chilli Pepper"],
+      "emoji": "🌶️"
+    },
+    {
+      "name": "Citron"
+    },
+    {
+      "name": "Clementine",
+      "emoji": "🍊"
+    },
+    {
+      "name": "Cloudberry"
+    },
+    {
+      "name": "Coconut",
+      "emoji": "🥥"
+    },
+    {
+      "name": "Courgette",
+      "alternates": ["Zucchini"]
+    },
+    {
+      "name": "Crab Apple",
+      "emoji": "🍎"
+    },
+    {
+      "name": "Cranberry"
+    },
+    {
+      "name": "Cucumber",
+      "emoji": "🥒"
+    },
+    {
+      "name": "Custard Apple"
+    },
+    {
+      "name": "Damson"
+    },
+    {
+      "name": "Date"
+    },
+    {
+      "name": "Dragon Fruit",
+      "alternates": ["Pitaya", "Pitahaya", "Dragonfruit"]
+    },
+    {
+      "name": "Durian"
+    },
+    {
+      "name": "Eggplant",
+      "alternates": ["Aubergine", "Brinjal"],
+      "emoji": "🍆"
+    },
+    {
+      "name": "Elderberry"
+    },
+    {
+      "name": "Feijoa",
+      "alternates": ["Pineapple Guava"]
+    },
+    {
+      "name": "Fig"
+    },
+    {
+      "name": "Gherkin",
+      "emoji": "🥒"
+    },
+    {
+      "name": "Goji Berry",
+      "alternates": ["Goji", "Wolfberry"]
+    },
+    {
+      "name": "Gooseberry"
+    },
+    {
+      "name": "Granadilla",
+      "alternates": ["Grenadilla"]
+    },
+    {
+      "name": "Grape",
+      "emoji": "🍇"
+    },
+    {
+      "name": "Grapefruit"
+    },
+    {
+      "name": "Greengage"
+    },
+    {
+      "name": "Guava"
+    },
+    {
+      "name": "Hazelnut",
+      "alternates": ["Filbert"]
+    },
+    {
+      "name": "Honeydew",
+      "alternates": ["Honeydew Melon"],
+      "emoji": "🍈"
+    },
+    {
+      "name": "Horned Melon",
+      "alternates": ["Kiwano"]
+    },
+    {
+      "name": "Huckleberry"
+    },
+    {
+      "name": "Indian Gooseberry",
+      "alternates": ["Amla"]
+    },
+    {
+      "name": "Jabuticaba"
+    },
+    {
+      "name": "Jackfruit",
+      "alternates": ["Jack Fruit"]
+    },
+    {
+      "name": "Java Plum",
+      "alternates": ["Jamun"]
+    },
+    {
+      "name": "Jujube",
+      "alternates": ["Ber"]
+    },
+    {
+      "name": "Key Lime"
+    },
+    {
+      "name": "Kiwi",
+      "alternates": ["Kiwi Fruit", "Kiwifruit"],
+      "emoji": "🥝"
+    },
+    {
+      "name": "Kiwi Berry"
+    },
+    {
+      "name": "Kumquat"
+    },
+    {
+      "name": "Lemon",
+      "emoji": "🍋"
+    },
+    {
+      "name": "Lime"
+    },
+    {
+      "name": "Lingonberry"
+    },
+    {
+      "name": "Loganberry"
+    },
+    {
+      "name": "Longan"
+    },
+    {
+      "name": "Loquat"
+    },
+    {
+      "name": "Lucuma"
+    },
+    {
+      "name": "Lychee",
+      "alternates": ["Litchi"]
+    },
+    {
+      "name": "Macadamia",
+      "alternates": ["Macadamia Nut"]
+    },
+    {
+      "name": "Mamey",
+      "alternates": ["Mamey Sapote"]
+    },
+    {
+      "name": "Mandarin",
+      "alternates": ["Mandarin Orange"],
+      "emoji": "🍊"
+    },
+    {
+      "name": "Mango",
+      "emoji": "🥭"
+    },
+    {
+      "name": "Mangosteen"
+    },
+    {
+      "name": "Marrow"
+    },
+    {
+      "name": "Marula"
+    },
+    {
+      "name": "Medlar"
+    },
+    {
+      "name": "Melon",
+      "emoji": "🍈"
+    },
+    {
+      "name": "Mirabelle"
+    },
+    {
+      "name": "Miracle Fruit"
+    },
+    {
+      "name": "Mulberry"
+    },
+    {
+      "name": "Nance"
+    },
+    {
+      "name": "Naranjilla"
+    },
+    {
+      "name": "Nashi Pear",
+      "alternates": ["Asian Pear"],
+      "emoji": "🍐"
+    },
+    {
+      "name": "Nectarine"
+    },
+    {
+      "name": "Noni"
+    },
+    {
+      "name": "Okra",
+      "alternates": ["Ladyfinger"]
+    },
+    {
+      "name": "Olive",
+      "emoji": "🫒"
+    },
+    {
+      "name": "Orange",
+      "emoji": "🍊"
+    },
+    {
+      "name": "Papaya"
+    },
+    {
+      "name": "Passion Fruit",
+      "alternates": ["Passionfruit"]
+    },
+    {
+      "name": "Pawpaw"
+    },
+    {
+      "name": "Peach",
+      "emoji": "🍑"
+    },
+    {
+      "name": "Peanut",
+      "emoji": "🥜"
+    },
+    {
+      "name": "Pear",
+      "emoji": "🍐"
+    },
+    {
+      "name": "Pecan"
+    },
+    {
+      "name": "Pepino",
+      "alternates": ["Melon Pear"]
+    },
+    {
+      "name": "Pepper",
+      "alternates": ["Bell Pepper", "Sweet Pepper", "Capsicum"],
+      "emoji": "🫑"
+    },
+    {
+      "name": "Persimmon",
+      "alternates": ["Sharon Fruit"]
+    },
+    {
+      "name": "Pine Nut"
+    },
+    {
+      "name": "Pineapple",
+      "emoji": "🍍"
+    },
+    {
+      "name": "Pistachio"
+    },
+    {
+      "name": "Plantain",
+      "emoji": "🍌"
+    },
+    {
+      "name": "Plum"
+    },
+    {
+      "name": "Pluot"
+    },
+    {
+      "name": "Pomegranate"
+    },
+    {
+      "name": "Pomelo",
+      "alternates": ["Pummelo"]
+    },
+    {
+      "name": "Prickly Pear",
+      "alternates": ["Cactus Pear", "Indian Fig"]
+    },
+    {
+      "name": "Prune"
+    },
+    {
+      "name": "Pumpkin"
+    },
+    {
+      "name": "Quince"
+    },
+    {
+      "name": "Rambutan"
+    },
+    {
+      "name": "Raspberry"
+    },
+    {
+      "name": "Redcurrant",
+      "alternates": ["Red Currant"]
+    },
+    {
+      "name": "Rose Apple"
+    },
+    {
+      "name": "Rosehip",
+      "alternates": ["Rose Hip"]
+    },
+    {
+      "name": "Salak",
+      "alternates": ["Snake Fruit"]
+    },
+    {
+      "name": "Sapodilla",
+      "alternates": ["Chikoo", "Sapota"]
+    },
+    {
+      "name": "Satsuma",
+      "emoji": "🍊"
+    },
+    {
+      "name": "Sea Buckthorn"
+    },
+    {
+      "name": "Sloe"
+    },
+    {
+      "name": "Sour Cherry",
+      "emoji": "🍒"
+    },
+    {
+      "name": "Soursop",
+      "alternates": ["Guanabana"]
+    },
+    {
+      "name": "Squash"
+    },
+    {
+      "name": "Star Fruit",
+      "alternates": ["Carambola", "Starfruit"]
+    },
+    {
+      "name": "Strawberry",
+      "emoji": "🍓"
+    },
+    {
+      "name": "Sugar Apple"
+    },
+    {
+      "name": "Sweet Lime",
+      "alternates": ["Mosambi"]
+    },
+    {
+      "name": "Tamarillo",
+      "alternates": ["Tree Tomato"]
+    },
+    {
+      "name": "Tamarind"
+    },
+    {
+      "name": "Tangelo",
+      "emoji": "🍊"
+    },
+    {
+      "name": "Tangerine",
+      "emoji": "🍊"
+    },
+    {
+      "name": "Tomatillo"
+    },
+    {
+      "name": "Tomato",
+      "emoji": "🍅"
+    },
+    {
+      "name": "Ugli Fruit",
+      "alternates": ["Ugli"]
+    },
+    {
+      "name": "Velvet Tamarind"
+    },
+    {
+      "name": "Walnut"
+    },
+    {
+      "name": "Watermelon",
+      "emoji": "🍉"
+    },
+    {
+      "name": "Wax Apple"
+    },
+    {
+      "name": "White Currant"
+    },
+    {
+      "name": "Winter Melon",
+      "alternates": ["Wax Gourd"]
+    },
+    {
+      "name": "Wood Apple"
+    },
+    {
+      "name": "Yumberry",
+      "alternates": ["Yangmei"]
+    },
+    {
+      "name": "Yuzu"
+    }
+  ]
+}
