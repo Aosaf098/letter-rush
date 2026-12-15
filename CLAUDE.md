@@ -126,6 +126,9 @@ servers later without a rewrite.
 - Use the Superpowers workflow for each milestone: brainstorm, write the
   plan, then build test-first. Keep changes small and commit after each
   green step.
+- **Never run `git push`** (or anything else that pushes, such as
+  `gh pr create` or `git push --force`). I push myself after each
+  milestone. Commit locally and tell me when the branch is ready to push.
 - For any UI work, follow `docs/DESIGN.md` and the screen images in
   `docs/design/phone/` and `docs/design/laptop/`. Use its colour tokens and sizes exactly.
 - Use Impeccable for UI work (`/impeccable critique`, `/impeccable polish`).

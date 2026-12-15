@@ -94,8 +94,15 @@ history, and a guest can still play a full game.
       Railway or Fly.io)
 - [ ] Deploy the web app as a static site (Vercel, Netlify or Cloudflare
       Pages)
+- [ ] Make the server's `start` script work after a production-only install:
+      it runs `tsx`, which is a dev dependency, so either move `tsx` to
+      `dependencies` or add a build step
 - [ ] Set the production server URL and Supabase keys as environment
       variables, never in the code
+- [ ] Make a wrong `ALLOWED_ORIGINS` easy to spot: log the allowed origins
+      when the server starts (an empty value quietly falls back to
+      `http://localhost:8081`), and decide whether `*` should mean "any
+      site" (today it is treated as a literal address)
 - [ ] Add the live site's address to Supabase's allowed sign-in URLs
 - [ ] Favicon, page title and a link preview image for sharing
 - [ ] Privacy policy page (needed because you store accounts and game history)
