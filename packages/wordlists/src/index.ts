@@ -3,18 +3,29 @@ import countries from "../data/countries.json";
 import flowers from "../data/flowers.json";
 import fruits from "../data/fruits.json";
 import names from "../data/names.json";
+import { makeHelpers, type WordLists } from "./helpers";
 
-/** Built-in word lists, one per category. Entry shape (word + emoji) is decided in Milestone 2. */
-export const wordlists: {
-  readonly name: readonly string[];
-  readonly country: readonly string[];
-  readonly flower: readonly string[];
-  readonly fruit: readonly string[];
-  readonly animal: readonly string[];
-} = {
+export {
+  FLOWER_FALLBACK_EMOJI,
+  type CategoryList,
+  type ListEntry,
+  type ListHelpers,
+  type WordLists,
+} from "./helpers";
+
+/** Built-in word lists, one per category. Pass to game-core's prepareWordLists. */
+export const wordlists: WordLists = {
   name: names,
   country: countries,
   flower: flowers,
   fruit: fruits,
   animal: animals,
 };
+
+const helpers = makeHelpers(wordlists);
+
+/** The answer picture for an entry (🌼 for a flower without its own), or undefined. */
+export const emojiFor = helpers.emojiFor;
+
+/** The flag-image code for a country entry ("NL", "GB-WLS"; Northern Ireland → "GB"). */
+export const flagCode = helpers.flagCode;

@@ -7,6 +7,14 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check": "tsx scripts/check.ts",
+    "fetch-names": "tsx scripts/fetch-names.ts"
+  },
+  "dependencies": {
+    "@letter-rush/game-core": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
   }
 }
