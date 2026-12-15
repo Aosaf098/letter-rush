@@ -1,6 +1,6 @@
 import type { RoomSnapshot } from "@letter-rush/protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createIdentity, memoryStore } from "../identity";
+import { createIdentity, memoryStore, type Store } from "../identity";
 import { createConnection, type SocketLike } from "./connection";
 
 /** A socket whose "server" answers requests with `reply(event, payload)`. */
@@ -55,9 +55,9 @@ const snapshot = (code = "K7M2Q", round?: number): RoomSnapshot => ({
 
 const flush = () => vi.advanceTimersByTimeAsync(0);
 
-function setup() {
+function setup(store: Store = memoryStore()) {
   const socket = new FakeSocket();
-  const identity = createIdentity(memoryStore(), { newId: () => "player-abcdefgh-1" });
+  const identity = createIdentity(store, { newId: () => "player-abcdefgh-1" });
   const states: unknown[] = [];
   const kicked: string[] = [];
   const statuses: string[] = [];
@@ -245,6 +245,97 @@ describe("connection", () => {
     fresh.socket.fire("connect_error", new Error("down"));
     await flush();
     expect(fresh.statuses.at(-1)).toBe("idle");
+  });
+
+  it("after a rejoin in the same round, typed answers are kept and sent again", async () => {
+    const { socket, identity, connection } = setup();
+    await identity.setSession({ code: "K7M2Q" });
+    await identity.setNickname("Sam");
+    // The server's copy has only Name; the player had also typed Fruit while offline.
+    const rejoin = snapshot("K7M2Q", 1);
+    rejoin.current!.yourAnswers = { name: "Maya" };
+    socket.reply = (event) =>
+      event === "room:join" ? { ok: true, snapshot: rejoin } : { ok: true };
+    socket.connect();
+    await flush();
+    const epoch = connection.state()!.epoch;
+    socket.disconnect();
+    connection.sendAnswers(1, { name: "Maya", fruit: "Mango" });
+    await vi.advanceTimersByTimeAsync(300); // offline: nothing can be sent
+    socket.connect();
+    await flush();
+    expect(connection.state()!.snapshot.current!.yourAnswers).toEqual({
+      name: "Maya",
+      fruit: "Mango",
+    });
+    expect(connection.state()!.epoch).toBeGreaterThan(epoch);
+    expect(socket.ofType("round:answers").at(-1)!.payload).toEqual({
+      round: 1,
+      answers: { name: "Maya", fruit: "Mango" },
+    });
+  });
+
+  it("a kicked player's status goes back to idle, so the room screen can send them home", async () => {
+    const { socket, connection, statuses } = setup();
+    socket.connect();
+    socket.reply = () => ({ ok: true, snapshot: snapshot() });
+    await connection.create("Sam");
+    socket.fire("room:closed");
+    await flush();
+    expect(statuses.at(-1)).toBe("idle");
+    await connection.create("Sam");
+    socket.fire("session:replaced");
+    await flush();
+    expect(statuses.at(-1)).toBe("idle");
+  });
+
+  it("a rejoin with no reply shows Reconnecting; any other refusal sends the player home", async () => {
+    const slow = setup();
+    await slow.identity.setSession({ code: "K7M2Q" });
+    await slow.identity.setNickname("Sam");
+    slow.socket.reply = () => undefined;
+    slow.socket.connect();
+    await vi.advanceTimersByTimeAsync(8_000);
+    expect(slow.statuses.at(-1)).toBe("reconnecting");
+
+    const refused = setup();
+    await refused.identity.setSession({ code: "K7M2Q" });
+    await refused.identity.setNickname("Sam");
+    refused.socket.reply = () => ({ ok: false, error: "nickname-taken" });
+    refused.socket.connect();
+    await flush();
+    expect(refused.kicked).toEqual(["gone"]);
+    expect(refused.statuses.at(-1)).toBe("idle");
+    expect(await refused.identity.session()).toBeNull();
+  });
+
+  it("events that arrive while the session is being saved are not lost (slow phone storage)", async () => {
+    const base = memoryStore();
+    const slowStore: Store = {
+      get: base.get,
+      set: (k, v) => new Promise((r) => setTimeout(() => void base.set(k, v).then(r), 50)),
+      remove: (k) => new Promise((r) => setTimeout(() => void base.remove(k).then(r), 50)),
+    };
+    const { socket, identity, connection } = setup(slowStore);
+    const id = identity.playerId(); // first use stores a new ID (slow too)
+    await vi.advanceTimersByTimeAsync(60);
+    await id;
+    socket.connect();
+    socket.reply = () => ({ ok: true, snapshot: snapshot("K7M2Q", 1) });
+    const joining = connection.join("K7M2Q", "Sam");
+    await flush(); // the reply has arrived; storage is still writing
+    socket.fire("round:results", {
+      round: 1,
+      letter: "M",
+      scores: [],
+      totals: {},
+      nextAt: 0,
+      last: false,
+    });
+    await vi.advanceTimersByTimeAsync(200);
+    await joining;
+    expect(connection.state()!.snapshot.rounds.map((r) => r.round)).toEqual([1]);
+    expect(connection.state()!.snapshot.current).toBeNull();
   });
 
   it("a request without an answer times out as offline", async () => {

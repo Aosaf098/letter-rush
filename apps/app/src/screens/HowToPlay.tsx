@@ -8,7 +8,7 @@ import { BackHeader } from "../ui/BackHeader";
 const RULES = [
   "The host picks 4 of 5 categories: Name, Country, Flower, Fruit and Animal.",
   "Each round has one letter. Write one answer for each category that starts with it.",
-  "The first player to fill in every answer can press Done. Everyone then has 10 seconds left.",
+  "Press Done when every answer is filled in. The first Done gives everyone 10 more seconds.",
   "Each answer that is real, fits its category and that no one else wrote scores 10 points. Four of them make a perfect round: 40 points.",
   "If two or more players write the same answer, none of them scores it.",
   "Countries count only by their official names: Netherlands, not Holland.",

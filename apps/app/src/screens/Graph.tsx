@@ -15,8 +15,13 @@ export function Graph() {
   const { colors } = useTheme();
   const router = useRouter();
   const { code } = useLocalSearchParams<{ code: string }>();
-  const { state } = useGame();
-  if (!state) return <Redirect href="/" />;
+  const { state, status } = useGame();
+  if (!state) {
+    if (status === "connecting") return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+    return <Redirect href="/" />;
+  }
+  // The graph is for a finished game (Play again empties the rounds).
+  if (state.snapshot.phase !== "finished") return <Redirect href={`/room/${code}`} />;
   const { snapshot } = state;
   const graph = gameGraph(snapshot.rounds, snapshot.you);
   const mine = snapshot.standings?.find((s) => s.seatId === snapshot.you);

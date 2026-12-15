@@ -34,6 +34,9 @@ export function Lobby({ state }: { state: RoomState }) {
   const start = startState({ you, players, categories: settings.categories });
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  // 8 seats in one row at any phone width.
+  const [seatsWidth, setSeatsWidth] = useState(0);
+  const seatSize = seatsWidth > 0 ? Math.min(42, (seatsWidth - 7 * 4) / 8) : 42;
 
   const change = async (next: Partial<GameSettings>) => {
     setError(null);
@@ -123,22 +126,22 @@ export function Lobby({ state }: { state: RoomState }) {
 
       <View style={styles.sectionHead}>
         <Txt variant="section">Players</Txt>
-        <Txt variant="label" color="muted">
+        <Txt variant="label" color="muted" numberOfLines={1} style={styles.headerLine}>
           {headerLine(players)}
         </Txt>
       </View>
-      <View style={styles.seats}>
+      <View style={styles.seats} onLayout={(e) => setSeatsWidth(e.nativeEvent.layout.width)}>
         {seatSlots(players).map((p, i) => (
           <View
             key={p?.seatId ?? `open-${i}`}
-            style={[styles.seat, p && !p.connected ? styles.away : null]}
+            style={[styles.seat, { width: seatSize }, p && !p.connected ? styles.away : null]}
           >
-            <Avatar name={p?.nickname} host={p?.isHost} />
+            <Avatar name={p?.nickname} host={p?.isHost} size={Math.min(40, seatSize)} />
             <Txt
               variant="caption"
               color={p ? "text" : "muted"}
               numberOfLines={1}
-              style={styles.seatName}
+              style={[styles.seatName, { width: seatSize }]}
             >
               {p ? p.nickname : "Open"}
             </Txt>
@@ -249,9 +252,10 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   seats: { flexDirection: "row", justifyContent: "space-between" },
-  seat: { width: 42, alignItems: "center", gap: 4 },
+  seat: { alignItems: "center", gap: 4 },
   away: { opacity: 0.4 },
-  seatName: { width: 46, textAlign: "center" },
+  seatName: { textAlign: "center" },
+  headerLine: { flexShrink: 1, marginLeft: 12, textAlign: "right" },
   settingsTitle: { marginTop: 28 },
   chips: { flexDirection: "row", gap: 6 },
   label: { marginTop: 18, marginBottom: 8 },

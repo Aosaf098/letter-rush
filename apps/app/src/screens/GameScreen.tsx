@@ -14,7 +14,7 @@ export function GameScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const { code } = useLocalSearchParams<{ code: string }>();
-  const { state, status } = useGame();
+  const { state, status, kicked } = useGame();
 
   // The address follows the room this device is actually in.
   useEffect(() => {
@@ -22,16 +22,22 @@ export function GameScreen() {
   }, [state, code, router]);
 
   if (!state) {
-    if (status === "idle") return <Redirect href="/" />;
     if (status === "reconnecting") return <Reconnecting state={null} />;
-    return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+    // Only while the first connection and rejoin are under way; otherwise there's no room here.
+    if (status === "connecting" && !kicked) {
+      return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+    }
+    return <Redirect href="/" />;
   }
   if (status === "reconnecting") return <Reconnecting state={state} />;
   switch (state.snapshot.phase) {
     case "lobby":
       return <Lobby state={state} />;
     case "playing":
-      if (state.snapshot.current) return <Round key={state.snapshot.current.round} state={state} />;
+      // A fresh snapshot (rejoin) restarts the round screen from the server's answers.
+      if (state.snapshot.current) {
+        return <Round key={`${state.epoch}-${state.snapshot.current.round}`} state={state} />;
+      }
       if (state.snapshot.rounds.length > 0) {
         return <RoundResults key={state.snapshot.rounds.length} state={state} />;
       }

@@ -6,6 +6,8 @@ export type RoomState = {
   snapshot: RoomSnapshot;
   /** Server clock minus device clock, in ms. */
   offset: number;
+  /** Goes up with every fresh snapshot (join, rejoin, play again), so screens can start over from it. */
+  epoch: number;
 };
 
 export type ServerEvent = {
@@ -15,14 +17,15 @@ export type ServerEvent = {
   };
 }[keyof ServerToClientEvents];
 
-export function fromSnapshot(snapshot: RoomSnapshot, localNow: number): RoomState {
-  return { snapshot, offset: offsetFrom(snapshot.serverNow, localNow) };
+export function fromSnapshot(snapshot: RoomSnapshot, localNow: number, epoch = 0): RoomState {
+  return { snapshot, offset: offsetFrom(snapshot.serverNow, localNow), epoch };
 }
 
 /** Applies one server event. Pure: returns a new state. */
 export function applyEvent(state: RoomState, event: ServerEvent, localNow: number): RoomState {
   const s = state.snapshot;
   const next = (snapshot: Partial<RoomSnapshot>, offset = state.offset): RoomState => ({
+    ...state,
     snapshot: { ...s, ...snapshot },
     offset,
   });

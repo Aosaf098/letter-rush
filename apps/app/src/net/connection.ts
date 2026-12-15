@@ -79,6 +79,9 @@ export function createConnection(deps: {
   let parked = false;
   let pending: { round: number; answers: Answers } | null = null;
   let debounce: ReturnType<typeof setTimeout> | undefined;
+  /** The answers typed for the open round, kept so they survive a reconnect. */
+  let typed: { round: number; answers: Answers } | null = null;
+  let epoch = 0;
 
   const setState = (next: RoomState | null) => {
     state = next;
@@ -96,16 +99,36 @@ export function createConnection(deps: {
     });
   };
 
+  /**
+   * Shows a fresh snapshot at once (events that follow apply on top of it),
+   * then saves the session. After a reconnect in the same round, answers typed
+   * here but not yet on the server are merged in and sent again.
+   */
   const enterRoom = async (snapshot: RoomSnapshot, nickname: string) => {
     parked = false;
+    const localNow = now();
+    let next = fromSnapshot(snapshot, localNow, ++epoch);
+    const current = snapshot.current;
+    let resend: { round: number; answers: Answers } | null = null;
+    if (current && !current.youAreDone && typed?.round === current.round) {
+      const answers = { ...current.yourAnswers, ...typed.answers };
+      next = { ...next, snapshot: { ...snapshot, current: { ...current, yourAnswers: answers } } };
+      resend = { round: current.round, answers };
+    } else if (!current || typed?.round !== current.round) {
+      typed = null;
+    }
+    setState(next);
+    deps.onStatus("connected");
+    if (resend) void request("round:answers", resend);
     await identity.setSession({ code: snapshot.code });
     await identity.setNickname(nickname);
-    setState(fromSnapshot(snapshot, now()));
   };
 
   const leaveRoom = async (reason?: KickReason) => {
     clearPending();
+    typed = null;
     setState(null);
+    deps.onStatus("idle");
     if (reason) deps.onKicked(reason);
     if (reason !== "replaced") await identity.setSession(null);
   };
@@ -140,10 +163,12 @@ export function createConnection(deps: {
     });
     if (ack.ok) {
       await enterRoom(ack.snapshot, nickname);
-      deps.onStatus("connected");
-    } else if (GONE.includes(ack.error)) {
+    } else if (ack.error === "offline") {
+      // No reply: keep the seat and show Reconnecting (Try again).
+      deps.onStatus("reconnecting");
+    } else {
+      // The room can't be rejoined (gone, finished, name now taken...): go home.
       await leaveRoom("gone");
-      deps.onStatus("idle");
     }
   };
 
@@ -170,7 +195,10 @@ export function createConnection(deps: {
   for (const type of SERVER_EVENTS) {
     socket.on(type, (payload: never) => {
       if (!state) return;
-      if (type === "round:results") clearPending();
+      if (type === "round:results") {
+        clearPending();
+        typed = null;
+      }
       setState(applyEvent(state, { type, payload } as ServerEvent, now()));
     });
   }
@@ -184,7 +212,6 @@ export function createConnection(deps: {
     });
     if (!ack.ok) return ack;
     await enterRoom(ack.snapshot, nickname);
-    deps.onStatus("connected");
     return { ok: true } as const;
   };
 
@@ -201,6 +228,7 @@ export function createConnection(deps: {
     start: () => request("game:start", {}),
     sendAnswers(round, answers) {
       pending = { round, answers };
+      typed = { round, answers };
       if (debounce !== undefined) clearTimeout(debounce);
       debounce = setTimeout(sendPending, ANSWER_DEBOUNCE_MS);
     },
@@ -213,7 +241,7 @@ export function createConnection(deps: {
     },
     async playAgain() {
       const ack = await request<{ snapshot: RoomSnapshot }>("game:play-again", {});
-      if (ack.ok) setState(fromSnapshot(ack.snapshot, now()));
+      if (ack.ok) setState(fromSnapshot(ack.snapshot, now(), ++epoch));
       return ack.ok ? { ok: true } : ack;
     },
     retry() {

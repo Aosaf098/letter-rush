@@ -1,6 +1,6 @@
 import type { Answers } from "@letter-rush/protocol";
 import { Timer } from "lucide-react-native";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 import { formatClock, timeLeftMs } from "../logic/clock";
 import { errorText } from "../logic/errors";
@@ -31,15 +31,6 @@ export function Round({ state }: { state: RoomState }) {
   const [answers, setAnswers] = useState<Answers>(current.yourAnswers);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  // A new round starts with the answers the server has for it (empty, or kept after a rejoin).
-  const roundRef = useRef(current.round);
-  useEffect(() => {
-    if (roundRef.current !== current.round) {
-      roundRef.current = current.round;
-      setAnswers(current.yourAnswers);
-      setError(null);
-    }
-  }, [current.round, current.yourAnswers]);
 
   // Time's up on the server clock: send what's waiting straight away.
   useEffect(() => {
