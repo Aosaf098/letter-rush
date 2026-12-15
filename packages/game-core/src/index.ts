@@ -9,7 +9,7 @@ export {
   validateSettings,
 } from "./settings";
 export type { GameSettings, SettingsProblem, SpellingMode } from "./settings";
-export { pickLetter, ROUND_LETTERS } from "./letters";
+export { pickLetter, ROUND_LETTERS, usableLetters } from "./letters";
 export { prepareWordLists } from "./wordlists";
 export type { PreparedWordLists, WordEntryInput, WordListInput } from "./wordlists";
 export { checkAnswer } from "./check-answer";

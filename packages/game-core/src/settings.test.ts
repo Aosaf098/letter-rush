@@ -1,6 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, type Category } from "./categories";
 import { validateSettings, type GameSettings, type SpellingMode } from "./settings";
+import { filler, withEveryLetter } from "./testing/full-lists";
+import { prepareWordLists, type PreparedWordLists, type WordListInput } from "./wordlists";
+
+const empty: WordListInput = {
+  name: { entries: [] },
+  country: { entries: [] },
+  flower: { entries: [] },
+  fruit: { entries: [] },
+  animal: { entries: [] },
+};
+const fullInput = withEveryLetter(empty);
+const full = prepareWordLists(fullInput);
+/** Country can only answer A and B. */
+const twoLetters = prepareWordLists({
+  ...fullInput,
+  country: { entries: [filler("A"), filler("B")] },
+});
+/** Country has no W: 22 usable letters. */
+const noW = prepareWordLists({
+  ...fullInput,
+  country: { entries: fullInput.country.entries.filter((e) => e !== filler("W")) },
+});
 
 const valid: GameSettings = {
   rounds: 10,
@@ -8,7 +30,8 @@ const valid: GameSettings = {
   mode: "lenient",
   categories: ["name", "country", "fruit", "animal"],
 };
-const codes = (s: GameSettings) => validateSettings(s).map((p) => p.code);
+const codes = (s: GameSettings, lists: PreparedWordLists = full) =>
+  validateSettings(s, lists).map((p) => p.code);
 
 describe("validateSettings", () => {
   it("accepts every allowed option", () => {
@@ -48,5 +71,23 @@ describe("validateSettings", () => {
       "timer",
       "categories-count",
     ]);
+  });
+  it("rejects more rounds than usable letters", () => {
+    expect(codes({ ...valid, rounds: 5 }, twoLetters)).toEqual(["not-enough-letters"]);
+    expect(codes({ ...valid, rounds: 20 }, noW)).toEqual([]);
+  });
+  it("accepts rounds equal to the usable letters", () => {
+    const fiveLetters = prepareWordLists({
+      ...fullInput,
+      country: { entries: ["A", "B", "C", "D", "E"].map(filler) },
+    });
+    expect(codes({ ...valid, rounds: 5 }, fiveLetters)).toEqual([]);
+    expect(codes({ ...valid, rounds: 10 }, fiveLetters)).toEqual(["not-enough-letters"]);
+  });
+  it("skips the letter check when the categories or rounds are invalid", () => {
+    expect(
+      codes({ ...valid, categories: ["name", "name", "fruit", "animal"] }, twoLetters),
+    ).toEqual(["categories-repeated"]);
+    expect(codes({ ...valid, rounds: 7 }, twoLetters)).toEqual(["rounds"]);
   });
 });

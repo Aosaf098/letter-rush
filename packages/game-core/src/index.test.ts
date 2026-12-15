@@ -11,11 +11,13 @@ import {
   prepareWordLists,
   rankPlayers,
   scoreRound,
+  usableLetters,
   validateSettings,
   type Category,
   type GameSettings,
 } from "./index";
 import { FIXTURE_INPUT } from "./testing/fixture-lists";
+import { withEveryLetter } from "./testing/full-lists";
 
 describe("public API", () => {
   it("exports the shared constants and helpers", () => {
@@ -29,14 +31,15 @@ describe("public API", () => {
   });
 
   it("plays a 2-round lenient game end to end", () => {
-    const lists = prepareWordLists(FIXTURE_INPUT);
+    const lists = prepareWordLists(withEveryLetter(FIXTURE_INPUT));
     const categories: Category[] = ["name", "country", "fruit", "animal"];
     const settings: GameSettings = { rounds: 5, timerSeconds: 45, mode: "lenient", categories };
-    expect(validateSettings(settings)).toEqual([]);
+    expect(validateSettings(settings, lists)).toEqual([]);
 
     const random = () => 15.5 / 23;
-    const letter1 = pickLetter([], random);
-    const letter2 = pickLetter([letter1], random);
+    const letters = usableLetters(lists, categories);
+    const letter1 = pickLetter([], random, letters);
+    const letter2 = pickLetter([letter1], random, letters);
     expect(letter1).toBe("P");
     expect(letter2).toBe("O");
 
