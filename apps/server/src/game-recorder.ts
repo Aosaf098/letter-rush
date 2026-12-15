@@ -1,5 +1,5 @@
-import type { GameSettings, Standing } from "@letter-rush/game-core";
-import type { RoundScore } from "@letter-rush/protocol";
+import type { GameSettings } from "@letter-rush/game-core";
+import type { PublicStanding, RoundScore } from "@letter-rush/protocol";
 
 /** A finished game, as saved to history. */
 export type GameRecord = {
@@ -7,9 +7,10 @@ export type GameRecord = {
   startedAt: number;
   endedAt: number;
   settings: GameSettings;
-  players: { playerId: string; nickname: string }[];
+  /** Player IDs (for history in Milestone 5) with the seat IDs the rounds use. */
+  players: { playerId: string; seatId: string; nickname: string }[];
   rounds: { round: number; letter: string; scores: RoundScore[] }[];
-  standings: Standing[];
+  standings: PublicStanding[];
 };
 
 /**

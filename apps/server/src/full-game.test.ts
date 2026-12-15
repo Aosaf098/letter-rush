@@ -7,6 +7,7 @@ import { collect, next, request, startTestServer, type Client } from "./test-cli
 
 const CATEGORIES: Category[] = ["name", "country", "fruit", "animal"];
 const pid = (n: number) => `player-${n}`;
+const sid = (n: number) => `s${n}`;
 
 /** The k-th built-in entry of `category` that starts with `letter` (wrapping around). */
 function entry(category: Category, letter: string, k: number): string {
@@ -80,7 +81,7 @@ describe("a full game over sockets", () => {
     expect(
       await request(players[3]!, "round:done", { round: 1, answers: answersOf(4, letter1) }),
     ).toEqual({ ok: true });
-    expect((await countdown).byPlayerId).toBe(pid(4));
+    expect((await countdown).bySeatId).toBe(sid(4));
     await resultsNext;
 
     // Player 3 drops before round 2 and misses it.
@@ -119,15 +120,15 @@ describe("a full game over sockets", () => {
     expect(results[4]!.last).toBe(true);
 
     // Player 3 missed round 2 only.
-    const p3 = results.map((r) => r.scores.find((s) => s.playerId === pid(3))!);
+    const p3 = results.map((r) => r.scores.find((s) => s.seatId === sid(3))!);
     expect(p3.map((s) => s.missed)).toEqual([false, true, false, false, false]);
     expect(p3[1]!.total).toBe(0);
     expect(p3[2]!.total).toBeGreaterThan(0);
 
     // Players 1 and 2 wrote the same country every round: neither scored it.
     for (const r of results) {
-      for (const p of [pid(1), pid(2)]) {
-        const country = r.scores.find((s) => s.playerId === p)!.answers.country!;
+      for (const p of [sid(1), sid(2)]) {
+        const country = r.scores.find((s) => s.seatId === p)!.answers.country!;
         expect(country.check.status).toBe("valid");
         expect(country.points).toBe(0);
       }
@@ -136,11 +137,13 @@ describe("a full game over sockets", () => {
     // Standings are rankPlayers over the round totals the players were sent.
     const roundTotals = Object.fromEntries(
       [1, 2, 3, 4].map((n) => [
-        pid(n),
-        results.map((r) => r.scores.find((s) => s.playerId === pid(n))!.total),
+        sid(n),
+        results.map((r) => r.scores.find((s) => s.seatId === sid(n))!.total),
       ]),
     );
-    expect(finished.standings).toEqual(rankPlayers(roundTotals));
+    expect(finished.standings).toEqual(
+      rankPlayers(roundTotals).map(({ playerId, ...rest }) => ({ seatId: playerId, ...rest })),
+    );
 
     // The game was saved once, through the recorder.
     await new Promise((r) => setTimeout(r, 20));

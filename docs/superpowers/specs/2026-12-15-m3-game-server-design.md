@@ -77,12 +77,12 @@ Every client request has an ack: `{ ok: true, ... } | { ok: false, error }`.
 | `room:player-joined` / `room:player-left` / `room:player-connection` / `room:host-changed` | the one player changed |
 | `settings:changed` | settings |
 | `round:started` | `round, letter, endsAt, serverNow` |
-| `round:countdown` | `round, byPlayerId, endsAt, serverNow` |
+| `round:countdown` | `round, bySeatId, endsAt, serverNow` |
 | `round:results` | `round, letter, scores (incl. missed), totals, nextAt, last` |
 | `game:finished` | `standings` (from `rankPlayers`) |
 | `session:replaced` | to an old socket when the same player connects elsewhere |
 
-Answers are never broadcast while a round is open. The full room snapshot is
+Answers are never broadcast while a round is open. Player IDs are never sent to other players (a player ID takes a seat back): messages name players by seat ID ("s1", "s2"...). `room:closed` tells seated sockets their room has gone. The full room snapshot is
 sent only in the create/join ack, never on a timer. Timestamps are server
 epoch ms; `serverNow` lets the app work out its clock offset.
 

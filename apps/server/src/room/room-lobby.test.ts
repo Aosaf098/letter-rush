@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { id, makeLists, makeRoom, seat } from "./test-helpers";
+import { id, makeLists, makeRoom, seat, sid } from "./test-helpers";
 
 const DEFAULTS = {
   rounds: 10,
@@ -27,10 +27,10 @@ describe("Room lobby", () => {
     const { room, outbox } = makeRoom();
     seat(room, 1);
     const result = room.join(id(2), "P2");
-    expect(result.ok && result.snapshot.players.map((p) => p.playerId)).toEqual([id(1), id(2)]);
-    expect(result.ok && result.snapshot.you).toBe(id(2));
+    expect(result.ok && result.snapshot.players.map((p) => p.seatId)).toEqual([sid(1), sid(2)]);
+    expect(result.ok && result.snapshot.you).toBe(sid(2));
     expect(outbox.last("room:player-joined").player).toEqual({
-      playerId: id(2),
+      seatId: sid(2),
       nickname: "P2",
       connected: true,
       isHost: false,
@@ -131,8 +131,8 @@ describe("Room lobby", () => {
     const { room, outbox } = makeRoom();
     seat(room, 3);
     room.leave(id(1));
-    expect(outbox.last("room:player-left")).toEqual({ playerId: id(1) });
-    expect(outbox.last("room:host-changed")).toEqual({ playerId: id(2) });
+    expect(outbox.last("room:player-left")).toEqual({ seatId: sid(1) });
+    expect(outbox.last("room:host-changed")).toEqual({ seatId: sid(2) });
   });
 
   it("closes the room when the last player leaves the lobby", () => {

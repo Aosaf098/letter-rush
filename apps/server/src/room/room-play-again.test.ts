@@ -1,6 +1,6 @@
 import type { GameSettings } from "@letter-rush/game-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { answersFor, FOUR, id, makeRoom, seat } from "./test-helpers";
+import { answersFor, FOUR, id, makeRoom, seat, sid } from "./test-helpers";
 
 const SETTINGS: GameSettings = { rounds: 5, timerSeconds: 45, mode: "strict", categories: FOUR };
 const GAME_MS = 5 * (45_000 + 1_000 + 10_000);
@@ -38,7 +38,7 @@ describe("Play again", () => {
       current: null,
       standings: null,
     });
-    expect(result.snapshot.players.find((p) => p.isHost)?.playerId).toBe(id(1));
+    expect(result.snapshot.players.find((p) => p.isHost)?.seatId).toBe(sid(1));
     expect(outbox.last("room:lobby")).toEqual({
       players: result.snapshot.players,
       settings: SETTINGS,
@@ -49,7 +49,7 @@ describe("Play again", () => {
     const { room } = await finishedGame(5);
     room.disconnect(id(4));
     room.playAgain(id(1));
-    expect(room.snapshot(id(1)).players.map((p) => p.playerId)).toEqual([1, 2, 3, 5].map(id));
+    expect(room.snapshot(id(1)).players.map((p) => p.seatId)).toEqual([1, 2, 3, 5].map(sid));
   });
 
   it("if the host was disconnected, the earliest connected player becomes host", async () => {
@@ -57,8 +57,8 @@ describe("Play again", () => {
     room.disconnect(id(1));
     room.disconnect(id(2));
     room.playAgain(id(4));
-    expect(room.snapshot(id(3)).players.find((p) => p.isHost)?.playerId).toBe(id(3));
-    expect(outbox.last("room:host-changed")).toEqual({ playerId: id(3) });
+    expect(room.snapshot(id(3)).players.find((p) => p.isHost)?.seatId).toBe(sid(3));
+    expect(outbox.last("room:host-changed")).toEqual({ seatId: sid(3) });
   });
 
   it("is refused before the game has finished, and from players without a seat", async () => {
@@ -82,6 +82,6 @@ describe("Play again", () => {
     await vi.advanceTimersByTimeAsync(GAME_MS);
     expect(recorder.games).toHaveLength(2);
     expect(recorder.games[1]!.rounds).toHaveLength(5);
-    expect(recorder.games[1]!.standings[0]).toMatchObject({ playerId: id(2), total: 40 });
+    expect(recorder.games[1]!.standings[0]).toMatchObject({ seatId: sid(2), total: 40 });
   });
 });

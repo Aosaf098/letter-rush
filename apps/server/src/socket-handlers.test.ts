@@ -4,6 +4,7 @@ import type { HostedRoom } from "./socket-handlers";
 import { collect, next, pause, request, startTestServer } from "./test-clients";
 
 const pid = (n: number) => `player-${n}`;
+const sid = (n: number) => `s${n}`;
 
 describe("socket handlers", () => {
   let server: Awaited<ReturnType<typeof startTestServer>> | undefined;
@@ -34,7 +35,7 @@ describe("socket handlers", () => {
     server = await startTestServer();
     const host = await server.client();
     const created = await request(host, "room:create", { playerId: pid(1), nickname: "Sam" });
-    expect(created.snapshot).toMatchObject({ phase: "lobby", you: pid(1) });
+    expect(created.snapshot).toMatchObject({ phase: "lobby", you: sid(1) });
     expect(created.snapshot.code).toMatch(/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/);
     const joinedEvents = collect(host, "room:player-joined");
     for (let n = 2; n <= 4; n++) {
@@ -48,7 +49,7 @@ describe("socket handlers", () => {
       expect(joined.snapshot.players).toHaveLength(n);
     }
     await pause(20);
-    expect(joinedEvents.map((e) => e.player.playerId)).toEqual([pid(2), pid(3), pid(4)]);
+    expect(joinedEvents.map((e) => e.player.seatId)).toEqual([sid(2), sid(3), sid(4)]);
   });
 
   it("answers room-not-found for an unknown code", async () => {
@@ -127,7 +128,7 @@ describe("socket handlers", () => {
     const { clients } = await roomWith(2);
     const event = next(clients[0]!, "room:player-connection");
     clients[1]!.disconnect();
-    expect(await event).toEqual({ playerId: pid(2), connected: false });
+    expect(await event).toEqual({ seatId: sid(2), connected: false });
   });
 
   it("forwards lobby and game requests to the room", async () => {

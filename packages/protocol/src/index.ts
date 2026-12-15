@@ -6,7 +6,13 @@ import type {
   Standing,
 } from "@letter-rush/game-core";
 
-/** Messages between the game server and the app. Types and limits only, no logic. */
+/**
+ * Messages between the game server and the app. Types and limits only, no logic.
+ *
+ * A player ID is the secret that takes a seat back, so it never appears in a
+ * message to other players. Messages name players by seat ID ("s1", "s2"...),
+ * which is fixed for a seat for the life of the room.
+ */
 
 export const MIN_PLAYERS = 4;
 export const MAX_PLAYERS = 8;
@@ -54,7 +60,7 @@ export type Ack<T extends object = object> = ({ ok: true } & T) | Failure;
 export type Answers = Partial<Record<Category, string>>;
 
 export type PublicPlayer = {
-  playerId: string;
+  seatId: string;
   nickname: string;
   connected: boolean;
   isHost: boolean;
@@ -62,13 +68,16 @@ export type PublicPlayer = {
 
 export type RoomPhase = "lobby" | "playing" | "finished";
 
-export type RoundScore = PlayerRoundScore & { missed: boolean };
+/** One player's round score. `sharedWith` in each answer lists seat IDs. */
+export type RoundScore = Omit<PlayerRoundScore, "playerId"> & { seatId: string; missed: boolean };
+
+export type PublicStanding = Omit<Standing, "playerId"> & { seatId: string };
 
 export type RoundResults = {
   round: number;
   letter: string;
   scores: RoundScore[];
-  /** Game totals after this round, by player ID. */
+  /** Game totals after this round, by seat ID. */
   totals: Record<string, number>;
   /** Server time when the next round (or the final scoreboard) starts. */
   nextAt: number;
@@ -80,7 +89,7 @@ export type CurrentRound = {
   letter: string;
   endsAt: number;
   /** Set once someone has pressed Done. */
-  countdown: { byPlayerId: string; endsAt: number } | null;
+  countdown: { bySeatId: string; endsAt: number } | null;
   /** This player's own answers so far, and whether they pressed Done. */
   yourAnswers: Answers;
   youAreDone: boolean;
@@ -90,12 +99,13 @@ export type CurrentRound = {
 export type RoomSnapshot = {
   code: string;
   phase: RoomPhase;
+  /** Your own seat ID. */
   you: string;
   players: PublicPlayer[];
   settings: GameSettings;
   rounds: RoundResults[];
   current: CurrentRound | null;
-  standings: Standing[] | null;
+  standings: PublicStanding[] | null;
   serverNow: number;
 };
 
@@ -120,9 +130,9 @@ export type ClientToServerEvents = {
 
 export type ServerToClientEvents = {
   "room:player-joined": (p: { player: PublicPlayer }) => void;
-  "room:player-left": (p: { playerId: string }) => void;
-  "room:player-connection": (p: { playerId: string; connected: boolean }) => void;
-  "room:host-changed": (p: { playerId: string }) => void;
+  "room:player-left": (p: { seatId: string }) => void;
+  "room:player-connection": (p: { seatId: string; connected: boolean }) => void;
+  "room:host-changed": (p: { seatId: string }) => void;
   "room:lobby": (p: { players: PublicPlayer[]; settings: GameSettings }) => void;
   "settings:changed": (p: { settings: GameSettings }) => void;
   "round:started": (p: {
@@ -133,12 +143,12 @@ export type ServerToClientEvents = {
   }) => void;
   "round:countdown": (p: {
     round: number;
-    byPlayerId: string;
+    bySeatId: string;
     endsAt: number;
     serverNow: number;
   }) => void;
   "round:results": (p: RoundResults) => void;
-  "game:finished": (p: { standings: Standing[] }) => void;
+  "game:finished": (p: { standings: PublicStanding[] }) => void;
   "session:replaced": () => void;
   /** The room was closed (everyone left, abandoned, or finished long ago). */
   "room:closed": () => void;

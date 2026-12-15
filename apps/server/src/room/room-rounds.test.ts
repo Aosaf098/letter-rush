@@ -6,7 +6,7 @@ import {
 } from "@letter-rush/game-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RoomDeps } from "./room";
-import { answersFor, FOUR, id, makeLists, makeRoom, seat } from "./test-helpers";
+import { answersFor, FOUR, id, makeLists, makeRoom, seat, sid } from "./test-helpers";
 
 const SETTINGS: GameSettings = { rounds: 5, timerSeconds: 60, mode: "lenient", categories: FOUR };
 const ROUND_MS = 60_000;
@@ -102,12 +102,12 @@ describe("Room rounds", () => {
     room.submitAnswers(id(2), 1, { name: "a  NAME" });
     room.submitAnswers(id(3), 1, { name: "A name two" });
     await toResultsOf(1, t0);
-    const totals = outbox.last("round:results").scores.map((s) => [s.playerId, s.total]);
+    const totals = outbox.last("round:results").scores.map((s) => [s.seatId, s.total]);
     expect(totals).toEqual([
-      [id(1), 0],
-      [id(2), 0],
-      [id(3), 10],
-      [id(4), 0],
+      [sid(1), 0],
+      [sid(2), 0],
+      [sid(3), 10],
+      [sid(4), 0],
     ]);
   });
 
@@ -121,13 +121,13 @@ describe("Room rounds", () => {
     const results = outbox.last("round:results");
     expect(results).toMatchObject({ round: 2, letter: "B", last: false });
     expect(results.nextAt).toBe(Date.now() + RESULTS_MS);
-    expect(results.scores.map((s) => [s.playerId, s.total, s.missed])).toEqual([
-      [id(1), 40, false],
-      [id(2), 10, false],
-      [id(3), 0, false],
-      [id(4), 0, false],
+    expect(results.scores.map((s) => [s.seatId, s.total, s.missed])).toEqual([
+      [sid(1), 40, false],
+      [sid(2), 10, false],
+      [sid(3), 0, false],
+      [sid(4), 0, false],
     ]);
-    expect(results.totals).toEqual({ [id(1)]: 80, [id(2)]: 10, [id(3)]: 0, [id(4)]: 0 });
+    expect(results.totals).toEqual({ [sid(1)]: 80, [sid(2)]: 10, [sid(3)]: 0, [sid(4)]: 0 });
   });
 
   it("starts the next round after the results pause", async () => {
@@ -175,18 +175,20 @@ describe("Room rounds", () => {
     await vi.advanceTimersByTimeAsync(RESULTS_MS);
     const results = outbox.of("round:results");
     const roundTotals = Object.fromEntries(
-      [id(1), id(2), id(3), id(4)].map((p) => [
+      [sid(1), sid(2), sid(3), sid(4)].map((p) => [
         p,
-        results.map((r) => r.scores.find((s) => s.playerId === p)!.total),
+        results.map((r) => r.scores.find((s) => s.seatId === p)!.total),
       ]),
     );
     const { standings } = outbox.last("game:finished");
-    expect(standings).toEqual(rankPlayers(roundTotals));
-    expect(standings.map((s) => [s.playerId, s.total, s.place])).toEqual([
-      [id(1), 200, 1],
-      [id(2), 40, 2],
-      [id(3), 40, 3],
-      [id(4), 0, 4],
+    expect(standings).toEqual(
+      rankPlayers(roundTotals).map(({ playerId, ...rest }) => ({ seatId: playerId, ...rest })),
+    );
+    expect(standings.map((s) => [s.seatId, s.total, s.place])).toEqual([
+      [sid(1), 200, 1],
+      [sid(2), 40, 2],
+      [sid(3), 40, 3],
+      [sid(4), 0, 4],
     ]);
     expect(room.phase).toBe("finished");
   });
@@ -204,10 +206,12 @@ describe("Room rounds", () => {
       endedAt: Date.now(),
       settings: SETTINGS,
     });
-    expect(game.players).toEqual([1, 2, 3, 4].map((n) => ({ playerId: id(n), nickname: `P${n}` })));
+    expect(game.players).toEqual(
+      [1, 2, 3, 4].map((n) => ({ playerId: id(n), seatId: sid(n), nickname: `P${n}` })),
+    );
     expect(game.rounds.map((r) => r.letter)).toEqual(["A", "B", "C", "D", "E"]);
     expect(game.rounds[0]!.scores[0]!.total).toBe(40);
-    expect(game.standings[0]).toMatchObject({ playerId: id(1), total: 40, winner: true });
+    expect(game.standings[0]).toMatchObject({ seatId: sid(1), total: 40, winner: true });
   });
 
   it("a failing recorder does not stop game:finished", async () => {

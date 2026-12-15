@@ -10,6 +10,13 @@ function seated(count: number): Seats {
 }
 
 describe("Seats", () => {
+  it("gives each seat a public seat ID that is never reused", () => {
+    const seats = seated(2);
+    seats.leave(id(2));
+    seats.join(id(3), "P3");
+    expect(seats.list().map((s) => s.seatId)).toEqual(["s1", "s3"]);
+  });
+
   it("creator is host", () => {
     const seats = seated(1);
     expect(seats.hostId).toBe(id(1));
@@ -67,7 +74,7 @@ describe("Seats", () => {
     const seats = seated(4);
     seats.setConnected(id(1), false);
     seats.setConnected(id(3), false);
-    expect(seats.removeDisconnected()).toEqual([id(1), id(3)]);
+    expect(seats.removeDisconnected().map((s) => s.playerId)).toEqual([id(1), id(3)]);
     expect(seats.list().map((s) => s.playerId)).toEqual([id(2), id(4)]);
     expect(seats.hostId).toBe(id(2));
   });

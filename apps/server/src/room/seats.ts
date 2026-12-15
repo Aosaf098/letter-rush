@@ -1,7 +1,10 @@
 import { MAX_PLAYERS } from "@letter-rush/protocol";
 
 export type Seat = {
+  /** Secret: the key that takes the seat back. Never sent to other players. */
   playerId: string;
+  /** Public name of the seat in messages ("s1", "s2"...). Never reused in a room. */
+  seatId: string;
   nickname: string;
   connected: boolean;
 };
@@ -15,6 +18,7 @@ export type JoinResult =
  */
 export class Seats {
   private seats: Seat[] = [];
+  private seatsMade = 0;
   hostId: string | undefined;
 
   join(playerId: string, nickname: string): JoinResult {
@@ -28,7 +32,8 @@ export class Seats {
     if (this.seats.some((s) => s.nickname.toLocaleLowerCase() === folded)) {
       return { ok: false, error: "nickname-taken" };
     }
-    this.seats.push({ playerId, nickname, connected: true });
+    this.seatsMade += 1;
+    this.seats.push({ playerId, seatId: "s" + this.seatsMade, nickname, connected: true });
     this.hostId ??= playerId;
     return { ok: true, rejoined: false };
   }
@@ -41,9 +46,9 @@ export class Seats {
     return true;
   }
 
-  /** Frees every disconnected seat; returns the removed player IDs. */
-  removeDisconnected(): string[] {
-    const removed = this.seats.filter((s) => !s.connected).map((s) => s.playerId);
+  /** Frees every disconnected seat; returns the removed seats. */
+  removeDisconnected(): Seat[] {
+    const removed = this.seats.filter((s) => !s.connected);
     this.seats = this.seats.filter((s) => s.connected);
     this.repickHost();
     return removed;

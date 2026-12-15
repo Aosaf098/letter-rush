@@ -6,7 +6,6 @@ import {
   validateSettings,
   type GameSettings,
   type PreparedWordLists,
-  type Standing,
 } from "@letter-rush/game-core";
 import {
   ABANDON_SECONDS,
@@ -17,6 +16,7 @@ import {
   MIN_PLAYERS,
   RESULTS_SECONDS,
   type Ack,
+  type PublicStanding,
   type Answers,
   type RoomPhase,
   type RoomSnapshot,
@@ -74,7 +74,8 @@ type OpenRound = {
   round: number;
   letter: string;
   endsAt: number;
-  countdown: { byPlayerId: string; endsAt: number } | null;
+  countdown: { bySeatId: string; endsAt: number } | null;
+  /** By player ID. */
   answers: Map<string, Answers>;
   /** Players who pressed Done: their answers are locked. */
   done: Set<string>;
@@ -87,7 +88,7 @@ type Game = {
   startedAt: number;
   results: RoundResults[];
   current: OpenRound | null;
-  standings: Standing[] | null;
+  standings: PublicStanding[] | null;
 };
 
 /**
@@ -138,7 +139,7 @@ export class Room {
     this.cancel(this.abandonTimer);
     this.abandonTimer = undefined;
     if (result.rejoined) {
-      this.deps.outbox.toAll("room:player-connection", { playerId, connected: true });
+      this.deps.outbox.toAll("room:player-connection", { seatId: seat.seatId, connected: true });
     } else {
       this.deps.outbox.toAll("room:player-joined", {
         player: publicPlayer(seat, this.seats.hostId),
@@ -153,9 +154,10 @@ export class Room {
       this.disconnect(playerId);
       return;
     }
+    const seat = this.seats.get(playerId);
     const hostBefore = this.seats.hostId;
-    if (!this.seats.leave(playerId)) return;
-    this.deps.outbox.toAll("room:player-left", { playerId });
+    if (!seat || !this.seats.leave(playerId)) return;
+    this.deps.outbox.toAll("room:player-left", { seatId: seat.seatId });
     this.announceHostChange(hostBefore);
     if (this.seats.list().length === 0) this.close();
   }
@@ -164,7 +166,7 @@ export class Room {
     const seat = this.seats.get(playerId);
     if (!seat || !seat.connected) return;
     this.seats.setConnected(playerId, false);
-    this.deps.outbox.toAll("room:player-connection", { playerId, connected: false });
+    this.deps.outbox.toAll("room:player-connection", { seatId: seat.seatId, connected: false });
     const nobodyConnected = this.seats.connected().length === 0;
     if (this._phase === "lobby") {
       const timer = this.later(this.ms(LOBBY_SEAT_SECONDS * 1000), () => {
@@ -204,9 +206,9 @@ export class Room {
     if (problems.length > 0) return { ok: false, error: "bad-settings", problems };
     const hostBefore = this.seats.hostId;
     for (const removed of this.seats.removeDisconnected()) {
-      this.cancel(this.seatTimers.get(removed));
-      this.seatTimers.delete(removed);
-      this.deps.outbox.toAll("room:player-left", { playerId: removed });
+      this.cancel(this.seatTimers.get(removed.playerId));
+      this.seatTimers.delete(removed.playerId);
+      this.deps.outbox.toAll("room:player-left", { seatId: removed.seatId });
     }
     this.announceHostChange(hostBefore);
     const settings = { ...this.settings, categories: [...this.settings.categories] };
@@ -250,14 +252,15 @@ export class Room {
     if (current.countdown === null) {
       const now = Date.now();
       const endsAt = Math.min(now + this.ms(COUNTDOWN_SECONDS * 1000), current.endsAt);
-      current.countdown = { byPlayerId: playerId, endsAt };
+      const bySeatId = this.seats.get(playerId)!.seatId;
+      current.countdown = { bySeatId, endsAt };
       this.cancel(current.scoreTimer);
       current.scoreTimer = this.later(endsAt + this.ms(ANSWER_GRACE_MS) - now, () =>
         this.scoreCurrent(),
       );
       this.deps.outbox.toAll("round:countdown", {
         round: current.round,
-        byPlayerId: playerId,
+        bySeatId,
         endsAt,
         serverNow: now,
       });
@@ -292,7 +295,7 @@ export class Room {
     return toSnapshot({
       code: this.code,
       phase: this._phase,
-      you: forPlayerId,
+      you: this.seats.get(forPlayerId)?.seatId ?? "",
       seats: this.seats.list(),
       hostId: this.seats.hostId,
       settings: this.game?.settings ?? this.settings,
@@ -385,30 +388,31 @@ export class Room {
 
     // Missed: disconnected when the round ends, unless they pressed Done (locked answers count).
     const seats = this.seats.list();
-    const playing = seats
-      .filter((s) => s.connected || current.done.has(s.playerId))
-      .map((s) => s.playerId);
+    // Scored by seat ID, so results (including `sharedWith`) never name a player ID.
+    const playing = seats.filter((s) => s.connected || current.done.has(s.playerId));
     const scored = scoreRound(
       {
         letter: current.letter,
         mode: settings.mode,
         categories: settings.categories,
-        players: playing,
-        answers: Object.fromEntries(playing.map((p) => [p, current.answers.get(p) ?? {}])),
+        players: playing.map((s) => s.seatId),
+        answers: Object.fromEntries(
+          playing.map((s) => [s.seatId, current.answers.get(s.playerId) ?? {}]),
+        ),
       },
       this.deps.lists,
     );
-    const scores: RoundScore[] = seats.map((seat) => {
-      const score = scored.find((s) => s.playerId === seat.playerId);
+    const scores: RoundScore[] = seats.map(({ seatId }) => {
+      const score = scored.find((s) => s.playerId === seatId);
       return score
-        ? { ...score, missed: false }
-        : { playerId: seat.playerId, total: 0, answers: {}, missed: true };
+        ? { seatId, total: score.total, answers: score.answers, missed: false }
+        : { seatId, total: 0, answers: {}, missed: true };
     });
 
     const totals: Record<string, number> = {};
-    for (const seat of seats) {
-      totals[seat.playerId] = [...game.results.map((r) => r.scores), scores]
-        .map((round) => round.find((s) => s.playerId === seat.playerId)?.total ?? 0)
+    for (const { seatId } of seats) {
+      totals[seatId] = [...game.results.map((r) => r.scores), scores]
+        .map((round) => round.find((s) => s.seatId === seatId)?.total ?? 0)
         .reduce((sum, t) => sum + t, 0);
     }
 
@@ -433,12 +437,14 @@ export class Room {
     const game = this.game!;
     const seats = this.seats.list();
     const roundTotals = Object.fromEntries(
-      seats.map((seat) => [
-        seat.playerId,
-        game.results.map((r) => r.scores.find((s) => s.playerId === seat.playerId)?.total ?? 0),
+      seats.map(({ seatId }) => [
+        seatId,
+        game.results.map((r) => r.scores.find((s) => s.seatId === seatId)?.total ?? 0),
       ]),
     );
-    const standings = rankPlayers(roundTotals);
+    const standings: PublicStanding[] = rankPlayers(roundTotals).map(
+      ({ playerId: seatId, ...rest }) => ({ seatId, ...rest }),
+    );
     game.standings = standings;
     this._phase = "finished";
     this.deps.outbox.toAll("game:finished", { standings });
@@ -450,7 +456,7 @@ export class Room {
       startedAt: game.startedAt,
       endedAt: Date.now(),
       settings: game.settings,
-      players: seats.map((s) => ({ playerId: s.playerId, nickname: s.nickname })),
+      players: seats.map((s) => ({ playerId: s.playerId, seatId: s.seatId, nickname: s.nickname })),
       rounds: game.results.map((r) => ({ round: r.round, letter: r.letter, scores: r.scores })),
       standings,
     });
@@ -474,7 +480,7 @@ export class Room {
   private announceHostChange(hostBefore: string | undefined): void {
     const host = this.seats.hostId;
     if (host !== undefined && host !== hostBefore) {
-      this.deps.outbox.toAll("room:host-changed", { playerId: host });
+      this.deps.outbox.toAll("room:host-changed", { seatId: this.seats.get(host)!.seatId });
     }
   }
 

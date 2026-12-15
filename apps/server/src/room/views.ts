@@ -4,17 +4,17 @@ import type {
   CurrentRound,
   PublicPlayer,
   RoomPhase,
+  PublicStanding,
   RoomSnapshot,
   RoundResults,
 } from "@letter-rush/protocol";
-import type { Standing } from "@letter-rush/game-core";
 import type { Seat } from "./seats";
 
 /** Builds what clients see. Never includes other players' answers for an open round. */
 
 export function publicPlayer(seat: Seat, hostId: string | undefined): PublicPlayer {
   return {
-    playerId: seat.playerId,
+    seatId: seat.seatId,
     nickname: seat.nickname,
     connected: seat.connected,
     isHost: seat.playerId === hostId,
@@ -30,7 +30,7 @@ export type SnapshotInput = {
   settings: GameSettings;
   rounds: readonly RoundResults[];
   current: CurrentRound | null;
-  standings: readonly Standing[] | null;
+  standings: readonly PublicStanding[] | null;
   now: number;
 };
 
@@ -38,7 +38,7 @@ type OpenRoundState = {
   round: number;
   letter: string;
   endsAt: number;
-  countdown: { byPlayerId: string; endsAt: number } | null;
+  countdown: { bySeatId: string; endsAt: number } | null;
   answers: ReadonlyMap<string, Answers>;
   done: ReadonlySet<string>;
 };

@@ -51,6 +51,8 @@ export class RecordingOutbox implements RoomOutbox {
 }
 
 export const id = (n: number) => `player-${n}`;
+/** Seat ID of the n-th player to join (seats are numbered in join order). */
+export const sid = (n: number) => `s${n}`;
 
 export function makeRoom(overrides: Partial<RoomDeps> = {}) {
   const outbox = new RecordingOutbox();

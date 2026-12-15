@@ -1,6 +1,6 @@
 import type { GameSettings } from "@letter-rush/game-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { answersFor, FOUR, id, makeRoom, seat } from "./test-helpers";
+import { answersFor, FOUR, id, makeRoom, seat, sid } from "./test-helpers";
 
 const SETTINGS: GameSettings = { rounds: 5, timerSeconds: 60, mode: "lenient", categories: FOUR };
 
@@ -27,7 +27,7 @@ describe("Done and the 10-second countdown", () => {
     await vi.advanceTimersByTimeAsync(5_000);
     expect(room.done(id(2), 1, answersFor("A"))).toEqual({ ok: true });
     expect(outbox.of("round:countdown")).toEqual([
-      { round: 1, byPlayerId: id(2), endsAt: t0 + 15_000, serverNow: t0 + 5_000 },
+      { round: 1, bySeatId: sid(2), endsAt: t0 + 15_000, serverNow: t0 + 5_000 },
     ]);
     await vi.advanceTimersByTimeAsync(10_000 + 999);
     expect(outbox.of("round:results")).toHaveLength(0);

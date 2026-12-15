@@ -1,6 +1,6 @@
 import type { GameSettings } from "@letter-rush/game-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { answersFor, FOUR, id, makeRoom, seat } from "./test-helpers";
+import { answersFor, FOUR, id, makeRoom, seat, sid } from "./test-helpers";
 
 const SETTINGS: GameSettings = { rounds: 5, timerSeconds: 60, mode: "lenient", categories: FOUR };
 const CYCLE_MS = 60_000 + 1_000 + 10_000;
@@ -32,13 +32,13 @@ describe("Rejoin and missed rounds", () => {
     await toRound(2);
     room.submitAnswers(id(3), 2, { name: "B name" });
     room.disconnect(id(3));
-    expect(outbox.last("room:player-connection")).toEqual({ playerId: id(3), connected: false });
+    expect(outbox.last("room:player-connection")).toEqual({ seatId: sid(3), connected: false });
     const result = room.join(id(3), "Someone else");
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const { snapshot } = result;
     expect(snapshot.players).toHaveLength(4);
-    expect(snapshot.players[2]).toMatchObject({ playerId: id(3), nickname: "P3", connected: true });
+    expect(snapshot.players[2]).toMatchObject({ seatId: sid(3), nickname: "P3", connected: true });
     expect(snapshot.phase).toBe("playing");
     expect(snapshot.rounds.map((r) => r.letter)).toEqual(["A"]);
     expect(snapshot.current).toMatchObject({
@@ -49,7 +49,7 @@ describe("Rejoin and missed rounds", () => {
       youAreDone: false,
     });
     expect(snapshot.current!.endsAt).toBe(outbox.last("round:started").endsAt);
-    expect(outbox.last("room:player-connection")).toEqual({ playerId: id(3), connected: true });
+    expect(outbox.last("room:player-connection")).toEqual({ seatId: sid(3), connected: true });
   });
 
   it("a missed round scores 0 and the player is scored again after rejoining", async () => {
@@ -58,7 +58,7 @@ describe("Rejoin and missed rounds", () => {
     room.disconnect(id(3));
     await toResultsOf(2);
     expect(outbox.last("round:results").scores[2]).toMatchObject({
-      playerId: id(3),
+      seatId: sid(3),
       total: 0,
       missed: true,
     });
@@ -67,7 +67,7 @@ describe("Rejoin and missed rounds", () => {
     room.submitAnswers(id(3), 3, answersFor("C"));
     await toResultsOf(3);
     expect(outbox.last("round:results").scores[2]).toMatchObject({ total: 40, missed: false });
-    expect(outbox.last("round:results").totals[id(3)]).toBe(40);
+    expect(outbox.last("round:results").totals[sid(3)]).toBe(40);
   });
 
   it("a missed player's typed answers are dropped and don't cancel anyone", async () => {
@@ -101,9 +101,9 @@ describe("Lobby seats", () => {
     await vi.advanceTimersByTimeAsync(TWO_MINUTES - 1);
     expect(room.snapshot(id(2)).players).toHaveLength(3);
     await vi.advanceTimersByTimeAsync(1);
-    expect(room.snapshot(id(2)).players.map((p) => p.playerId)).toEqual([id(2), id(3)]);
-    expect(outbox.last("room:player-left")).toEqual({ playerId: id(1) });
-    expect(outbox.last("room:host-changed")).toEqual({ playerId: id(2) });
+    expect(room.snapshot(id(2)).players.map((p) => p.seatId)).toEqual([sid(2), sid(3)]);
+    expect(outbox.last("room:player-left")).toEqual({ seatId: sid(1) });
+    expect(outbox.last("room:host-changed")).toEqual({ seatId: sid(2) });
   });
 
   it("reconnecting within 2 minutes keeps the lobby seat", async () => {
@@ -122,8 +122,8 @@ describe("Lobby seats", () => {
     room.updateSettings(id(1), SETTINGS);
     room.disconnect(id(5));
     expect(room.start(id(1))).toEqual({ ok: true });
-    expect(room.snapshot(id(1)).players.map((p) => p.playerId)).toEqual([1, 2, 3, 4].map(id));
-    expect(outbox.last("room:player-left")).toEqual({ playerId: id(5) });
+    expect(room.snapshot(id(1)).players.map((p) => p.seatId)).toEqual([1, 2, 3, 4].map(sid));
+    expect(outbox.last("room:player-left")).toEqual({ seatId: sid(5) });
     expect(room.join(id(5), "P5")).toEqual({ ok: false, error: "game-running" });
   });
 });

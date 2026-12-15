@@ -11,7 +11,7 @@ const record = (code: string): GameRecord => ({
     mode: "strict",
     categories: ["name", "country", "flower", "fruit"],
   },
-  players: [{ playerId: "player-1", nickname: "Sam" }],
+  players: [{ playerId: "player-1", seatId: "s1", nickname: "Sam" }],
   rounds: [],
   standings: [],
 });
