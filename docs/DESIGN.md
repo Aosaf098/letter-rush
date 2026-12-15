@@ -77,7 +77,8 @@ colour-blind players can tell them apart.
 
 - **Country:** the country's flag as a small image (21 × 14 px, 2 px
   corners). Use a flag image library, not flag emoji, which don't show on
-  Windows and look different on each device.
+  Windows and look different on each device. England, Scotland and Wales
+  use their own flags; Northern Ireland uses the UK flag.
 - **Fruit and flower:** an emoji stored next to each word-list entry
   (Mango 🥭, Hibiscus 🌺). Many have no emoji of their own: use 🌼 as the
   flower fallback, and show no picture for a fruit without one.

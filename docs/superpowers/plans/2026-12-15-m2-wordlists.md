@@ -14,9 +14,9 @@
 
 - `game-core` never imports `@letter-rush/wordlists`. `wordlists` depends on `"@letter-rush/game-core": "workspace:*"`.
 - Round letters: A–Z without Q, X, Z (`ROUND_LETTERS`). Rounds: 5, 10, 12, 15, 20.
-- Countries: exactly 194. Every 4-category set keeps ≥ 20 usable letters.
+- Countries: exactly 198. Codes match `/^[A-Z]{2}(-[A-Z]{3})?$/` and are unique; `flag` (same format) only where it differs from `code`. Every 4-category set keeps ≥ 20 usable letters.
 - Emoji: exactly one pictographic grapheme, no U+200D (ZWJ), Emoji ≤ 15.0; only on flower, fruit, animal entries. Flower fallback 🌼 applied by `emojiFor`, never stored.
-- No scientific names, breeds, varieties, made-up animals, dinosaurs, initials.
+- No scientific names, breeds, varieties, mythical creatures, initials (well-known dinosaurs are the one scientific-name exception).
 - Run `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format:check` before each commit. Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Never `git push`.
 
 ## Review Focus
@@ -25,30 +25,33 @@
 2. **Folded duplicates in names** ("José" / "Jose", "Søren" / "Soren") would make `prepareWordLists` throw. The filter dedupes by `normaliseAnswer` key. Test in Task 6.
 3. **Letters reachable only through an alternate** ("Vatican City" for Country V) or an accented first letter must count as usable. Test in Task 1.
 4. **The worst category set in a 20-round game** must not run out of letters. Test every 4-of-5 set in Task 7.
-5. **Congo vs DR Congo, and Israel across categories:** "Congo" valid (C), "DRC" invalid, "Israel" banned in Country but valid in Name. Test in Tasks 4 and 7.
+5. **Congo vs DR Congo, and Israel across categories:** "Congo" valid (C), "DR Congo" valid (D entry), "DRC" invalid, "Israel" banned in Country but valid in Name. Test in Tasks 4 and 7.
 
 ## Rule coverage (SPEC.md → test)
 
 | Rule | Test (task) |
 |---|---|
-| Letter skipped when a chosen category has no answers (W with Country) | T1 `usableLetters` "drops letters a category can't answer"; T7 "W is not usable with Country, usable without" |
+| Letter skipped when a chosen category has no answers | T1 `usableLetters` "drops letters a category can't answer"; T7 pinned gaps match usable letters |
 | `pickLetter` only picks usable letters | T1 "picks only from the given letters" |
 | Settings rejected when usable letters < rounds | T1 `validateSettings` "not-enough-letters" |
 | Every 4-category set has ≥ 20 usable letters | T3 check error; T7 real-list test over all 5 sets |
-| 194 countries: UN − Israel + Palestine + Holy See | T4 "has 194 countries", "Palestine and Holy See valid" |
+| 198 countries: UN − Israel + Palestine + Holy See + England, Scotland, Wales, Northern Ireland | T4 "has 198 countries", each named one valid |
+| Great Britain = United Kingdom; DR Congo = Democratic Republic of the Congo | T4 "same entry" |
+| Flags: own for England/Scotland/Wales, UK flag for Northern Ireland | T2 `flagCode`; T4 codes |
 | Short names valid (Russia, South Korea, Syria, Laos, Bolivia, Tanzania, Iran) | T4 `it.each` |
 | Different-first-word formal names invalid (Republic of Korea, United Republic of Tanzania) | T4 |
 | Same-word formal names are forms (United States of America, Russian Federation, Brunei Darussalam) | T4 "map to their short entry" |
 | Two-name countries are one answer (Czechia/Czech Republic, Viet Nam/Vietnam, Türkiye/Turkey, Cabo Verde/Cape Verde, Holy See/Vatican City) | T4 "same entry" |
 | "St" for "Saint" | T4 "St Lucia is Saint Lucia" |
 | Initials invalid (USA, UK, UAE, DRC) | T4 |
-| Banned: Holland, Burma, Israel, Swaziland, Macedonia, East Timor, Ivory Coast, Zaire, Ceylon, Persia, Siam, England, Scotland, Wales | T4 `it.each` "banned in both modes" |
+| Banned: Holland, Burma, Israel, Swaziland, Macedonia, East Timor, Ivory Coast, Zaire, Ceylon, Persia, Siam | T4 `it.each` "banned in both modes" |
 | Banned names apply to Country only (Israel is a Name) | T7 |
 | Eggplant (E) and Aubergine (A) valid | T5 |
 | Fruit includes Tomato, Cucumber, Pepper, Pumpkin, Olive, Almond, Walnut, Coconut | T5 |
 | No beans/peas/roots, no varieties (Granny Smith); Clementine/Satsuma/Tangerine valid | T5 |
 | Animals: groups, general + well-known kinds (Wolf, Polar Bear, Bald Eagle, Salmon, Ant), extinct (Dodo, Mammoth) | T5 |
-| No breeds (Labrador, Siamese), no Unicorn, Dragon, Tyrannosaurus | T5 |
+| No breeds (Labrador, Siamese), no Unicorn, Dragon | T5 |
+| Well-known dinosaurs count; T-Rex is Tyrannosaurus | T5 |
 | Names from many cultures; Jon and John separate; Israel, Pearl, Rose present | T6 data test; T7 |
 | Pearl is a Name so not a typo of Pear | T7 (real lists) |
 | Pineapple/Pinapple strict and lenient | T7 (real lists) |
@@ -106,7 +109,7 @@ it("skips the letter check when categories are invalid", () => {
 - Modify: `packages/wordlists/tsconfig.json` (include `scripts`)
 
 **Interfaces:**
-- Produces: `type ListEntry = string | { name: string; alternates?: readonly string[]; emoji?: string; code?: string }`; `type CategoryList = { entries: readonly ListEntry[]; banned?: readonly string[] }`; `wordlists: Record<Category, CategoryList>` (assignable to `WordListInput`); `emojiFor(category: Category, entryName: string): string | undefined`; `countryCode(entryName: string): string | undefined`; `FLOWER_FALLBACK_EMOJI = "🌼"`.
+- Produces: `type ListEntry = string | { name: string; alternates?: readonly string[]; emoji?: string; code?: string; flag?: string }`; `type CategoryList = { entries: readonly ListEntry[]; banned?: readonly string[] }`; `wordlists: Record<Category, CategoryList>` (assignable to `WordListInput`); `emojiFor(category: Category, entryName: string): string | undefined`; `flagCode(entryName: string): string | undefined` (`flag ?? code`); `FLOWER_FALLBACK_EMOJI = "🌼"`.
 
 - [ ] **Step 1: Write failing tests** in `index.test.ts`, using small inline lists via an internal `makeHelpers(lists)` factory (exported for tests from `src/helpers.ts`) so they don't depend on real data yet:
 
@@ -115,7 +118,8 @@ it("returns an entry's own emoji", () => expect(h.emojiFor("fruit", "Mango")).to
 it("falls back to 🌼 for a flower without one", () => expect(h.emojiFor("flower", "Aster")).toBe("🌼"));
 it("returns nothing for a fruit without one", () => expect(h.emojiFor("fruit", "Lime")).toBeUndefined());
 it("returns nothing for names and countries", () => expect(h.emojiFor("name", "Rose")).toBeUndefined());
-it("finds a country code", () => expect(h.countryCode("Netherlands")).toBe("NL"));
+it("finds a flag code", () => expect(h.flagCode("Netherlands")).toBe("NL"));
+it("prefers flag over code", () => expect(h.flagCode("Northern Ireland")).toBe("GB")); // inline { code: "GB-NIR", flag: "GB" }
 it("wordlists is accepted by prepareWordLists", () => expect(() => prepareWordLists(wordlists)).not.toThrow());
 ```
 
@@ -131,7 +135,7 @@ it("wordlists is accepted by prepareWordLists", () => expect(() => prepareWordLi
 
 **Interfaces:**
 - Consumes: `prepareWordLists`, `normaliseAnswer`, `usableLetters`, `ROUND_LETTERS`, `CATEGORIES` from game-core.
-- Produces: `checkWordLists(input: Record<Category, CategoryList>, options?: { countryCount?: number; minUsableLetters?: number }): CheckReport` where `CheckReport = { errors: string[]; gaps: Record<Category, string[]>; coverage: Record<Category, Record<string, number>>; nearPairs: Record<Category, [string, string][]> }`. Defaults: `countryCount: 194`, `minUsableLetters: 20`. `nearPairs` for `name` is always `[]`.
+- Produces: `checkWordLists(input: Record<Category, CategoryList>, options?: { countryCount?: number; minUsableLetters?: number }): CheckReport` where `CheckReport = { errors: string[]; gaps: Record<Category, string[]>; coverage: Record<Category, Record<string, number>>; nearPairs: Record<Category, [string, string][]> }`. Defaults: `countryCount: 198`, `minUsableLetters: 20`. `nearPairs` for `name` is always `[]`.
 
 - [ ] **Step 1: Write failing tests**, one per check, each on a tiny input built by a `base()` helper that is clean (passes with `countryCount: 1, minUsableLetters: 0`):
   - duplicate form ("Rose" twice; "Rose" / "rose ") → error naming "Rose"
@@ -139,7 +143,7 @@ it("wordlists is accepted by prepareWordLists", () => expect(() => prepareWordLi
   - bad characters ("Rose2", "Ro$e", "", " Rose", "Rose  Lily") → one error each
   - emoji: two emoji, "🍋‍🟩" (ZWJ), "A", an emoji on a country or name → errors
   - country count ≠ `countryCount` → error
-  - country code missing, `"nl"`, `"NLD"`, repeated → errors
+  - country code missing, `"nl"`, `"NLD"`, repeated → errors; `"GB-WLS"` fine; flag `"gb"` → error
   - `minUsableLetters: 23` with a gap → error naming the category set
   - gaps: Country without W → `gaps.country` equals `["W"]`; Q/X/Z never reported
   - coverage counts alternates under their own letter ("Vatican City" → V)
@@ -147,7 +151,7 @@ it("wordlists is accepted by prepareWordLists", () => expect(() => prepareWordLi
 - [ ] **Step 2: Run** `pnpm vitest run packages/wordlists/src/check.test.ts`. Expected: FAIL.
 - [ ] **Step 3: Implement `checkWordLists`.** Allowed name characters: `/^[\p{L}](?:[\p{L}'’. -]*[\p{L}.])?$/u`, no double spaces. Emoji: `Intl.Segmenter` grapheme count 1, matches `\p{Extended_Pictographic}`, no `‍`. Wrap `prepareWordLists` in try/catch and push its message. Usable-letter check runs over every 4-of-5 combination.
 - [ ] **Step 4: Implement `scripts/check.ts`**: runs `checkWordLists(wordlists)`, prints errors, gaps, a coverage table (rows = letters, columns = categories), near-pair count per category with the first 30 pairs, and exits 1 on errors. Add `"check": "tsx scripts/check.ts"`.
-- [ ] **Step 5: Add to `check.test.ts`**: `it("the real lists have no errors", () => expect(checkWordLists(wordlists).errors).toEqual([]))` — `it.skip` until Task 7 turns it on (empty lists can't meet 194 countries).
+- [ ] **Step 5: Add to `check.test.ts`**: `it("the real lists have no errors", () => expect(checkWordLists(wordlists).errors).toEqual([]))` — `it.skip` until Task 7 turns it on (empty lists can't meet 198 countries).
 - [ ] **Step 6: Run** tests, typecheck, `pnpm --filter @letter-rush/wordlists check` (runs; reports empty lists). **Commit** `feat(wordlists): list check module and CLI`.
 
 ### Task 4: Countries
@@ -157,16 +161,15 @@ it("wordlists is accepted by prepareWordLists", () => expect(() => prepareWordLi
 - Create: `packages/wordlists/src/countries.test.ts`
 
 - [ ] **Step 1: Write failing tests** using `checkAnswer` on `prepareWordLists(wordlists)` (both modes where the spec says "every mode"):
-  - "has 194 countries"; codes unique; includes `PS` (Palestine) and `VA` (Holy See); excludes `IL`
-  - valid: Russia, South Korea, North Korea, Syria, Laos, Bolivia, Tanzania, Iran, Netherlands, The Netherlands, Myanmar, Palestine, Holy See, Gambia, The Gambia, Côte d'Ivoire, Guinea-Bissau, Congo, Democratic Republic of the Congo, Eswatini, North Macedonia, Timor-Leste, Sri Lanka
-  - same entry: Czechia/Czech Republic, Viet Nam/Vietnam, Türkiye/Turkey, Cabo Verde/Cape Verde, Holy See/Vatican City, Saint Lucia/St Lucia, United States/United States of America, Russia/Russian Federation, Brunei/Brunei Darussalam
+  - "has 198 countries"; codes unique; includes `PS` (Palestine), `VA` (Holy See), `GB-ENG`, `GB-SCT`, `GB-WLS`, `GB-NIR`; excludes `IL`; `flagCode`: Wales → `GB-WLS`, Northern Ireland → `GB`, United Kingdom → `GB`
+  - valid: Russia, South Korea, North Korea, Syria, Laos, Bolivia, Tanzania, Iran, Netherlands, The Netherlands, Myanmar, Palestine, Holy See, Gambia, The Gambia, Côte d'Ivoire, Guinea-Bissau, Congo, Democratic Republic of the Congo, Eswatini, North Macedonia, Timor-Leste, Sri Lanka, England, Scotland, Wales, Northern Ireland, United Kingdom
+  - same entry: Czechia/Czech Republic, Viet Nam/Vietnam, Türkiye/Turkey, Cabo Verde/Cape Verde, Holy See/Vatican City, Saint Lucia/St Lucia, United States/United States of America, Russia/Russian Federation, Brunei/Brunei Darussalam, United Kingdom/Great Britain, Democratic Republic of the Congo/DR Congo
   - not valid (not-in-list): Republic of Korea, United Republic of Tanzania, Republic of the Congo, USA, UK, UAE, DRC
-  - banned in strict and lenient: Holland, Burma, Israel, Swaziland, Macedonia, East Timor, Ivory Coast, Zaire, Ceylon, Persia, Siam, England, Scotland, Wales, Great Britain
-  - no entry form starts with W
+  - banned in strict and lenient: Holland, Burma, Israel, Swaziland, Macedonia, East Timor, Ivory Coast, Zaire, Ceylon, Persia, Siam
 - [ ] **Step 2: Run** `pnpm vitest run packages/wordlists/src/countries.test.ts`. Expected: FAIL.
 - [ ] **Step 3: Write `countries.json`** from the UN member-state list (un.org/en/about-us/member-states) and ISO 3166-1 alpha-2 codes, following design "Data shape" and SPEC.md Country rules.
 - [ ] **Step 4: Run** the file and `pnpm --filter @letter-rush/wordlists check`. Expected: tests PASS; check shows no errors other than the (still skipped) other-list coverage.
-- [ ] **Step 5: Commit** `feat(wordlists): 194 countries with codes and banned names`.
+- [ ] **Step 5: Commit** `feat(wordlists): 198 countries with codes and banned names`.
 
 ### Task 5: Fruits, flowers and animals
 
@@ -177,7 +180,7 @@ it("wordlists is accepted by prepareWordLists", () => expect(() => prepareWordLi
 - [ ] **Step 1: Write failing tests:**
   - fruit valid: Eggplant, Aubergine (one entry), Tomato, Cucumber, Pepper, Pumpkin, Olive, Almond, Walnut, Coconut, Clementine, Satsuma, Tangerine, Ugli Fruit, Yuzu, Mango; not valid: Granny Smith, Carrot, Potato, Pea, Bean, Lettuce
   - flower valid: Rose, Tulip, Lily, Daisy, Hibiscus, Iris, Jasmine, Orchid, Violet, Wisteria, Yarrow
-  - animal valid: Monkey, Wolf, Polar Bear, Bald Eagle, Salmon, Ant, Dodo, Mammoth, Yak, Urchin; not valid: Labrador, Siamese, Unicorn, Dragon, Tyrannosaurus
+  - animal valid: Monkey, Wolf, Polar Bear, Bald Eagle, Salmon, Ant, Dodo, Mammoth, Yak, Urchin, Triceratops, Stegosaurus, Velociraptor, Brachiosaurus, Tyrannosaurus (T-Rex and Tyrannosaurus Rex same entry); not valid: Labrador, Siamese, Unicorn, Dragon
   - emoji: Mango 🥭, Hibiscus 🌺, Monkey 🐒; `emojiFor("flower", e)` defined for every flower; at least 40% of fruits and 50% of animals have an emoji (guards against forgetting them)
   - sizes: fruits ≥ 150, flowers ≥ 150, animals ≥ 400
 - [ ] **Step 2: Run** `pnpm vitest run packages/wordlists/src/nature.test.ts`. Expected: FAIL.
@@ -209,10 +212,10 @@ it("wordlists is accepted by prepareWordLists", () => expect(() => prepareWordLi
 
 - [ ] **Step 1: Write tests** on the real prepared lists:
   - every 4-of-5 category set: `usableLetters(...).length >= 20`, and `validateSettings({ rounds: 20, ... }, lists)` returns `[]`
-  - W not usable with Country, usable for `["name","flower","fruit","animal"]` (if Flower/Fruit/Animal have W, which they must)
+  - for each pinned gap, that letter is missing from `usableLetters` for every set containing the category and present for the set without it
   - Israel: banned in Country, valid in Name; Pearl in a P Fruit round, lenient → not the Pear entry
   - Pinapple: strict invalid, lenient → Pineapple; Brazill → Brazil; Tulipp → Tulip; Netherland → Netherlands; Holland banned both modes
-  - the gaps reported by `checkWordLists(wordlists).gaps` equal a pinned object (expected: `country: ["W"]` plus any agreed gaps found in Task 5)
+  - the gaps reported by `checkWordLists(wordlists).gaps` equal a pinned object (expected: no country gaps; any gaps found in Task 5 listed in the report)
 - [ ] **Step 2: Run** `pnpm test`. Fix list data (not tests) until PASS. Un-skip "the real lists have no errors".
 - [ ] **Step 3: Write `SOURCES.md`**: per list, source URL, licence (UN list: facts; ISO codes: facts; Wikidata: CC0; popular-names-by-country: CC0; flowers/fruits/animals: hand-curated for this project; emoji: Unicode, assigned by hand), fetch date, cut-off, how to rebuild.
 - [ ] **Step 4: Tick** Milestone 2 in `docs/PLAN.md`.
