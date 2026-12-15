@@ -29,7 +29,7 @@ export type CheckReport = {
 };
 
 /** Letters (any script), joined by single spaces, hyphens, apostrophes or full stops. */
-const NAME_PATTERN = /^\p{L}(?:[\p{L}'’.]|[ -](?=\p{L}))*$/u;
+export const NAME_PATTERN = /^\p{L}(?:[\p{L}'’.]|[ -](?=\p{L}))*$/u;
 const CODE_PATTERN = /^[A-Z]{2}(?:-[A-Z]{3})?$/;
 const EMOJI_CATEGORIES: readonly Category[] = ["flower", "fruit", "animal"];
 

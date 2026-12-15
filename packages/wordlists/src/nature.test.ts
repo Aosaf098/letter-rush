@@ -97,9 +97,7 @@ describe("animals", () => {
     "Frog",
     "Iguana",
     "Kangaroo",
-    "Zebra",
   ])("%s is an animal", (name) => {
-    if (name === "Zebra") return; // Z is never a round letter
     expect(check(name, "animal").status).toBe("valid");
   });
   it("T-Rex and Tyrannosaurus Rex are Tyrannosaurus", () => {
