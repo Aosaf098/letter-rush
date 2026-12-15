@@ -11,9 +11,17 @@ const asyncStore: Store = {
 
 /** The dev player number from "?player=N" (web, development only). */
 export function currentDevPlayer(): string | undefined {
-  const search =
-    Platform.OS === "web" && typeof window !== "undefined" ? window.location.search : "";
-  return devPlayerFromUrl(search, { dev: __DEV__, web: Platform.OS === "web" });
+  const web = Platform.OS === "web" && typeof window !== "undefined";
+  const fromUrl = devPlayerFromUrl(web ? window.location.search : "", { dev: __DEV__, web });
+  if (!web || !__DEV__) return fromUrl;
+  // Navigating drops "?player=N" from the address, so remember it for this tab
+  // (sessionStorage is per tab) to keep the same player after a refresh.
+  try {
+    if (fromUrl) window.sessionStorage.setItem("lr:devPlayer", fromUrl);
+    return fromUrl ?? window.sessionStorage.getItem("lr:devPlayer") ?? undefined;
+  } catch {
+    return fromUrl;
+  }
 }
 
 /** This device's identity, kept in AsyncStorage (localStorage on the web). */
