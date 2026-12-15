@@ -165,4 +165,51 @@ describe("socket handlers", () => {
     expect(await directory.get(code)).toBeUndefined();
     expect(directory.size).toBe(0);
   });
+  it("refuses a second create sent before the first one finished", async () => {
+    const directory = new InMemoryRoomDirectory<HostedRoom>();
+    server = await startTestServer({ directory });
+    const c = await server.client();
+    const acks = await Promise.all([
+      request(c, "room:create", { playerId: pid(1), nickname: "P1" }),
+      request(c, "room:create", { playerId: pid(1), nickname: "P1" }),
+    ]);
+    expect(acks.map((a) => a.ok).sort()).toEqual([false, true]);
+    expect(acks.find((a) => !a.ok)?.error).toBe("already-in-room");
+    expect(directory.size).toBe(1);
+  });
+
+  it("a socket that disconnects while its join is in progress doesn't stay seated", async () => {
+    class SlowDirectory extends InMemoryRoomDirectory<HostedRoom> {
+      slow = false;
+      override async get(code: string) {
+        if (this.slow) await pause(30);
+        return super.get(code);
+      }
+    }
+    const directory = new SlowDirectory();
+    const { code, server: s } = await roomWith(1, directory);
+    directory.slow = true;
+    const c = await s.client();
+    void request(c, "room:join", { code, playerId: pid(2), nickname: "P2" }).catch(() => {});
+    await pause(5);
+    c.disconnect();
+    await pause(60);
+    directory.slow = false;
+    const hosted = (await directory.get(code))!;
+    const players = hosted.room.snapshot(pid(1)).players;
+    expect(players.filter((p) => p.connected)).toHaveLength(1);
+  });
+
+  it("tells players when their room closes and lets them start again", async () => {
+    const { clients, directory, code } = await roomWith(2);
+    const closed = next(clients[1]!, "room:closed");
+    await directory.remove(code);
+    await closed;
+    expect(await request(clients[1]!, "room:leave", {})).toEqual({
+      ok: false,
+      error: "not-in-room",
+    });
+    const again = await request(clients[1]!, "room:create", { playerId: pid(2), nickname: "P2" });
+    expect(again.ok).toBe(true);
+  });
 });

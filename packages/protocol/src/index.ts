@@ -140,4 +140,6 @@ export type ServerToClientEvents = {
   "round:results": (p: RoundResults) => void;
   "game:finished": (p: { standings: Standing[] }) => void;
   "session:replaced": () => void;
+  /** The room was closed (everyone left, abandoned, or finished long ago). */
+  "room:closed": () => void;
 };
