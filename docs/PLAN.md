@@ -20,14 +20,14 @@ one (optional).
 
 ## Milestone 1: Game rules engine (`game-core`), test-first
 
-- [ ] Answer normalisation (case, trimming, spaces)
-- [ ] Word-list lookup per category
-- [ ] Lenient matching (distance 1) that maps an answer to its list entry
-- [ ] Strict matching
-- [ ] Letter picker: skips Q, X, Z, no repeats in a game
-- [ ] Round scoring: validity, duplicates, 10 points each
-- [ ] Game totals and tie-breaks (40, then 30, then 20-point rounds)
-- [ ] Tests for every example in `docs/SPEC.md`
+- [x] Answer normalisation (case, trimming, spaces)
+- [x] Word-list lookup per category
+- [x] Lenient matching (distance 1) that maps an answer to its list entry
+- [x] Strict matching
+- [x] Letter picker: skips Q, X, Z, no repeats in a game
+- [x] Round scoring: validity, duplicates, 10 points each
+- [x] Game totals and tie-breaks (40, then 30, then 20-point rounds)
+- [x] Tests for every example in `docs/SPEC.md`
 
 **Done when:** every rule in the spec has a passing test.
 
