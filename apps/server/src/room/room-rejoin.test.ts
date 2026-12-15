@@ -116,6 +116,41 @@ describe("Lobby seats", () => {
     expect(room.snapshot(id(1)).players).toHaveLength(2);
   });
 
+  it("a disconnected host hands over to the earliest connected player after 15 seconds", async () => {
+    const { room, outbox } = makeRoom();
+    seat(room, 3);
+    room.disconnect(id(1));
+    room.disconnect(id(2));
+    await vi.advanceTimersByTimeAsync(14_999);
+    expect(outbox.of("room:host-changed")).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(outbox.of("room:host-changed")).toEqual([{ seatId: sid(3) }]);
+    expect(room.start(id(3))).toEqual({ ok: false, error: "not-enough-players" });
+    const back = room.join(id(1), "P1");
+    expect(back.ok && back.snapshot.players.map((p) => p.isHost)).toEqual([false, false, true]);
+    expect(room.updateSettings(id(1), SETTINGS)).toEqual({ ok: false, error: "not-host" });
+  });
+
+  it("a host back within 15 seconds stays host", async () => {
+    const { room, outbox } = makeRoom();
+    seat(room, 2);
+    room.disconnect(id(1));
+    await vi.advanceTimersByTimeAsync(10_000);
+    room.join(id(1), "P1");
+    await vi.advanceTimersByTimeAsync(TWO_MINUTES);
+    expect(outbox.of("room:host-changed")).toEqual([]);
+    expect(room.snapshot(id(1)).players[0]!.isHost).toBe(true);
+  });
+
+  it("the host stays host while nobody else is connected", async () => {
+    const { room, outbox } = makeRoom();
+    seat(room, 2);
+    room.disconnect(id(2));
+    room.disconnect(id(1));
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(outbox.of("room:host-changed")).toEqual([]);
+  });
+
   it("start removes seats whose player is disconnected", () => {
     const { room, outbox } = makeRoom();
     seat(room, 5);
@@ -151,15 +186,40 @@ describe("Room lifetime", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("closes a finished room when everyone has gone, with standings in the snapshot", async () => {
+  it("keeps a finished room open 2 minutes after its last player disconnects", async () => {
     const { room, onClose, toResultsOf } = startGame();
     await toResultsOf(5);
     await vi.advanceTimersByTimeAsync(10_000);
     expect(room.phase).toBe("finished");
-    expect(room.snapshot(id(1)).standings).toHaveLength(4);
     for (const n of [1, 2, 3]) room.disconnect(id(n));
-    expect(onClose).not.toHaveBeenCalled();
     room.leave(id(4));
+    await vi.advanceTimersByTimeAsync(TWO_MINUTES - 1);
+    expect(onClose).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("a player back within those 2 minutes still sees the final scoreboard", async () => {
+    const { room, onClose, toResultsOf } = startGame();
+    await toResultsOf(5);
+    await vi.advanceTimersByTimeAsync(10_000);
+    for (const n of [1, 2, 3, 4]) room.disconnect(id(n));
+    await vi.advanceTimersByTimeAsync(60_000);
+    const back = room.join(id(2), "P2");
+    expect(back.ok && back.snapshot.standings).toHaveLength(4);
+    await vi.advanceTimersByTimeAsync(TWO_MINUTES);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("a game that ends with nobody connected keeps its room for 2 minutes", async () => {
+    const { room, onClose, recorder, toResultsOf } = startGame();
+    await toResultsOf(5);
+    for (const n of [1, 2, 3, 4]) room.disconnect(id(n));
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(room.phase).toBe("finished");
+    expect(recorder.games).toHaveLength(1);
+    expect(onClose).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(TWO_MINUTES);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

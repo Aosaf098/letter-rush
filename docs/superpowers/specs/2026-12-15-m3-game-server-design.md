@@ -114,8 +114,10 @@ epoch ms; `serverNow` lets the app work out its clock offset.
 - Lobby: room removed when no seats are left.
 - Playing: if no player is connected for `ABANDON_SECONDS` (120 s), timers stop,
   the room is removed and the game is not saved.
-- Finished: room removed when all players have disconnected or left, or 10
-  minutes after the end, whichever comes first.
+- Finished: room removed 2 minutes after its last player disconnects (a
+  reconnect cancels that), or 10 minutes after the end, whichever comes first.
+- Lobby host disconnected 15 s: host passes to the earliest connected player.
+- A player who disconnects mid-round counts as still writing for 5 s.
 - `Room.dispose()` clears every timer; the directory calls it on remove.
 
 ## Error codes

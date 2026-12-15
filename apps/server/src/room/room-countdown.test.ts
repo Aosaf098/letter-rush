@@ -81,21 +81,47 @@ describe("Done and the 10-second countdown", () => {
     expect(outbox.last("round:results").scores[0]!.answers.name!.text).toBe("A name");
   });
 
-  it("the round ends at once when every connected player is Done", () => {
+  it("the round ends at once when every connected player is Done", async () => {
     const { room, outbox } = startGame();
     room.done(id(1), 1, answersFor("A"));
     room.done(id(2), 1, answersFor("A", FOUR, " two"));
     room.disconnect(id(3));
+    await vi.advanceTimersByTimeAsync(5_000);
     expect(outbox.of("round:results")).toHaveLength(0);
     room.done(id(4), 1, answersFor("A"));
     expect(outbox.of("round:results")).toHaveLength(1);
   });
 
-  it("the round ends at once when the last player not Done disconnects", () => {
+  it("a player who just disconnected counts as still writing for 5 seconds", async () => {
     const { room, outbox } = startGame();
     for (const n of [1, 2, 3]) room.done(id(n), 1, answersFor("A"));
-    expect(outbox.of("round:results")).toHaveLength(0);
     room.disconnect(id(4));
+    await vi.advanceTimersByTimeAsync(4_999);
+    expect(outbox.of("round:results")).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1);
     expect(outbox.of("round:results")).toHaveLength(1);
+    expect(outbox.last("round:results").scores[3]).toMatchObject({ total: 0, missed: true });
+  });
+
+  it("the round doesn't end early while a disconnected player is in their 5 seconds", async () => {
+    const { room, outbox } = startGame();
+    room.disconnect(id(4));
+    await vi.advanceTimersByTimeAsync(1_000);
+    for (const n of [1, 2, 3]) room.done(id(n), 1, answersFor("A"));
+    expect(outbox.of("round:results")).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(outbox.of("round:results")).toHaveLength(1);
+  });
+
+  it("a player back within 5 seconds keeps the round open until they are Done", async () => {
+    const { room, outbox } = startGame();
+    for (const n of [1, 2, 3]) room.done(id(n), 1, answersFor("A"));
+    room.disconnect(id(4));
+    await vi.advanceTimersByTimeAsync(2_000);
+    room.join(id(4), "P4");
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(outbox.of("round:results")).toHaveLength(0);
+    room.done(id(4), 1, answersFor("A", FOUR, " two"));
+    expect(outbox.last("round:results").scores[3]).toMatchObject({ total: 40, missed: false });
   });
 });

@@ -28,16 +28,24 @@ The game is played online. Each game runs in a room.
 
 - Nicknames are 1 to 16 characters and unique within a room, ignoring
   capital letters. A player who rejoins keeps their original nickname.
+  A nickname with nothing visible in it (only invisible characters such
+  as zero-width spaces) is rejected.
 - In the lobby, a player who loses connection keeps their seat for 2
   minutes; after that the seat is freed.
 - The host can start the game only with at least 4 connected players.
   Seats whose player is disconnected when the game starts are removed.
 - If the host leaves the lobby, the earliest-joined player who is still
   connected becomes host.
+- If the host loses connection in the lobby and isn't back within 15
+  seconds, the earliest-joined player who is still connected becomes host.
+  If the old host returns, they rejoin as a normal player.
 - New players cannot join a game that is running. Only players who already
   have a seat can rejoin.
 - A game carries on if fewer than 4 players stay connected. If nobody is
   connected for 2 minutes, the game is abandoned and not saved.
+- After the game ends, the room stays open for 2 minutes after its last
+  player disconnects, so a player who reconnects can still see the final
+  scoreboard.
 - **Missed rounds:** a player who is disconnected when a round ends has
   missed it. They score 0 for it, and the answers they had typed are
   dropped, so they don't cancel anyone else's answers. Exception: if they
@@ -79,6 +87,9 @@ every choice of 4 categories has at least 20 usable letters.
      in. The first Done starts the countdown; later ones don't restart it.
    - Done locks that player's answers for the rest of the round.
    - If every connected player has pressed Done, the round ends right away.
+     A player who disconnects still counts as writing for 5 seconds, so the
+     round can't end early without them until those 5 seconds have passed.
+     (They still miss the round if they aren't back when it ends.)
 4. Answers are checked and scored. Scores are shown for 10 seconds.
 5. The next round starts by itself. After the last round, its results are
    shown for 10 seconds, then the final scoreboard. The player with the

@@ -31,6 +31,17 @@ describe("parseNickname", () => {
     expect(parseNickname("Zoë")).toBe("Zoë");
   });
 
+  it("keeps a name that has visible letters around invisible ones", () => {
+    expect(parseNickname("Ali\u200Bce")).toBe("Ali\u200Bce");
+  });
+
+  it.each(["\u200B", "\u200B\u200D\uFEFF", " \u2060 ", "\u202E\u202C", "\u3164", "\u00AD"])(
+    "rejects %j: nothing visible left after removing invisible characters",
+    (x) => {
+      expect(parseNickname(x)).toBeNull();
+    },
+  );
+
   it.each([undefined, 42, "", "   ", "x".repeat(17), "bad\u0007name", "new\nline"])(
     "rejects %j",
     (x) => {

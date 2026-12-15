@@ -35,7 +35,10 @@ export function parseNickname(x: unknown): string | null {
   if (/[\u0000-\u001f\u007f]/.test(x)) return null;
   const name = x.normalize("NFC").trim().replace(/\s+/g, " ");
   const length = [...name].length;
-  return length >= 1 && length <= NICKNAME_MAX ? name : null;
+  if (length < 1 || length > NICKNAME_MAX) return null;
+  // Invisible characters only (zero-width spaces, direction marks, fillers) is not a name.
+  const visible = name.replace(/[\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, "").trim();
+  return visible === "" ? null : name;
 }
 
 const CODE_PATTERN = new RegExp(

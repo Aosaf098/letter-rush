@@ -10,7 +10,10 @@ import {
 import {
   ABANDON_SECONDS,
   ANSWER_GRACE_MS,
+  DISCONNECT_GRACE_SECONDS,
+  FINISHED_EMPTY_SECONDS,
   FINISHED_ROOM_SECONDS,
+  HOST_HANDOVER_SECONDS,
   LOBBY_SEAT_SECONDS,
   COUNTDOWN_SECONDS,
   MIN_PLAYERS,
@@ -110,6 +113,12 @@ export class Room {
   private abandonTimer: Timer | undefined;
   /** Finished game: closes the room after FINISHED_ROOM_SECONDS. */
   private finishedTimer: Timer | undefined;
+  /** Finished game with nobody connected: closes the room after FINISHED_EMPTY_SECONDS. */
+  private emptyTimer: Timer | undefined;
+  /** Lobby host disconnected: hands over after HOST_HANDOVER_SECONDS. */
+  private hostTimer: Timer | undefined;
+  /** Players who disconnected mid-round and still count as writing, by player ID. */
+  private readonly graceTimers = new Map<string, Timer>();
   private closed = false;
 
   constructor(private readonly deps: RoomDeps) {}
@@ -138,6 +147,14 @@ export class Room {
     this.seatTimers.delete(playerId);
     this.cancel(this.abandonTimer);
     this.abandonTimer = undefined;
+    this.cancel(this.emptyTimer);
+    this.emptyTimer = undefined;
+    this.cancel(this.graceTimers.get(playerId));
+    this.graceTimers.delete(playerId);
+    if (playerId === this.seats.hostId) {
+      this.cancel(this.hostTimer);
+      this.hostTimer = undefined;
+    }
     if (result.rejoined) {
       this.deps.outbox.toAll("room:player-connection", { seatId: seat.seatId, connected: true });
     } else {
@@ -174,13 +191,23 @@ export class Room {
         this.leave(playerId);
       });
       this.seatTimers.set(playerId, timer);
+      if (playerId === this.seats.hostId) {
+        this.cancel(this.hostTimer);
+        this.hostTimer = this.later(this.ms(HOST_HANDOVER_SECONDS * 1000), () =>
+          this.handOverHost(),
+        );
+      }
     } else if (this._phase === "playing") {
-      this.endRoundIfAllDone();
+      const grace = this.later(this.ms(DISCONNECT_GRACE_SECONDS * 1000), () => {
+        this.graceTimers.delete(playerId);
+        this.endRoundIfAllDone();
+      });
+      this.graceTimers.set(playerId, grace);
       if (nobodyConnected && this.abandonTimer === undefined) {
         this.abandonTimer = this.later(this.ms(ABANDON_SECONDS * 1000), () => this.close());
       }
     } else if (nobodyConnected) {
-      this.close();
+      this.closeWhenEmpty();
     }
   }
 
@@ -278,6 +305,8 @@ export class Room {
     if (this._phase !== "finished" || !this.game) return { ok: false, error: "wrong-phase" };
     this.cancel(this.finishedTimer);
     this.finishedTimer = undefined;
+    this.cancel(this.emptyTimer);
+    this.emptyTimer = undefined;
     this.settings = { ...this.game.settings, categories: [...this.game.settings.categories] };
     this.game = null;
     this._phase = "lobby";
@@ -376,7 +405,28 @@ export class Room {
   private endRoundIfAllDone(): void {
     const current = this.game?.current;
     if (!current || current.done.size === 0) return;
-    if (this.seats.connected().every((s) => current.done.has(s.playerId))) this.scoreCurrent();
+    // A player who disconnected a moment ago still counts as writing.
+    const writing = this.seats
+      .list()
+      .filter((s) => s.connected || this.graceTimers.has(s.playerId));
+    if (writing.every((s) => current.done.has(s.playerId))) this.scoreCurrent();
+  }
+
+  /** The lobby host has been gone HOST_HANDOVER_SECONDS: the earliest connected player takes over. */
+  private handOverHost(): void {
+    this.hostTimer = undefined;
+    const host = this.seats.hostId === undefined ? undefined : this.seats.get(this.seats.hostId);
+    const next = this.seats.connected()[0];
+    if (this._phase !== "lobby" || !host || host.connected || !next) return;
+    const hostBefore = this.seats.hostId;
+    this.seats.hostId = next.playerId;
+    this.announceHostChange(hostBefore);
+  }
+
+  /** A finished room with nobody connected stays open FINISHED_EMPTY_SECONDS for returning players. */
+  private closeWhenEmpty(): void {
+    if (this.emptyTimer !== undefined) return;
+    this.emptyTimer = this.later(this.ms(FINISHED_EMPTY_SECONDS * 1000), () => this.close());
   }
 
   private scoreCurrent(): void {
@@ -460,7 +510,7 @@ export class Room {
       rounds: game.results.map((r) => ({ round: r.round, letter: r.letter, scores: r.scores })),
       standings,
     });
-    if (this.seats.connected().length === 0) this.close();
+    if (this.seats.connected().length === 0) this.closeWhenEmpty();
   }
 
   private async record(game: GameRecord): Promise<void> {

@@ -28,6 +28,12 @@ export const LOBBY_SEAT_SECONDS = 120;
 export const ABANDON_SECONDS = 120;
 /** A finished room is closed this long after the game ends. */
 export const FINISHED_ROOM_SECONDS = 600;
+/** A finished room stays open this long after its last player disconnects. */
+export const FINISHED_EMPTY_SECONDS = 120;
+/** A lobby host disconnected this long hands over to the earliest connected player. */
+export const HOST_HANDOVER_SECONDS = 15;
+/** A player who disconnects counts as still writing this long, so the round can't end early. */
+export const DISCONNECT_GRACE_SECONDS = 5;
 export const NICKNAME_MAX = 16;
 export const ANSWER_MAX = 40;
 export const PLAYER_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
