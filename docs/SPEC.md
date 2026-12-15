@@ -264,6 +264,16 @@ modes:
   and it scores in both.
 - Blank or invalid answers score 0.
 
+**What players see**
+
+- Every screen shows the 4 categories the host chose for this game (Animal
+  included when chosen), never a fixed set.
+- Round results explain each answer that didn't score: a duplicate names
+  the other players who wrote it, a lenient correction names the word it
+  was read as, and an invalid answer says why (wrong category, banned
+  country name, wrong first letter, or too close to two entries). Exact
+  wording is in `docs/DESIGN.md` "Wording".
+
 ## Winning
 
 The player with the highest total after the last round wins.

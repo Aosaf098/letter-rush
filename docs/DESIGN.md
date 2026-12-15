@@ -98,7 +98,48 @@ colour-blind players can tell them apart.
 - Explain duplicates by naming who else wrote it: "Omar too", "Lina, Priya
   too".
 - When lenient mode corrects a word, say so: "read as Mango".
+- Which note goes with which invalid answer:
+  - Not a word on the category's list, or a word from another list (Chile
+    as a fruit): "not a fruit" (the category's own word).
+  - A banned country name (Holland, Burma, Israel): "not a country".
+  - Doesn't start with the round's letter: "doesn't start with M".
+  - One typo away from two or more entries: "too close to Lion and Loon".
+- Winners: "Lina wins"; joint winners "Lina and Sam win", "Lina, Sam and
+  Omar win". The tie-break note explains how the winner was decided:
+  "Lina and Sam both scored 260. Lina had more 40-point rounds (3 vs 2)."
+  (then 30-point, then 20-point rounds). Joint winners: "Lina and Sam tied
+  on every tie-break, so they share the win." (three or more: "Lina, Sam
+  and Omar tied on every tie-break, so they share the win.")
+- Messages when a player is sent back to Home: the room closed: "This room
+  has closed."; the game was opened in another tab or device: "You're
+  playing this game on another screen."; the room is gone when the app
+  tries to rejoin: "That game has ended."
+- Share text for a room: "Join my Letter Rush game. Room code: K7M2Q".
 - Short, plain sentences. No exclamation marks.
+
+## Categories on screen
+
+The screen images show Name, Country, Flower and Fruit. Those are only an
+example. Every screen shows the 4 categories the host chose for the game,
+in the order Name, Country, Flower, Fruit, Animal, never a fixed set. The
+Home subtitle reads: "Names, countries, flowers, fruits and animals,
+against the clock with 4 to 8 friends."
+
+## Player colours (name avatars)
+
+Each seat has a colour, by seat number (seat 1 uses colour 1, seat 9
+wraps to colour 1). Used for the person avatar next to Name answers.
+
+| Seat | Light | Dark |
+| --- | --- | --- |
+| 1 | #2F55D4 | #8EA6FF |
+| 2 | #0F766E | #5EEAD4 |
+| 3 | #7C3AED | #C4B5FD |
+| 4 | #BE185D | #F9A8D4 |
+| 5 | #9A3412 | #FDBA74 |
+| 6 | #0E7490 | #67E8F9 |
+| 7 | #4D7C0F | #BEF264 |
+| 8 | #475569 | #CBD5E1 |
 
 ## Screens
 
@@ -120,7 +161,15 @@ colour-blind players can tell them apart.
 7. **Your game graph:** total, place, perfect rounds; bar chart of points
    per round with each round's letter; line chart of the running total.
 8. **Reconnecting:** seat is saved, missed rounds score 0, Try again,
-   Leave game.
+   Leave game. Also shown when the connection drops in the lobby, with
+   "Now playing: Lobby" and no total.
+9. **How to play** (from the Home link): a back arrow, the title "How to
+   play" and a short list of the rules from `docs/SPEC.md` in plain
+   sentences. Same look as the other phone screens (no image).
+
+During the 10-second countdown, the timer chip on the Round screen shows
+whichever end comes first (the countdown or the round timer), so it agrees
+with the banner.
 
 ## Don'ts
 
