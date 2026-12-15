@@ -62,6 +62,8 @@ category.
   "Myanmar" is valid.
 - "Palestine" counts as a country. "Israel" does not count and is invalid in
   every round and every mode.
+- These banned names apply to the Country category only. "Israel" is a real
+  first name, so it is valid in a Name round.
 
 **Flower and Fruit**
 
@@ -77,6 +79,31 @@ category.
 - Any common English name of an animal counts. Example: "Monkey" is valid in
   an M round.
 
+**How answers are compared**
+
+These apply everywhere answers are checked or compared, in both spelling
+modes:
+
+- Capital letters are ignored, and spaces at the start or end and repeated
+  spaces are ignored.
+- Accents are ignored: "Côte d'Ivoire" and "Cote d'Ivoire" match.
+- Hyphens count as spaces: "Guinea-Bissau" and "Guinea Bissau" match.
+- Apostrophes and full stops are ignored: "Cote dIvoire", "Cote d'Ivoire" and
+  "Côte d'Ivoire" all match.
+- A leading "The" is ignored everywhere, including for the round's letter.
+  "The Netherlands" is an N answer and matches "Netherlands"; "The Gambia"
+  and "Gambia" are the same answer.
+- The answer as the player typed it (after ignoring a leading "The") must
+  start with the round's letter. In a P round, "Ineapple" is invalid even
+  though it is one letter away from "Pineapple".
+- A list entry can have alternate accepted forms, for example "Czechia" and
+  "Czech Republic". All forms of one entry are the same answer: each is
+  valid, and two players who write different forms of it cancel each other
+  as duplicates. For countries, every accepted form must still be an
+  official name ("Holland" is never one).
+- Different entries in a list are different answers, even when they are
+  close. "Jon" and "John" are both valid names and are not the same answer.
+
 ## Spelling modes
 
 **Strict**
@@ -88,9 +115,16 @@ category.
 
 - Close misspellings are accepted: one missing, extra, wrong or swapped
   letter. Examples: "Pinapple", "Brazill", "Tulipp", "Netherland".
-- A different word is not a misspelling and is not accepted.
+- A different word is not a misspelling and is not accepted. An answer that
+  is exactly an entry on any of the built-in word lists (in any category), or
+  on the list of banned country names (Holland, Burma, Israel), is a
+  different word and gets no typo help. Example: "Pearl" is a first name, so in a Fruit round
+  it is not treated as a typo of "Pear".
 - Leniency only forgives typos. It never makes an informal country name like
   "Holland" valid.
+- If an answer is one typo away from two or more entries, it is too unclear
+  to match and is invalid. The results show why, for example "too close to
+  Lion and Loon".
 
 ## Scoring
 
@@ -105,7 +139,14 @@ category.
 - In strict mode, a misspelled answer is invalid and doesn't count when
   checking for duplicates. If one player writes "Pineapple" and another
   writes "Pinapple", "Pineapple" still scores.
-- Answers are compared ignoring capital letters and extra spaces.
+- Answers are compared as described in "How answers are compared" (ignoring
+  capital letters, extra spaces, accents, hyphens, apostrophes, full stops
+  and a leading "The", and treating alternate forms of one entry as the same
+  answer).
+- Duplicates are checked within each category. "Rose" as a Name and "Rose"
+  as a Flower do not cancel each other.
+- A player may use the same word in two categories if it is valid in both,
+  and it scores in both.
 - Blank or invalid answers score 0.
 
 ## Winning
@@ -115,7 +156,8 @@ The player with the highest total after the last round wins.
 **Tie-break:** if players are tied on total points, the player with the most
 40-point rounds wins. If they are still tied, the player with the most
 30-point rounds wins. If they are still tied, the player with the most
-20-point rounds wins.
+20-point rounds wins. If they are still tied after all three, they share
+the place: tied players at the top are joint winners.
 
 ## Accounts and history
 
@@ -148,8 +190,5 @@ Guests can see the graph too, but it is not saved.
 
 ## Still to decide
 
-- What happens if players are still tied after all three tie-breaks
 - Which list the rest of the countries come from (for example, the UN member
   and observer states, adjusted by the rule above)
-- Whether answers with accents (for example "Côte d'Ivoire") also match
-  without them ("Cote d'Ivoire")
