@@ -93,6 +93,9 @@ modes:
 - Capital letters are ignored, and spaces at the start or end and repeated
   spaces are ignored.
 - Accents are ignored: "Côte d'Ivoire" and "Cote d'Ivoire" match.
+- Letters that work like accented letters are treated the same way and read
+  as plain letters: ø → o, ł → l, đ and ð → d, ß → ss, æ → ae, œ → oe,
+  þ → th. "Møller" and "Moller" match, and "Strauß" and "Strauss" match.
 - Hyphens count as spaces: "Guinea-Bissau" and "Guinea Bissau" match.
 - Apostrophes and full stops are ignored: "Cote dIvoire", "Cote d'Ivoire" and
   "Côte d'Ivoire" all match.

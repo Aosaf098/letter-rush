@@ -52,6 +52,11 @@ one (optional).
 - [ ] Server-run rounds: letter, timer, 10-second countdown when the first
       player finishes
 - [ ] Collect answers, score with `game-core`, broadcast results
+- [ ] Never pass repeated player IDs or repeated categories to `scoreRound`:
+      check the host's settings with `validateSettings` before the game
+      starts, and keep each player ID once in a room (a rejoin takes back the
+      same seat, it doesn't add a second one). Repeats give wrong scores
+      (a player cancels themselves; one answer counted four times)
 - [ ] Rejoin with the same player ID; missed rounds score 0
 - [ ] Rooms created and found only through the `RoomDirectory` interface
       (in-memory for now); games saved only through `GameRecorder`

@@ -41,3 +41,22 @@ describe("normaliseAnswer invisible characters", () => {
     expect(normaliseAnswer("Pe‌ar‍")).toBe("pear");
   });
 });
+
+describe("normaliseAnswer letter folding", () => {
+  it("folds letters that act like accented letters", () => {
+    expect(normaliseAnswer("Møller")).toBe("moller");
+    expect(normaliseAnswer("Øresund")).toBe("oresund");
+    expect(normaliseAnswer("Łukasz")).toBe("lukasz");
+    expect(normaliseAnswer("Đorđe")).toBe("dorde");
+    expect(normaliseAnswer("Strauß")).toBe("strauss");
+    expect(normaliseAnswer("STRAUẞ")).toBe("strauss");
+    expect(normaliseAnswer("Æsir")).toBe("aesir");
+    expect(normaliseAnswer("Cœur")).toBe("coeur");
+    expect(normaliseAnswer("Þórr")).toBe("thorr");
+    expect(normaliseAnswer("Guðrún")).toBe("gudrun");
+  });
+  it("folded letters match their plain spelling", () => {
+    expect(normaliseAnswer("Møller")).toBe(normaliseAnswer("Moller"));
+    expect(normaliseAnswer("Strauß")).toBe(normaliseAnswer("Strauss"));
+  });
+});
