@@ -12,7 +12,7 @@ one (optional).
 - [x] pnpm monorepo with `apps/app`, `apps/server`, `packages/game-core`,
       `packages/wordlists`
 - [x] TypeScript strict, Vitest, ESLint, Prettier
-- [ ] Expo app opens in the browser and on a phone with Expo Go
+- [x] Expo app opens in the browser and on a phone with Expo Go
 - [x] Server starts locally and answers a health check
 - [x] Fill in the Commands section of `CLAUDE.md`
 
