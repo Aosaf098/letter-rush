@@ -40,6 +40,7 @@ It runs as a phone app and as a website. Every screen has two layouts:
 | soft | #E8EDFB | #1F2740 | Selected chips, avatars, info banners |
 | softText | #2340A8 | #B9C8FF | Text on soft |
 | segment | #EBEBE6 | #1C1F22 | Segmented control track |
+| chartBar | #A3B4EB | #4C63B8 | Game graph: ordinary rounds' bars (perfect rounds use accent) |
 
 **Answer status colours**
 
@@ -74,6 +75,11 @@ colour-blind players can tell them apart.
   background, 1.5 px accent border, onAccent text. Unselected: card
   background, 1 px line border. (The lobby images show the older soft
   highlight; this rule wins.)
+- **Read-only settings (guests in the lobby):** chips and segmented
+  options the guest can't pick fade to 50% opacity; the selected ones stay
+  solid. The note under "Game settings" has a lock icon and names the
+  host: "Only Sam can change these." (The host sees "Only the host can
+  change these.")
 - **Icon buttons:** 44 × 44 px, a 20 px line icon in the text colour, with
   an accessible label. The gear icon opens Settings. Exactly 4 must be selected, and the
   Start button stays disabled until then.
@@ -163,7 +169,8 @@ wraps to colour 1). Used for the person avatar next to Name answers.
    (Settings) at the right of the header and a "Rules" text button under
    the settings.
 4. **Round:** round number, timer, big letter, countdown banner when
-   someone finishes, four answer fields, Done.
+   someone finishes, four answer fields, Done. While an answer is missing,
+   a muted line above Done says "Fill in all 4 answers to finish."
 5. **Round results:** your score, the selected player's answers (starts on
    yours), standings. Tapping a player in the standings shows their
    answers. There is no countdown (the screen image shows one; this rule
@@ -177,8 +184,8 @@ wraps to colour 1). Used for the person avatar next to Name answers.
    your game graph, Play again, Back to home.
 7. **Your game graph:** total, place, perfect rounds; bar chart of points
    per round with each round's letter; line chart of the running total.
-8. **Reconnecting:** seat is saved, missed rounds score 0, Try again,
-   Leave game. Also shown when the connection drops in the lobby, with
+8. **Reconnecting:** seat is saved, missed rounds score 0, Try again
+   (it reads "Trying…" for 3 seconds after a press), Leave game. Also shown when the connection drops in the lobby, with
    "Now playing: Lobby" and no total.
 9. **Rules** (from Home and the lobby): a back arrow, the title "Rules"
    and every rule a player needs from `docs/SPEC.md`, in short sections of
@@ -207,22 +214,42 @@ with the banner.
   with the room code and round next to it, and the screen's main link or
   status on the right (timer, "Leave room", "Back to home"). A 1 px `line`
   border under it.
+- **Whose turn:** the top bar's right side always carries the "whose turn"
+  status: on Round results the host's "Start next round" / "Show final
+  scores" button, or everyone else's "Waiting for Sam to ..." line; in the
+  lobby a guest's "Waiting for Sam to start the game." (the host's reason
+  line stays above Start game).
+- **Logo:** goes Home (accessible name "Letter Rush, home") only from Rules
+  and Settings when no game is open. During a game, and in a lobby, it is
+  not a link.
 - **Content** in a centred container, max 1180 px wide, 32 px side padding.
 - **Columns** that wrap onto one column when the window narrows (flex with
   wrap, gaps of 40 to 56 px):
   - Welcome: headline on the left, sign-in card (400 px) on the right.
-  - Home: "Create a room" and "Join a room" cards side by side.
+  - Home: "Create a room" and "Join a room" cards side by side; headline
+    "Ready for a round, Sam?" (or "Ready for a round?" with no saved
+    nickname). Top bar right: "Rules" and the gear. (History and the avatar
+    in the image come with accounts.)
   - Lobby: room code and 8 player seats on the left, game settings card on
-    the right.
+    the right. Top bar right: "Rules", the gear and "Leave room".
   - Round: big letter tile and countdown banner on the left, the four
     answer boxes (72 px rows, 20 px text) in the middle, "Scores so far" on
-    the right. A 4 px progress line under the top bar shows time left.
-  - Round results: letter, your score and clickable standings on the left,
-    the selected player's answers on the right.
+    the right (under the answer card from 900 to 1179 px, where three
+    columns don't fit). A 4 px progress line under the top bar shows time
+    left. Under the answers: "Press Enter for the next box" ("Press Enter
+    to finish" in the last box) and, while an answer is missing, "Fill in
+    all 4 answers to finish." (the count follows the chosen categories).
+  - Round results: letter, "You scored 20 this round · 50 in total" and
+    clickable standings on the left, the selected player's answers on the
+    right. The host's button or the wait line is on the right of the top
+    bar (see "Whose turn").
   - Final scoreboard: winner, tie-break note and buttons on the left,
     final standings on the right.
   - Your game graph: the two charts side by side in cards.
-  - Reconnecting: one centred column, 460 px wide.
+  - Reconnecting: one centred column, 460 px wide, with Try again and
+    Leave game side by side.
+  - Rules and Settings: "‹ Back" on the right of the top bar; the title
+    (36 px) and content in one column (Rules 720 px, Settings 560 px).
 - Larger type than phone: page titles 26 to 52 px, answers 18 to 20 px.
 
 ## Keyboard (laptops)
@@ -230,4 +257,6 @@ with the banner.
 - The first answer box is focused when a round starts.
 - Enter moves to the next answer box; Enter in the last box presses Done.
 - Every button can be reached with Tab and shows a visible focus ring in
-  the accent colour.
+  the accent colour: 2 px, 2 px offset, keyboard focus only
+  (`:focus-visible`). Text boxes show it only in the wide layout, so the
+  phone layout has no ring on tap.

@@ -99,10 +99,13 @@ browsers, can play a full game together against a locally running server.
 
 ## Milestone 4b: Wide layout, keyboard, design pass
 
-- [ ] Wide layout for the website at 900 px and up (see `docs/DESIGN.md`)
-- [ ] Keyboard support: first answer focused, Enter moves between answers,
+- [x] Wide layout for the website at 900 px and up (see `docs/DESIGN.md`)
+- [x] Keyboard support: first answer focused, Enter moves between answers,
       Enter in the last box presses Done, visible focus rings
-- [ ] Design pass with Impeccable
+- [x] Design pass with Impeccable
+- [x] Leftovers: lobby setting taps build on each other, one rejoin from
+      Try again, one Copied timer, host Leave mid-game hands over at once,
+      long dashes in names, phone keyboard follows light/dark
 
 ## Milestone 5: Accounts and history
 

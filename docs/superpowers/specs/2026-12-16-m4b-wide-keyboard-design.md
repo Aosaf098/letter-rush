@@ -158,3 +158,14 @@ screenshots before and after to confirm no change; a keyboard-only round.
 
 Exact component split inside each screen, file names of the wide
 components, and spacing values the images and DESIGN.md don't fix.
+
+## Design pass (approved 2026-12-16, after the Impeccable critique)
+
+Applied: Done hint (F1); guest's waiting line in the wide lobby top bar
+(F2); `chartBar` colour token (F3); focus ring on text boxes only in the
+wide layout (F4); Rules in the wide Home top bar (F5); Scores so far under
+the answers from 900 to 1179 px (F6); "Trying…" on Try again (F7); guest
+settings look read-only (F8); "You scored 20 this round · 50 in total"
+(F9); last-box Enter hint (F10). The wide top bar always carries the
+"whose turn" status; the logo goes Home only from Rules and Settings
+outside a game. All recorded in `docs/DESIGN.md`.
