@@ -1,82 +1,40 @@
-import type { Answers } from "@letter-rush/protocol";
 import { Timer } from "lucide-react-native";
-import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
-import { formatClock, timeLeftMs } from "../logic/clock";
-import { errorText } from "../logic/errors";
-import { useGame } from "../state/game-context";
+import { formatClock } from "../logic/clock";
 import type { RoomState } from "../state/room-state";
 import { useTheme } from "../theme/theme";
 import { fonts } from "../theme/tokens";
 import { Button } from "../ui/controls";
 import { Banner, Card, Row, Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
-import { useNow } from "../ui/useNow";
-import {
-  bannerText,
-  canPressDone,
-  displayEnd,
-  enterAction,
-  focusOnStart,
-  progress,
-  rowsFor,
-} from "./round-model";
+import { useLayout } from "../ui/useLayout";
+import { canPressDone } from "./round-model";
+import { RoundWide } from "./RoundWide";
+import { useRound, type RoundModel } from "./useRound";
 
 export function Round({ state }: { state: RoomState }) {
+  const model = useRound(state);
+  return useLayout() === "wide" ? <RoundWide {...model} /> : <RoundPhone {...model} />;
+}
+
+function RoundPhone({
+  current,
+  settings,
+  rows,
+  answers,
+  type,
+  done,
+  enter,
+  inputRef,
+  left,
+  locked,
+  sending,
+  error,
+  banner,
+  doneLabel,
+  progress,
+}: RoundModel) {
   const { colors, scheme } = useTheme();
-  const { connection } = useGame();
-  const { snapshot, offset } = state;
-  const current = snapshot.current!;
-  const { settings, players, you } = snapshot;
-  const nameOf = (seatId: string) =>
-    players.find((p) => p.seatId === seatId)?.nickname ?? "Someone";
-  const now = useNow();
-  const end = displayEnd(current);
-  const left = timeLeftMs(end, offset, now);
-  const timeUp = left <= 0;
-  const locked = current.youAreDone || timeUp;
-
-  const [answers, setAnswers] = useState<Answers>(current.yourAnswers);
-  const [error, setError] = useState<string | null>(null);
-  const [sending, setSending] = useState(false);
-
-  // Time's up on the server clock: send what's waiting straight away.
-  useEffect(() => {
-    if (timeUp) connection.flush();
-  }, [timeUp, connection]);
-
-  const type = (category: keyof Answers, text: string) => {
-    const next = { ...answers, [category]: text };
-    setAnswers(next);
-    connection.sendAnswers(current.round, next);
-  };
-
-  // Keyboard: the first box is focused when the round starts (this screen mounts once per
-  // round); Enter moves to the next box and presses Done from the last one.
-  const inputs = useRef<(ComponentRef<typeof TextInput> | null)[]>([]);
-  useEffect(() => {
-    const first = focusOnStart(current, timeUp);
-    if (first !== null) inputs.current[first]?.focus();
-    // Only when the round starts.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const enter = (index: number) => {
-    const action = enterAction(index, answers, settings.categories);
-    if ("focus" in action) inputs.current[action.focus]?.focus();
-    else if (!locked && !sending) void done();
-  };
-
-  const done = async () => {
-    setSending(true);
-    setError(null);
-    const ack = await connection.done(current.round, answers);
-    setSending(false);
-    if (!ack.ok) setError(ack.error === "offline" ? "You're offline." : errorText(ack.error));
-  };
-
-  const banner = current.countdown ? bannerText(current.countdown, nameOf, you, left) : null;
-  const doneLabel = current.youAreDone ? "Waiting for the others" : timeUp ? "Time's up" : "Done";
-
   return (
     <Screen
       footer={
@@ -119,7 +77,7 @@ export function Round({ state }: { state: RoomState }) {
             styles.bar,
             {
               backgroundColor: colors.accent,
-              width: `${progress(left, settings.timerSeconds) * 100}%`,
+              width: `${progress * 100}%`,
             },
           ]}
         />
@@ -159,16 +117,14 @@ export function Round({ state }: { state: RoomState }) {
       ) : null}
 
       <Card style={styles.answers}>
-        {rowsFor(settings.categories).map(({ category, label }, i, rows) => (
+        {rows.map(({ category, label }, i) => (
           <Row key={category} first={i === 0} style={styles.answerRow}>
             <Txt variant="small" color="muted" style={styles.answerLabel}>
               {label}
             </Txt>
             <TextInput
               value={answers[category] ?? ""}
-              ref={(el) => {
-                inputs.current[i] = el;
-              }}
+              ref={inputRef(i)}
               onChangeText={(text) => type(category, text)}
               onSubmitEditing={() => enter(i)}
               returnKeyType={i === rows.length - 1 ? "done" : "next"}

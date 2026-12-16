@@ -1,5 +1,5 @@
 import type { Category } from "@letter-rush/game-core";
-import type { Answers, CurrentRound } from "@letter-rush/protocol";
+import type { Answers, CurrentRound, PublicPlayer, RoundResults } from "@letter-rush/protocol";
 import { wholeSeconds } from "../logic/clock";
 import { CATEGORY_LABEL } from "../logic/wording";
 
@@ -56,4 +56,21 @@ export function focusOnStart(
   timeUp: boolean,
 ): number | null {
   return current.youAreDone || timeUp ? null : 0;
+}
+
+/** "Scores so far" on the wide round screen: totals after the last round, highest first. */
+export function scoresSoFar(
+  players: readonly PublicPlayer[],
+  rounds: readonly RoundResults[],
+  you: string,
+): { seatId: string; nickname: string; total: number; isYou: boolean }[] {
+  const totals = rounds.at(-1)?.totals ?? {};
+  return players
+    .map((p) => ({
+      seatId: p.seatId,
+      nickname: p.nickname,
+      total: totals[p.seatId] ?? 0,
+      isYou: p.seatId === you,
+    }))
+    .sort((a, b) => b.total - a.total);
 }

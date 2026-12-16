@@ -7,7 +7,9 @@ import {
   focusOnStart,
   progress,
   rowsFor,
+  scoresSoFar,
 } from "./round-model";
+import type { PublicPlayer, RoundResults } from "@letter-rush/protocol";
 
 const names = (seatId: string) => ({ s1: "Sam", s2: "Lina" })[seatId] ?? "?";
 
@@ -79,5 +81,38 @@ describe("keyboard in the round", () => {
     expect(focusOnStart({ youAreDone: false }, false)).toBe(0);
     expect(focusOnStart({ youAreDone: true }, false)).toBeNull();
     expect(focusOnStart({ youAreDone: false }, true)).toBeNull();
+  });
+});
+
+describe("scores so far (wide round screen)", () => {
+  const players: PublicPlayer[] = ["Sam", "Lina", "Omar"].map((nickname, i) => ({
+    seatId: `s${i + 1}`,
+    nickname,
+    connected: true,
+    isHost: i === 0,
+  }));
+  const after = (totals: Record<string, number>): RoundResults => ({
+    round: 1,
+    letter: "M",
+    scores: [],
+    totals,
+    last: false,
+    openToAllAt: 0,
+  });
+
+  it("round 1: everyone on 0, in seat order", () => {
+    expect(scoresSoFar(players, [], "s2")).toEqual([
+      { seatId: "s1", nickname: "Sam", total: 0, isYou: false },
+      { seatId: "s2", nickname: "Lina", total: 0, isYou: true },
+      { seatId: "s3", nickname: "Omar", total: 0, isYou: false },
+    ]);
+  });
+  it("later rounds: the totals after the last round, highest first, ties in seat order", () => {
+    const rounds = [after({ s1: 10, s2: 20, s3: 0 }), after({ s1: 30, s2: 50, s3: 30 })];
+    expect(scoresSoFar(players, rounds, "s1").map((r) => [r.nickname, r.total])).toEqual([
+      ["Lina", 50],
+      ["Sam", 30],
+      ["Omar", 30],
+    ]);
   });
 });
