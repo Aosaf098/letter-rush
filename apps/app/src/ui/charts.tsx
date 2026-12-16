@@ -18,10 +18,17 @@ function barPath(x: number, y: number, w: number, h: number, r: number): string 
 }
 
 /** Points each round (0–40), letter under each bar; perfect rounds in full accent. */
-export function RoundBars({ points }: { points: readonly RoundPoint[] }) {
+export function RoundBars({
+  points,
+  plotHeight = 110,
+}: {
+  points: readonly RoundPoint[];
+  /** Height of the bars' area (taller in the wide layout). */
+  plotHeight?: number;
+}) {
   const { colors } = useTheme();
   const [width, onLayout] = useWidth();
-  const plotH = 110;
+  const plotH = plotHeight;
   const top = 18;
   const bottom = 22;
   const { bars, gridlines } = barLayout(
@@ -105,10 +112,16 @@ export function RoundBars({ points }: { points: readonly RoundPoint[] }) {
 }
 
 /** Running total after each round: a 2 px line with ringed markers; first and last values labelled. */
-export function RunningTotal({ running }: { running: readonly number[] }) {
+export function RunningTotal({
+  running,
+  height = 130,
+}: {
+  running: readonly number[];
+  /** Chart height (taller in the wide layout). */
+  height?: number;
+}) {
   const { colors } = useTheme();
   const [width, onLayout] = useWidth();
-  const height = 130;
   const pts = lineLayout(running, { width: Math.max(width, 1), height, inset: 18 });
   const first = pts[0];
   const last = pts[pts.length - 1];

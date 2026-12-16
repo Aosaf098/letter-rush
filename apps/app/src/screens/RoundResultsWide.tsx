@@ -55,7 +55,7 @@ export function RoundResultsWide({
       }
     >
       <Columns>
-        <Column basis={360} grow={0} minWidth={340}>
+        <Column basis={340} grow={0} minWidth={320}>
           <View style={styles.hero}>
             <Txt
               style={[styles.letter, { color: colors.accent }]}
@@ -133,7 +133,7 @@ export function RoundResultsWide({
           </Card>
         </Column>
 
-        <Column basis={560} minWidth={420}>
+        <Column basis={420} minWidth={400}>
           <Txt variant="section" accessibilityRole="header" style={styles.whose}>
             {whose}
           </Txt>

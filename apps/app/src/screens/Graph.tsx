@@ -9,10 +9,13 @@ import { RoundBars, RunningTotal } from "../ui/charts";
 import { Button } from "../ui/controls";
 import { Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
+import { useLayout } from "../ui/useLayout";
+import { GraphWide } from "./GraphWide";
 
 /** Your game graph: built from the round results the server already sent (works for guests). */
 export function Graph() {
   const { colors } = useTheme();
+  const layout = useLayout();
   const router = useRouter();
   const { code } = useLocalSearchParams<{ code: string }>();
   const { state, status } = useGame();
@@ -26,18 +29,33 @@ export function Graph() {
   const graph = gameGraph(snapshot.rounds, snapshot.you);
   const mine = snapshot.standings?.find((s) => s.seatId === snapshot.you);
   const back = () => (router.canGoBack() ? router.back() : router.replace(`/room/${code}`));
+  const model = {
+    graph,
+    place: mine ? ordinal(mine.place) : "–",
+    of: `of ${snapshot.standings?.length ?? snapshot.players.length} players`,
+    back,
+  };
+  return layout === "wide" ? <GraphWide {...model} /> : <GraphPhone {...model} />;
+}
 
+export type GraphModel = {
+  graph: ReturnType<typeof gameGraph>;
+  /** "2nd", or "–" without standings. */
+  place: string;
+  /** "of 5 players". */
+  of: string;
+  back: () => void;
+};
+
+function GraphPhone({ graph, place, of, back }: GraphModel) {
+  const { colors } = useTheme();
   return (
     <Screen footer={<Button kind="secondary" label="Back to scoreboard" onPress={back} />}>
       <BackHeader title="Your game" onBack={back} />
 
       <View style={[styles.stats, { borderColor: colors.line }]}>
         <Stat value={String(graph.total)} label="total points" />
-        <Stat
-          value={mine ? ordinal(mine.place) : "–"}
-          label={`of ${snapshot.standings?.length ?? snapshot.players.length} players`}
-          divider
-        />
+        <Stat value={place} label={of} divider />
         <Stat value={String(graph.perfect)} label="perfect rounds" divider />
       </View>
 

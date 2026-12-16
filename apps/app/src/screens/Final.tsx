@@ -1,41 +1,33 @@
-import { useRouter } from "expo-router";
 import { ChartLine, Info, Trophy } from "lucide-react-native";
-import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { errorText } from "../logic/errors";
-import { tieBreakNote, winnerLine } from "../logic/standings";
-import { useGame } from "../state/game-context";
 import type { RoomState } from "../state/room-state";
 import { useTheme } from "../theme/theme";
 import { Avatar } from "../ui/badges";
 import { Button } from "../ui/controls";
 import { Card, Row, Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
-import { finalRows } from "./results-model";
+import { useLayout } from "../ui/useLayout";
+import { FinalWide } from "./FinalWide";
+import { useFinal, type FinalModel } from "./useFinal";
 
 export function Final({ state }: { state: RoomState }) {
+  const model = useFinal(state);
+  return useLayout() === "wide" ? <FinalWide {...model} /> : <FinalPhone {...model} />;
+}
+
+function FinalPhone({
+  title,
+  winner,
+  roundsPlayed,
+  note,
+  rows,
+  nameOf,
+  error,
+  playAgain,
+  home,
+  openGraph,
+}: FinalModel) {
   const { colors } = useTheme();
-  const router = useRouter();
-  const { connection } = useGame();
-  const { snapshot } = state;
-  const { players, you, code } = snapshot;
-  const standings = snapshot.standings ?? [];
-  const nameOf = (seatId: string) => players.find((p) => p.seatId === seatId)?.nickname ?? "Player";
-  const winner = standings[0];
-  const note = tieBreakNote(standings, nameOf);
-  const [error, setError] = useState<string | null>(null);
-
-  const playAgain = async () => {
-    setError(null);
-    const ack = await connection.playAgain();
-    if (!ack.ok) setError(ack.error === "offline" ? "You're offline." : errorText(ack.error));
-  };
-
-  const home = async () => {
-    await connection.leave();
-    router.replace("/");
-  };
-
   return (
     <Screen
       footer={
@@ -49,7 +41,7 @@ export function Final({ state }: { state: RoomState }) {
             kind="secondary"
             label="See your game graph"
             icon={<ChartLine size={18} color={colors.accent} />}
-            onPress={() => router.push(`/room/${code}/graph`)}
+            onPress={openGraph}
           />
           <Button label="Play again" onPress={playAgain} />
           <Button kind="text" label="Back to home" onPress={home} />
@@ -63,11 +55,11 @@ export function Final({ state }: { state: RoomState }) {
         Game over
       </Txt>
       <Txt variant="headline" center accessibilityRole="header">
-        {winnerLine(standings, nameOf)}
+        {title}
       </Txt>
       {winner ? (
         <Txt variant="small" color="muted" center style={styles.sub}>
-          {winner.total} points after {snapshot.rounds.length} rounds
+          {winner.total} points after {roundsPlayed} rounds
         </Txt>
       ) : null}
 
@@ -87,7 +79,7 @@ export function Final({ state }: { state: RoomState }) {
         Final standings
       </Txt>
       <Card>
-        {finalRows(standings, players, you).map((row, i) => (
+        {rows.map((row, i) => (
           <Row
             key={row.seatId}
             first={i === 0}
