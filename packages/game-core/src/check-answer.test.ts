@@ -146,18 +146,36 @@ describe("lenient mode", () => {
   });
   it("Israel typed as a country is banned, not a typo of anything", () =>
     expect(lenient("Israel", "country", "I")).toEqual(invalid("banned")));
-  it("Lon is ambiguous between Lion and Loon", () => {
-    expect(lenient("Lon", "animal", "L")).toEqual({
+  it("Lioon is ambiguous between Lion and Loon", () => {
+    expect(lenient("Lioon", "animal", "L")).toEqual({
       status: "invalid",
       reason: { code: "ambiguous", candidates: ["Lion", "Loon"] },
     });
   });
-  it("Ira is ambiguous between Iran and Iraq", () => {
-    expect(lenient("Ira", "country", "I")).toEqual({
+  it("Irax is ambiguous between Iran and Iraq", () => {
+    expect(lenient("Irax", "country", "I")).toEqual({
       status: "invalid",
       reason: { code: "ambiguous", candidates: ["Iran", "Iraq"] },
     });
   });
+  it("answers under 4 letters get no typo help: Bx, Apl, Lon, Ira, Ctt", () => {
+    expect(lenient("Bx", "animal", "B")).toEqual(invalid("not-in-list"));
+    expect(lenient("Apl", "fruit", "A")).toEqual(invalid("not-in-list"));
+    expect(lenient("Lon", "animal", "L")).toEqual(invalid("not-in-list"));
+    expect(lenient("Ira", "country", "I")).toEqual(invalid("not-in-list"));
+    expect(lenient("Ct", "animal", "C")).toEqual(invalid("not-in-list"));
+  });
+  it("short answers spelled right still score: Fig, Emu, Cat", () => {
+    expect(lenient("Fig", "fruit", "F")).toEqual(valid("Fig"));
+    expect(lenient("Emu", "animal", "E")).toEqual(valid("Emu"));
+    expect(lenient("Cat", "animal", "C")).toEqual(valid("Cat"));
+  });
+  it("4 letters is enough: Catt is read as Cat, Beee as Bee", () => {
+    expect(lenient("Catt", "animal", "C")).toEqual(valid("Cat", true));
+    expect(lenient("Beee", "animal", "B")).toEqual(valid("Bee", true));
+  });
+  it("letters are counted after tidying: 'Ca-t' has 3 letters", () =>
+    expect(lenient("Ca-t", "animal", "C")).toEqual(invalid("not-in-list")));
   it("Gry Wolf maps to Gray Wolf (two forms of one entry are not two words)", () => {
     expect(lenient("Gry Wolf", "animal", "G")).toEqual(valid("Gray Wolf", true));
   });

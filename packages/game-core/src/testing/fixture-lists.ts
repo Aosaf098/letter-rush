@@ -36,6 +36,7 @@ export const FIXTURE_INPUT: WordListInput = {
       "Mango",
       "Gooseberry",
       "Chili",
+      "Fig",
     ],
   },
   animal: {
@@ -45,6 +46,9 @@ export const FIXTURE_INPUT: WordListInput = {
       "Loon",
       "Mouse",
       "Panda",
+      "Emu",
+      "Cat",
+      "Bee",
       { name: "Gray Wolf", alternates: ["Grey Wolf"] },
     ],
   },

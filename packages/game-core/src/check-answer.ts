@@ -38,6 +38,13 @@ export type AnswerInput = {
   mode: SpellingMode;
 };
 
+/** Lenient typo help (typos, repeated and double letters) needs this many letters. */
+export const MIN_LETTERS_FOR_TYPO_HELP = 4;
+
+function letterCount(key: string): number {
+  return key.replace(/[^\p{L}]/gu, "").length;
+}
+
 function invalid(reason: InvalidReason): AnswerCheck {
   return { status: "invalid", reason };
 }
@@ -65,6 +72,9 @@ export function checkAnswer(input: AnswerInput, lists: PreparedWordLists): Answe
 
   // Lenient: a real word from another category is a different word, not a typo.
   if (blocksTypoHelp(lists, key)) return invalid({ code: "different-word" });
+
+  // Lenient: answers under 4 letters (after tidying) get no typo help ("Bx" isn't Bee).
+  if (letterCount(key) < MIN_LETTERS_FOR_TYPO_HELP) return invalid({ code: "not-in-list" });
 
   // Lenient, first: one typo away from an entry that starts with the round's letter, as
   // typed. "Catt" is Cat; "Lon" is too close to Lion and Loon.

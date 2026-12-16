@@ -128,7 +128,7 @@ describe("scoreRound", () => {
     expect(ans("sara", "animal")).toMatchObject({ points: 10, duplicate: false, sharedWith: [] });
   });
   it("reports ambiguous typos with their candidates", () => {
-    const r = score("L", "lenient", { a: { animal: "Lon" } });
+    const r = score("L", "lenient", { a: { animal: "Lioon" } });
     expect(r[0]?.answers.animal?.check).toEqual({
       status: "invalid",
       reason: { code: "ambiguous", candidates: ["Lion", "Loon"] },
@@ -153,7 +153,7 @@ describe("scoreRound", () => {
     expect(pts(r, "a", "fruit")).toBe(10);
   });
   it("returns JSON-safe data", () => {
-    const r = score("P", "lenient", { a: { fruit: "Pinapple" }, b: { animal: "Lon" } });
+    const r = score("P", "lenient", { a: { fruit: "Pinapple" }, b: { animal: "Lioon" } });
     expect(JSON.parse(JSON.stringify(r))).toEqual(r);
   });
 });

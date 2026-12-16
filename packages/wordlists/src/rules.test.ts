@@ -165,6 +165,7 @@ describe("spec examples with the real lists", () => {
         const typed = name! + name!.slice(-1);
         const key = normaliseAnswer(typed);
         if (!ROUND_LETTERS.includes(key.charAt(0).toUpperCase())) continue;
+        if (key.replace(/[^\p{L}]/gu, "").length < 4) continue; // short answers: exact only
         const plain = new Set(
           forms.filter(([f]) => isWithinOneEdit(key, normaliseAnswer(f!))).map(([, n]) => n),
         );
@@ -173,6 +174,14 @@ describe("spec examples with the real lists", () => {
       }
     }
     expect(bad).toEqual([]);
+  });
+  it("short answers get no typo help: Bx isn't Bee, Apl isn't Apple; Fig, Emu, Cat score; Catt is Cat", () => {
+    expect(check("Bx", "animal", "lenient").status).toBe("invalid");
+    expect(check("Apl", "fruit", "lenient").status).toBe("invalid");
+    expect(entryOf("Fig", "fruit", "lenient")).toBe("Fig");
+    expect(entryOf("Emu", "animal", "lenient")).toBe("Emu");
+    expect(entryOf("Cat", "animal", "lenient")).toBe("Cat");
+    expect(entryOf("Catt", "animal", "lenient")).toBe("Cat");
   });
   it("Eggplant and Aubergine are valid fruits; Monkey is an animal", () => {
     expect(entryOf("Eggplant", "fruit")).toBeDefined();
