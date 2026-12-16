@@ -115,6 +115,7 @@ export const RULES: readonly RulesSection[] = [
       "If you lose connection, your seat is kept and you can rejoin the game. Rounds you miss score 0.",
       "If you pressed Done before you dropped, your answers for that round still count.",
       `If the host is gone for ${HOST_HANDOVER_SECONDS} seconds, the earliest-joined player who is still connected takes over as host. If nobody is connected then, the next player to reconnect does.`,
+      "If the host leaves during the game, the earliest-joined player who is still connected takes over at once.",
     ],
   },
   {

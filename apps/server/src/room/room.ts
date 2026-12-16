@@ -173,10 +173,18 @@ export class Room {
     return { ok: true, snapshot: this.snapshot(playerId) };
   }
 
-  /** In the lobby the seat is freed. Once the game has started the player keeps it, disconnected. */
+  /**
+   * In the lobby the seat is freed. Once the game has started the player keeps it,
+   * disconnected; a host who leaves hands over at once, without the 15 s wait.
+   */
   leave(playerId: string): void {
     if (this._phase !== "lobby") {
+      const wasHost = playerId === this.seats.hostId && this.seats.get(playerId)?.connected;
       this.disconnect(playerId);
+      if (wasHost && this._phase === "playing") {
+        this.cancel(this.hostTimer);
+        this.handOverHost();
+      }
       return;
     }
     const seat = this.seats.get(playerId);
