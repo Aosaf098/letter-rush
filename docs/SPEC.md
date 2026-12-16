@@ -36,9 +36,11 @@ The game is played online. Each game runs in a room.
   Seats whose player is disconnected when the game starts are removed.
 - If the host leaves the lobby, the earliest-joined player who is still
   connected becomes host.
-- If the host loses connection in the lobby and isn't back within 15
-  seconds, the earliest-joined player who is still connected becomes host.
-  If the old host returns, they rejoin as a normal player.
+- If the host loses connection (in the lobby or during the game) and isn't
+  back within 15 seconds, the earliest-joined player who is still connected
+  becomes host. If the old host returns, they rejoin as a normal player. If
+  nobody else is connected when those 15 seconds end, the next player who
+  reconnects becomes host.
 - New players cannot join a game that is running. Only players who already
   have a seat can rejoin.
 - A game carries on if fewer than 4 players stay connected. If nobody is
@@ -90,10 +92,15 @@ every choice of 4 categories has at least 20 usable letters.
      A player who disconnects still counts as writing for 5 seconds, so the
      round can't end early without them until those 5 seconds have passed.
      (They still miss the round if they aren't back when it ends.)
-4. Answers are checked and scored. Scores are shown for 10 seconds.
-5. The next round starts by itself. After the last round, its results are
-   shown for 10 seconds, then the final scoreboard. The player with the
-   most points wins.
+4. Answers are checked and scored, and the round's results are shown.
+5. The host starts each round. There is no automatic countdown between
+   rounds: the results stay on screen until the host presses "Start next
+   round". The other players see "Waiting for [host name] to start the
+   next round." After the last round the host's button is "Show final
+   scores" (the others see "Waiting for [host name] to show the final
+   scores."), which opens the final scoreboard. The game is complete, and
+   saved, as soon as the last round is scored. The player with the most
+   points wins.
 
 ## Answer validity
 
@@ -162,10 +169,34 @@ category.
 
 **Name**
 
-- A real person's first name, from many countries and cultures, not only
-  English ones. The list comes from open name data (see
-  `packages/wordlists/SOURCES.md`).
-- Different spellings of a name are different entries ("Jon" and "John").
+- A person's first name, from any country or culture. In both spelling
+  modes, any answer that looks like a name is valid, even if it is not on
+  the names list: "Aosaf", "Namir" and "Nomrud" score.
+- A name answer may contain only letters (accents allowed), spaces,
+  hyphens and apostrophes, and must have at least 2 letters. It must start
+  with the round's letter, as in every category.
+- Names on the names list are always valid. The list comes from open name
+  data (see `packages/wordlists/SOURCES.md`).
+- **Not a name:** an answer that is exactly an entry (or alternate form) on
+  the Country, Flower, Fruit or Animal list is invalid as a name ("not a
+  name"), unless it is also on the names list. "Mango" and "France" are
+  not names; "Rose", "Lily", "Chad", "Jordan", "Georgia" and "Robin" are,
+  because they are on the names list.
+- **Doesn't look like a name:** an answer that is not on the names list is
+  invalid ("doesn't look like a name") if it:
+  - has no vowel (a, e, i, o, u or y), like "xkcd" or "qwrtz";
+  - has the same letter 3 or more times in a row, like "fffss";
+  - has more than 4 consonants in a row within one word;
+  - is one or two letters repeated 3 or more times, like "ababab" ("Lulu",
+    "Kiki" and "Coco" pass);
+  - has any character other than letters, spaces, hyphens and apostrophes
+    ("Am1r", "J.R."), or fewer than 2 letters.
+  "Aosaf", "Namir", "Nomrud", "Wynn" and "Mohammed" pass. These checks
+  use the tidied answer (see "How answers are compared"), so "é" counts as
+  a vowel.
+- Names are never corrected, in either mode. Two names are the same answer
+  only when they are spelled the same after tidying: "Aosaf" and "Asaf" are
+  different answers, and so are "Jon" and "John".
 
 **Animal**
 
@@ -213,6 +244,8 @@ modes:
   and stay banned.
 - Different entries in a list are different answers, even when they are
   close. "Jon" and "John" are both valid names and are not the same answer.
+- Name answers are compared by these tidying rules only: no typo
+  correction and no repeated-letter collapsing (see "Name").
 
 ## Spelling modes
 
@@ -225,6 +258,15 @@ modes:
 
 - Close misspellings are accepted: one missing, extra, wrong or swapped
   letter. Examples: "Pinapple", "Brazill", "Tulipp", "Netherland".
+- Repeated letters are forgiven: runs of the same letter are collapsed to
+  one letter, in both the answer and the list, before comparing.
+  "Nicaraguaaaa" is read as Nicaragua and is the same answer as
+  "Nicaragua". After collapsing, one more typo is still accepted. Correct
+  spellings with double letters ("Gooseberry", "Apple") stay valid.
+- Whether an answer is a different word (below) is decided on the answer
+  as typed, before collapsing: "Chilee" in a Fruit round is read as Chili.
+- A banned country name stays banned with repeated letters: "Hollland" is
+  invalid.
 - A different word is not a misspelling and is not accepted. An answer that
   is exactly an entry on the Country, Flower, Fruit or Animal list (in any
   of those categories), or on the list of banned country names (Holland,
@@ -240,6 +282,8 @@ modes:
 - If an answer is one typo away from two or more entries, it is too unclear
   to match and is invalid. The results show why, for example "too close to
   Lion and Loon".
+- None of this applies to the Name category: names are never corrected
+  and never "too close" (see "Name").
 
 ## Scoring
 
@@ -249,7 +293,7 @@ modes:
 - If two or more players write the same answer, **none of them** gets points
   for it.
 - In lenient mode, misspellings are matched to the correct word before
-  checking for duplicates. "Pineapple" and "Pinapple" are the same answer, so
+  checking for duplicates (except in the Name category, see "Name"). "Pineapple" and "Pinapple" are the same answer, so
   neither scores.
 - In strict mode, a misspelled answer is invalid and doesn't count when
   checking for duplicates. If one player writes "Pineapple" and another
@@ -271,7 +315,9 @@ modes:
 - Round results explain each answer that didn't score: a duplicate names
   the other players who wrote it, a lenient correction names the word it
   was read as, and an invalid answer says why (wrong category, banned
-  country name, wrong first letter, or too close to two entries). Exact
+  country name, wrong first letter, too close to two entries, a word from
+  another list given as a name, or a name answer that doesn't look like a
+  name). Exact
   wording is in `docs/DESIGN.md` "Wording".
 
 ## Winning

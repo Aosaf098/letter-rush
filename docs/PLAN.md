@@ -71,6 +71,7 @@ including one who disconnects and rejoins.
 ## Milestone 4a: The full game in the phone layout
 
 - [x] Home: create room or join with code, choose nickname; How to play
+      (now the Rules page)
 - [x] Lobby: player seats, host settings (4 of 5 categories), start button
 - [x] Round screen: letter, the chosen categories' inputs, timer, Done button
       that starts the countdown
@@ -84,6 +85,17 @@ including one who disconnects and rejoins.
 
 **Done when:** 4 players, some on the phone app (Expo Go) and some in
 browsers, can play a full game together against a locally running server.
+
+## Playtest fixes (after 4a)
+
+- [ ] Host starts each round ("Start next round", "Show final scores");
+      host hand-over during the game
+- [ ] Name rule: any name-like answer; "not a name" for other lists'
+      words; "doesn't look like a name" junk filter; no typo correction
+- [ ] Lenient mode forgives repeated letters ("Nicaraguaaaa")
+- [ ] Lobby highlights: solid accent chips and segmented options
+- [ ] Settings screen: Light / Dark / Use device setting
+- [ ] Rules page from Home and the lobby
 
 ## Milestone 4b: Wide layout, keyboard, design pass
 
@@ -140,6 +152,14 @@ join the same live games.
       players to the server that hosts it
 - [ ] Turn `GameRecorder` into a queue that saves games in batches
 - [ ] Add servers automatically as traffic grows
+
+## Later: word lists and names
+
+- [ ] Move the word lists into a database, with an admin page to add,
+      edit and remove entries without a new release
+- [ ] An AI check for unknown names (answers that pass the name rules but
+      aren't on the names list), saving each verdict so the same name is
+      only checked once
 
 ## Later: publish the phone apps
 

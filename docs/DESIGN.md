@@ -8,7 +8,9 @@ them closely, and use the exact values below instead of guessing.
 
 Clean and calm. A soft off-white (near-black in dark mode), one blue
 accent, generous spacing, thin borders and no gradients or decoration.
-The app supports light and dark mode and follows the device's setting.
+The app supports light and dark mode. By default it follows the device's
+setting; players can choose Light, Dark or Use device setting on the
+Settings screen, and the choice is remembered on the device.
 
 It runs as a phone app and as a website. Every screen has two layouts:
 
@@ -65,10 +67,15 @@ colour-blind players can tell them apart.
 - **Secondary button:** card background, 1 px line border, text colour.
 - **Text button:** no background, muted text (for "Leave game", "Back to
   home").
-- **Segmented control:** segment-coloured track, selected option on card
-  colour with a faint shadow.
-- **Category chips (Lobby):** five buttons in a row. Selected: soft
-  background, 1.5 px softText border. Exactly 4 must be selected, and the
+- **Segmented control:** segment-coloured track; the selected option has a
+  solid accent background with onAccent text (white in light mode, dark
+  text in dark mode).
+- **Category chips (Lobby):** five buttons in a row. Selected: solid accent
+  background, 1.5 px accent border, onAccent text. Unselected: card
+  background, 1 px line border. (The lobby images show the older soft
+  highlight; this rule wins.)
+- **Icon buttons:** 44 × 44 px, a 20 px line icon in the text colour, with
+  an accessible label. The gear icon opens Settings. Exactly 4 must be selected, and the
   Start button stays disabled until then.
 - **Player avatars:** circle with the player's initial on soft colour. The
   host has a 2 px accent ring. Empty seats are dashed circles.
@@ -95,6 +102,9 @@ colour-blind players can tell them apart.
 
 - Explain invalid answers by category: "not a name", "not a country",
   "not a flower", "not a fruit", "not an animal". Never "not in the list".
+- A Name answer that fails the name checks in `docs/SPEC.md` ("Name"):
+  "doesn't look like a name". A word from another list given as a name
+  ("Mango"): "not a name".
 - Explain duplicates by naming who else wrote it: "Omar too", "Lina, Priya
   too".
 - When lenient mode corrects a word, say so: "read as Mango".
@@ -146,16 +156,21 @@ wraps to colour 1). Used for the person avatar next to Name answers.
 1. **Welcome:** Continue with Google, Continue with email, or Play as
    guest. The Google button must follow Google's official sign-in button
    style and logo.
-2. **Home:** nickname, Create a room, join with a code.
+2. **Home:** nickname, Create a room, join with a code, a secondary
+   "Rules" button, and a gear icon (Settings) at the top right.
 3. **Lobby:** room code with copy and share, 8 player seats, host settings
-   (categories, rounds, timer, spelling), Start game.
+   (categories, rounds, timer, spelling), Start game. A gear icon
+   (Settings) at the right of the header and a "Rules" text button under
+   the settings.
 4. **Round:** round number, timer, big letter, countdown banner when
    someone finishes, four answer fields, Done.
 5. **Round results:** your score, the selected player's answers (starts on
    yours), standings. Tapping a player in the standings shows their
-   answers. The footer counts down to the next round from 10 seconds:
-   "Next round starts in 10 seconds" (the screen image shows 5; the
-   pause is 10, see `docs/SPEC.md` "Round flow").
+   answers. There is no countdown (the screen image shows one; this rule
+   wins). The footer has the host's primary button, "Start next round", or
+   after the last round "Show final scores". Other players see a muted
+   line instead: "Waiting for Sam to start the next round." / "Waiting for
+   Sam to show the final scores." (Sam is the host's nickname.)
 6. **Final scoreboard:** winner, tie-break explanation, standings, See
    your game graph, Play again, Back to home.
 7. **Your game graph:** total, place, perfect rounds; bar chart of points
@@ -163,9 +178,15 @@ wraps to colour 1). Used for the person avatar next to Name answers.
 8. **Reconnecting:** seat is saved, missed rounds score 0, Try again,
    Leave game. Also shown when the connection drops in the lobby, with
    "Now playing: Lobby" and no total.
-9. **How to play** (from the Home link): a back arrow, the title "How to
-   play" and a short list of the rules from `docs/SPEC.md` in plain
-   sentences. Same look as the other phone screens (no image).
+9. **Rules** (from Home and the lobby): a back arrow, the title "Rules"
+   and every rule a player needs from `docs/SPEC.md`, in short sections of
+   plain sentences (the game, categories, valid answers, how answers are
+   compared, spelling modes, scoring, finishing a round, between rounds,
+   leaving and rejoining, winning). Same look as the other phone screens
+   (no image). It replaces the earlier "How to play" screen.
+10. **Settings** (gear icon on Home and in the lobby): a back arrow, the
+    title "Settings", and an "Appearance" section with a segmented control:
+    Light / Dark / Use device setting. Default: Use device setting.
 
 During the 10-second countdown, the timer chip on the Round screen shows
 whichever end comes first (the countdown or the round timer), so it agrees
