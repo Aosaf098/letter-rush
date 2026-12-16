@@ -36,6 +36,9 @@ The game is played online. Each game runs in a room.
   Seats whose player is disconnected when the game starts are removed.
 - If the host leaves the lobby, the earliest-joined player who is still
   connected becomes host.
+- If the host presses Leave during the game, the earliest-joined player
+  who is still connected becomes host at once (no 15-second wait). The old
+  host keeps their seat and can rejoin as a normal player.
 - If the host loses connection (in the lobby or during the game) and isn't
   back within 15 seconds, the earliest-joined player who is still connected
   becomes host. If the old host returns, they rejoin as a normal player. If
@@ -196,6 +199,8 @@ category.
     "Kiki" and "Coco" pass);
   - has any character other than letters, spaces, hyphens and apostrophes
     ("Am1r", "J.R."), or fewer than 2 letters.
+  En and em dashes (– and —) count as hyphens: "Mary–Jane" is a valid
+  name, the same as "Mary-Jane".
   "Aosaf", "Namir", "Nomrud", "Wynn" and "Mohammed" pass. These checks
   use the tidied answer (see "How answers are compared"), so "é" counts as
   a vowel.
@@ -232,7 +237,8 @@ modes:
 - Letters that work like accented letters are treated the same way and read
   as plain letters: ø → o, ł → l, đ and ð → d, ß → ss, æ → ae, œ → oe,
   þ → th. "Møller" and "Moller" match, and "Strauß" and "Strauss" match.
-- Hyphens count as spaces: "Guinea-Bissau" and "Guinea Bissau" match.
+- Hyphens, en dashes and em dashes count as spaces: "Guinea-Bissau",
+  "Guinea–Bissau" and "Guinea Bissau" match.
 - Apostrophes and full stops are ignored: "Cote dIvoire", "Cote d'Ivoire" and
   "Côte d'Ivoire" all match.
 - A leading "The" is ignored everywhere, including for the round's letter.
