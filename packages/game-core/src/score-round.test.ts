@@ -102,7 +102,7 @@ describe("scoreRound", () => {
     const r = score("P", "lenient", {
       omar: { fruit: "Pineapple", animal: "Lon" }, // wrong letter for P
       sara: { fruit: "pinapple", animal: "Panda" },
-      li: { fruit: "Pinaple", animal: "" }, // two typos
+      li: { fruit: "Pimaple", animal: "" }, // two typos
       kai: { fruit: "Pineapple" },
     });
     const ans = (id: string, c: Category) => r.find((p) => p.playerId === id)?.answers[c];
@@ -115,7 +115,7 @@ describe("scoreRound", () => {
     });
     expect(ans("omar", "fruit")?.sharedWith).toEqual(["sara", "kai"]);
     expect(ans("li", "fruit")).toEqual({
-      text: "Pinaple",
+      text: "Pimaple",
       check: { status: "invalid", reason: { code: "not-in-list" } },
       points: 0,
       duplicate: false,
@@ -188,5 +188,14 @@ describe("scoreRound hostile input", () => {
       expect(p.total).toBe(0);
       for (const a of Object.values(p.answers)) expect(a.check).toEqual({ status: "blank" });
     }
+  });
+  it("lenient: Nicaraguaaaa and Nicaragua are the same answer", () => {
+    const r = score(
+      "N",
+      "lenient",
+      { a: { country: "Nicaraguaaaa" }, b: { country: "Nicaragua" } },
+      ["name", "country", "fruit", "animal"],
+    );
+    expect([pts(r, "a", "country"), pts(r, "b", "country")]).toEqual([0, 0]);
   });
 });

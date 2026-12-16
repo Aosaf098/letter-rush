@@ -1,5 +1,7 @@
 import {
   CATEGORIES,
+  collapseRepeats,
+  normaliseAnswer,
   ROUND_LETTERS,
   usableLetters,
   validateSettings,
@@ -105,6 +107,41 @@ describe("spec examples with the real lists", () => {
       expect.objectContaining({ entry: "Asaf", corrected: false }),
     );
   });
+  it("lenient forgives repeated letters: Nicaraguaaaa is Nicaragua; strict doesn't", () => {
+    expect(check("Nicaraguaaaa", "country", "lenient")).toEqual(
+      expect.objectContaining({ entry: "Nicaragua", corrected: true }),
+    );
+    expect(check("Nicaraguaaaa", "country", "strict").status).toBe("invalid");
+    expect(entryOf("Gooseberry", "fruit", "lenient")).toBe("Gooseberry");
+    expect(check("Hollland", "country", "lenient")).toEqual({
+      status: "invalid",
+      reason: { code: "banned" },
+    });
+  });
+  it.each(["country", "flower", "fruit", "animal"] as const)(
+    "%s: no two entries (or an entry and a banned name) collapse to the same key",
+    (category) => {
+      const owner = new Map<string, string>();
+      const clashes: string[] = [];
+      const { entries, banned = [] } = wordlists[category];
+      for (const entry of entries) {
+        const name = typeof entry === "string" ? entry : entry.name;
+        const forms =
+          typeof entry === "string" ? [entry] : [entry.name, ...(entry.alternates ?? [])];
+        for (const form of forms) {
+          const key = collapseRepeats(normaliseAnswer(form));
+          const other = owner.get(key);
+          if (other !== undefined && other !== name) clashes.push(`${other} / ${name}`);
+          owner.set(key, name);
+        }
+      }
+      for (const word of banned) {
+        const other = owner.get(collapseRepeats(normaliseAnswer(word)));
+        if (other !== undefined) clashes.push(`${other} / banned ${word}`);
+      }
+      expect(clashes).toEqual([]);
+    },
+  );
   it("Eggplant and Aubergine are valid fruits; Monkey is an animal", () => {
     expect(entryOf("Eggplant", "fruit")).toBeDefined();
     expect(entryOf("Aubergine", "fruit")).toBeDefined();

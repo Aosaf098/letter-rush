@@ -1,12 +1,14 @@
 import type { Category } from "./categories";
 import { ROUND_LETTERS } from "./letters";
-import { normaliseAnswer } from "./normalise";
+import { collapseRepeats, normaliseAnswer } from "./normalise";
 import type { SpellingMode } from "./settings";
 import { isWithinOneEdit } from "./distance";
 import { hasNameCharacters, looksLikeName } from "./names";
 import {
   findForm,
+  formsCollapsedTo,
   formsStartingWith,
+  isBannedCollapsed,
   isBanned,
   isOtherListEntry,
   blocksTypoHelp,
@@ -64,10 +66,24 @@ export function checkAnswer(input: AnswerInput, lists: PreparedWordLists): Answe
   // Lenient: a real word from another category is a different word, not a typo.
   if (blocksTypoHelp(lists, key)) return invalid({ code: "different-word" });
 
-  // Lenient: one typo away from an entry that starts with the round's letter.
+  // Lenient: runs of one letter collapse, in the answer and the lists ("Nicaraguaaaa").
+  const collapsed = collapseRepeats(key);
+  if (isBannedCollapsed(lists, category, collapsed)) return invalid({ code: "banned" });
+
+  // Lenient: the same after collapsing, or one typo away from an entry that starts with
+  // the round's letter (as typed or collapsed).
+  // All matches count together, so "Lon" stays too close to Lion and Loon.
   const entries = new Map<string, string>();
+  for (const form of formsCollapsedTo(lists, category, collapsed)) {
+    entries.set(form.entryKey, form.entry);
+  }
   for (const candidate of formsStartingWith(lists, category, letterKey)) {
-    if (isWithinOneEdit(key, candidate.formKey)) entries.set(candidate.entryKey, candidate.entry);
+    if (
+      isWithinOneEdit(key, candidate.formKey) ||
+      isWithinOneEdit(collapsed, candidate.collapsedKey)
+    ) {
+      entries.set(candidate.entryKey, candidate.entry);
+    }
   }
   if (entries.size === 0) return invalid({ code: "not-in-list" });
   if (entries.size > 1) {

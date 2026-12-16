@@ -36,3 +36,8 @@ export function normaliseAnswer(text: string): string {
     .replace(/\s+/g, " ");
   return key.startsWith("the ") ? key.slice(4) : key;
 }
+
+/** Lenient mode: runs of the same letter collapse to one ("nicaraguaaaa" → "nicaragua"). */
+export function collapseRepeats(key: string): string {
+  return key.replace(/(.)\1+/gu, "$1");
+}

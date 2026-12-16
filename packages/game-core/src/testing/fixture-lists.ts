@@ -18,13 +18,25 @@ export const FIXTURE_INPUT: WordListInput = {
       "New Zealand",
       "Côte d'Ivoire",
       "Guinea-Bissau",
+      "Nicaragua",
+      "Chile",
       { name: "Czechia", alternates: ["Czech Republic"] },
     ],
     banned: ["Holland", "Burma", "Israel"],
   },
   flower: { entries: ["Tulip", "Rose", "Lily", "Daisy"] },
   fruit: {
-    entries: ["Pineapple", "Pear", "Peach", "Eggplant", "Aubergine", "Apple", "Mango"],
+    entries: [
+      "Pineapple",
+      "Pear",
+      "Peach",
+      "Eggplant",
+      "Aubergine",
+      "Apple",
+      "Mango",
+      "Gooseberry",
+      "Chili",
+    ],
   },
   animal: {
     entries: [

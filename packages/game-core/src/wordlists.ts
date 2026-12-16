@@ -1,5 +1,5 @@
 import { CATEGORIES, type Category } from "./categories";
-import { normaliseAnswer } from "./normalise";
+import { collapseRepeats, normaliseAnswer } from "./normalise";
 
 export type WordEntryInput = string | { name: string; alternates?: readonly string[] };
 
@@ -16,12 +16,17 @@ export type WordForm = {
   entry: string;
   /** Comparison key of the entry's name (what duplicates group by). */
   entryKey: string;
+  /** formKey with runs of one letter collapsed (lenient matching). */
+  collapsedKey: string;
 };
 
 type CategoryIndex = {
   forms: Map<string, WordForm>;
   formsByLetter: Map<string, WordForm[]>;
   banned: Set<string>;
+  collapsedBanned: Set<string>;
+  /** Forms by collapsed key (more than one only if two entries collapse alike). */
+  collapsedForms: Map<string, WordForm[]>;
 };
 
 declare const preparedBrand: unique symbol;
@@ -92,6 +97,8 @@ export function prepareWordLists(input: WordListInput): PreparedWordLists {
       forms: new Map(),
       formsByLetter: new Map(),
       banned: new Set(banned.map((word) => keyOf(word, category))),
+      collapsedBanned: new Set(banned.map((word) => collapseRepeats(keyOf(word, category)))),
+      collapsedForms: new Map(),
     };
 
     for (const entry of entries) {
@@ -106,7 +113,11 @@ export function prepareWordLists(input: WordListInput): PreparedWordLists {
         if (index.banned.has(formKey)) {
           throw new Error(`Word "${word}" in ${category} is also banned`);
         }
-        const form: WordForm = { formKey, entry: name, entryKey };
+        const collapsedKey = collapseRepeats(formKey);
+        const form: WordForm = { formKey, entry: name, entryKey, collapsedKey };
+        const alike = index.collapsedForms.get(collapsedKey) ?? [];
+        alike.push(form);
+        index.collapsedForms.set(collapsedKey, alike);
         index.forms.set(formKey, form);
         const group = index.formsByLetter.get(formKey[0] as string) ?? [];
         group.push(form);
@@ -162,4 +173,22 @@ export function formsStartingWith(
 /** True when the key is an entry or alternate on the Country, Flower, Fruit or Animal list. */
 export function isOtherListEntry(lists: PreparedWordLists, key: string): boolean {
   return internal(lists).otherListKeys.has(key);
+}
+
+/** True when the collapsed key matches a banned name collapsed the same way ("hollland"). */
+export function isBannedCollapsed(
+  lists: PreparedWordLists,
+  category: Category,
+  collapsedKey: string,
+): boolean {
+  return internal(lists).byCategory[category].collapsedBanned.has(collapsedKey);
+}
+
+/** Forms whose collapsed key equals this one. */
+export function formsCollapsedTo(
+  lists: PreparedWordLists,
+  category: Category,
+  collapsedKey: string,
+): readonly WordForm[] {
+  return internal(lists).byCategory[category].collapsedForms.get(collapsedKey) ?? [];
 }

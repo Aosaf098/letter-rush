@@ -106,8 +106,10 @@ describe("lenient mode", () => {
     expect(lenient("Netherland", "country", "N")).toEqual(valid("Netherlands", true));
     expect(lenient("Czech Republik", "country", "C")).toEqual(valid("Czechia", true));
   });
-  it("Pinaple (two typos) is not-in-list", () =>
-    expect(lenient("Pinaple", "fruit", "P")).toEqual(invalid("not-in-list")));
+  it("Pimaple (two typos) is not-in-list", () =>
+    expect(lenient("Pimaple", "fruit", "P")).toEqual(invalid("not-in-list")));
+  it("Pinaple (a missing double letter and one typo) is read as Pineapple", () =>
+    expect(lenient("Pinaple", "fruit", "P")).toEqual(valid("Pineapple", true)));
   it("Ineapple is wrong-letter even in lenient", () =>
     expect(lenient("Ineapple", "fruit", "P")).toEqual(invalid("wrong-letter")));
   it("a first name does not block typo help: Pearl in a Fruit round is Pear", () =>
@@ -118,8 +120,30 @@ describe("lenient mode", () => {
     expect(lenient("Mango", "country", "M")).toEqual(invalid("different-word")));
   it("Holland stays banned", () =>
     expect(lenient("Holland", "country", "H")).toEqual(invalid("banned")));
-  it("Hollland (typo of a banned name) is not-in-list", () =>
-    expect(lenient("Hollland", "country", "H")).toEqual(invalid("not-in-list")));
+  it("Hollland (a banned name with a repeated letter) stays banned", () =>
+    expect(lenient("Hollland", "country", "H")).toEqual(invalid("banned")));
+  it("Hollande (a typo of a banned name) is not-in-list", () =>
+    expect(lenient("Hollande", "country", "H")).toEqual(invalid("not-in-list")));
+  it("repeated letters collapse: Nicaraguaaaa is read as Nicaragua", () =>
+    expect(lenient("Nicaraguaaaa", "country", "N")).toEqual(valid("Nicaragua", true)));
+  it("repeated letters plus one more typo still match: Nicarraguaaa, Nicaragaaa", () => {
+    expect(lenient("Nicarraguaaa", "country", "N")).toEqual(valid("Nicaragua", true));
+    expect(lenient("Nikaraguaaaa", "country", "N")).toEqual(valid("Nicaragua", true));
+  });
+  it("correct double letters stay exact; extra ones collapse: Gooseberry, Goooseberrry", () => {
+    expect(lenient("Gooseberry", "fruit", "G")).toEqual(valid("Gooseberry"));
+    expect(lenient("Goooseberrry", "fruit", "G")).toEqual(valid("Gooseberry", true));
+    expect(lenient("Gosebery", "fruit", "G")).toEqual(valid("Gooseberry", true));
+    expect(lenient("Apppple", "fruit", "A")).toEqual(valid("Apple", true));
+  });
+  it("the different-word check uses the answer as typed: Chilee is read as Chili", () => {
+    expect(lenient("Chile", "fruit", "C")).toEqual(invalid("different-word"));
+    expect(lenient("Chilee", "fruit", "C")).toEqual(valid("Chili", true));
+  });
+  it("repeated letters are not collapsed in strict mode", () => {
+    expect(check("Nicaraguaaaa", "country", "N", "strict")).toEqual(invalid("not-in-list"));
+    expect(check("Gooseberry", "fruit", "G", "strict")).toEqual(valid("Gooseberry"));
+  });
   it("Israel typed as a country is banned, not a typo of anything", () =>
     expect(lenient("Israel", "country", "I")).toEqual(invalid("banned")));
   it("Lon is ambiguous between Lion and Loon", () => {
