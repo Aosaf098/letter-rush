@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Category } from "./categories";
 import { checkAnswer } from "./check-answer";
-import { looksLikeName } from "./names";
+import { hasNameCharacters, looksLikeName } from "./names";
 import { normaliseAnswer } from "./normalise";
 import { scoreRound } from "./score-round";
 import type { SpellingMode } from "./settings";
@@ -123,5 +123,22 @@ describe.each(MODES)("Name duplicates in %s mode", (mode) => {
   it("accents and hyphens are tidied: Chloë/Chloe and Mary-Jane/Mary Jane cancel", () => {
     expect(score("C", "Chloë", "Chloe")).toEqual([0, 0]);
     expect(score("M", "Mary-Jane", "Mary Jane")).toEqual([0, 0]);
+  });
+  it("en and em dashes count as hyphens: Mary–Jane and Mary—Jane are names and cancel Mary-Jane", () => {
+    expect(score("M", "Mary–Jane", "Kofi")).toEqual([10, 0]);
+    expect(score("M", "Mary—Jane", "Kofi")).toEqual([10, 0]);
+    expect(score("M", "Mary–Jane", "Mary-Jane")).toEqual([0, 0]);
+  });
+});
+
+describe("hasNameCharacters", () => {
+  it("accepts hyphens, en dashes and em dashes", () => {
+    expect(hasNameCharacters("Mary-Jane")).toBe(true);
+    expect(hasNameCharacters("Mary–Jane")).toBe(true);
+    expect(hasNameCharacters("Mary—Jane")).toBe(true);
+  });
+  it("still rejects digits and full stops", () => {
+    expect(hasNameCharacters("Am1r")).toBe(false);
+    expect(hasNameCharacters("J.R.")).toBe(false);
   });
 });

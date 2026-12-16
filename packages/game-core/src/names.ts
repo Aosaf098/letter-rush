@@ -1,5 +1,8 @@
-/** Letters, accents, spaces, hyphens and apostrophes: the only characters a name answer may have. */
-const NAME_CHARACTERS = /^[\p{L}\p{M}\s'’‘\-‐‑]+$/u;
+import { DASH_CHARACTERS } from "./normalise";
+
+/** Letters, accents, spaces, hyphens (any dash) and apostrophes: the only characters a name answer may have. */
+// The dashes go first so the leading "-" is a literal, not a range.
+const NAME_CHARACTERS = new RegExp(String.raw`^[${DASH_CHARACTERS}\p{L}\p{M}\s'’‘]+$`, "u");
 const VOWEL = /[aeiouy]/;
 const SAME_LETTER_THREE_TIMES = /(\p{L})\1\1/u;
 const FIVE_CONSONANTS = /[^aeiouy]{5}/;

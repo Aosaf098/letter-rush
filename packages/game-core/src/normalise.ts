@@ -1,4 +1,6 @@
-const DASHES = /[-‐‑‒–—−]/g;
+/** Hyphen, en dash, em dash and their look-alikes: all count as a hyphen (SPEC "How answers are compared"). */
+export const DASH_CHARACTERS = "-‐‑‒–—−";
+const DASHES = new RegExp(`[${DASH_CHARACTERS}]`, "g");
 const DROPPED = /['’‘`.]/g;
 
 // Letters that NFD does not split into a base letter plus an accent, but that

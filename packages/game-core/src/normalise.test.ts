@@ -13,6 +13,7 @@ describe("normaliseAnswer", () => {
   it("turns hyphens into spaces", () => {
     expect(normaliseAnswer("Guinea-Bissau")).toBe("guinea bissau");
     expect(normaliseAnswer("Guinea – Bissau")).toBe("guinea bissau"); // en dash
+    expect(normaliseAnswer("Guinea—Bissau")).toBe("guinea bissau"); // em dash
   });
   it("drops apostrophes and full stops", () => {
     expect(normaliseAnswer("Côte d'Ivoire")).toBe("cote divoire");
