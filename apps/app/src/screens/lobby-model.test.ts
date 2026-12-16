@@ -1,6 +1,16 @@
 import type { PublicPlayer } from "@letter-rush/protocol";
 import { describe, expect, it } from "vitest";
-import { headerLine, seatSlots, startState, TIMER_OPTIONS, toggleCategory } from "./lobby-model";
+import type { GameSettings } from "@letter-rush/game-core";
+import {
+  headerLine,
+  mergePendingSettings,
+  seatSlots,
+  settleSettings,
+  shownSettings,
+  startState,
+  TIMER_OPTIONS,
+  toggleCategory,
+} from "./lobby-model";
 
 const player = (n: number, extra: Partial<PublicPlayer> = {}): PublicPlayer => ({
   seatId: `s${n}`,
@@ -72,5 +82,41 @@ describe("lobby model", () => {
 
   it("timer labels", () => {
     expect(TIMER_OPTIONS.map((o) => o.label)).toEqual(["45 s", "1 min", "1 min 30 s"]);
+  });
+});
+
+describe("lobby setting taps that arrive before the server answers", () => {
+  const server: GameSettings = {
+    rounds: 10,
+    timerSeconds: 60,
+    mode: "lenient",
+    categories: ["name", "country", "flower", "fruit"],
+  };
+
+  it("a second tap builds on the first instead of undoing it", () => {
+    const first = mergePendingSettings(server, null, { rounds: 15 });
+    const second = mergePendingSettings(server, first, { mode: "strict" });
+    expect(second).toEqual({ ...server, rounds: 15, mode: "strict" });
+  });
+
+  it("the screen shows the pending settings while they are on their way", () => {
+    const pending = { ...server, rounds: 15 };
+    expect(shownSettings(server, pending)).toBe(pending);
+    expect(shownSettings(server, null)).toBe(server);
+  });
+
+  it("pending settings stay until the server's settings match them", () => {
+    const pending = { ...server, rounds: 15, mode: "strict" as const };
+    expect(settleSettings({ ...server, rounds: 15 }, pending)).toBe(pending);
+    expect(settleSettings({ ...pending, categories: [...pending.categories] }, pending)).toBeNull();
+    expect(settleSettings(server, null)).toBeNull();
+  });
+
+  it("category order differences still count as different", () => {
+    const pending = {
+      ...server,
+      categories: ["name", "country", "fruit", "animal"] as GameSettings["categories"],
+    };
+    expect(settleSettings(server, pending)).toBe(pending);
   });
 });

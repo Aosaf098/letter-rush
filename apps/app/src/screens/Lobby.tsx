@@ -2,7 +2,7 @@ import { CATEGORIES, type GameSettings } from "@letter-rush/game-core";
 import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
 import { Copy, Share2 } from "lucide-react-native";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, Share, StyleSheet, View } from "react-native";
 import { errorText } from "../logic/errors";
 import { CATEGORY_LABEL } from "../logic/wording";
@@ -15,10 +15,14 @@ import { SettingsButton } from "../ui/SettingsButton";
 import { Button, Chip, Segmented } from "../ui/controls";
 import { Card, Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
+import { useFlash } from "../ui/useFlash";
 import {
   headerLine,
+  mergePendingSettings,
   ROUND_OPTIONS,
   seatSlots,
+  settleSettings,
+  shownSettings,
   SPELLING_OPTIONS,
   startState,
   TIMER_OPTIONS,
@@ -30,25 +34,45 @@ export function Lobby({ state }: { state: RoomState }) {
   const router = useRouter();
   const { connection } = useGame();
   const { snapshot } = state;
-  const { settings, players, you, code } = snapshot;
+  const { players, you, code } = snapshot;
   const isHost = players.find((p) => p.isHost)?.seatId === you;
+  // Taps that arrive before the server answers build on each other (pending settings).
+  // The state drives the screen; the ref lets a second quick tap see the first.
+  const [pending, setPending] = useState<GameSettings | null>(null);
+  const pendingRef = useRef<GameSettings | null>(null);
+  const settings = shownSettings(snapshot.settings, settleSettings(snapshot.settings, pending));
+  // Once the server's settings match, the pending copy is done (so it can't hide a later change).
+  useEffect(() => {
+    if (settleSettings(snapshot.settings, pendingRef.current) !== null) return;
+    pendingRef.current = null;
+    setPending(null);
+  }, [snapshot.settings]);
   const start = startState({ you, players, categories: settings.categories });
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, flashCopied] = useFlash(2000);
   // 8 seats in one row at any phone width.
   const [seatsWidth, setSeatsWidth] = useState(0);
   const seatSize = seatsWidth > 0 ? Math.min(42, (seatsWidth - 7 * 4) / 8) : 42;
 
   const change = async (next: Partial<GameSettings>) => {
     setError(null);
-    const ack = await connection.updateSettings({ ...settings, ...next });
-    if (!ack.ok) setError(ack.error === "offline" ? "You're offline." : errorText(ack.error));
+    const sent = mergePendingSettings(snapshot.settings, pendingRef.current, next);
+    pendingRef.current = sent;
+    setPending(sent);
+    const ack = await connection.updateSettings(sent);
+    if (!ack.ok) {
+      // Snap back to the server's settings.
+      if (pendingRef.current === sent) {
+        pendingRef.current = null;
+        setPending(null);
+      }
+      setError(ack.error === "offline" ? "You're offline." : errorText(ack.error));
+    }
   };
 
   const copy = async () => {
     await Clipboard.setStringAsync(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    flashCopied();
   };
 
   const share = async () => {
@@ -62,8 +86,7 @@ export function Lobby({ state }: { state: RoomState }) {
       await nav.share({ text: message }).catch(() => {});
     } else {
       await Clipboard.setStringAsync(message);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      flashCopied();
     }
   };
 

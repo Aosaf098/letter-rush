@@ -24,7 +24,7 @@ export function Button({ label, onPress, kind = "primary", disabled, icon, flex 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!disabled }}
+      aria-disabled={!!disabled}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
@@ -92,7 +92,8 @@ export function Segmented<T extends string | number>({
           <Pressable
             key={String(option.value)}
             accessibilityRole="radio"
-            accessibilityState={{ selected, disabled: !!disabled }}
+            aria-checked={selected}
+            aria-disabled={!!disabled}
             disabled={disabled}
             onPress={() => onChange(option.value)}
             style={[styles.segment, { backgroundColor: look.backgroundColor }]}
@@ -129,7 +130,8 @@ export function Chip({
   return (
     <Pressable
       accessibilityRole="checkbox"
-      accessibilityState={{ checked: selected, disabled: !!disabled }}
+      aria-checked={selected}
+      aria-disabled={!!disabled}
       disabled={disabled}
       onPress={onPress}
       style={[

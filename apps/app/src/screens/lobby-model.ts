@@ -3,6 +3,7 @@ import {
   CATEGORIES_PER_GAME,
   ROUND_COUNT_OPTIONS,
   type Category,
+  type GameSettings,
   type SpellingMode,
 } from "@letter-rush/game-core";
 import { MAX_PLAYERS, MIN_PLAYERS, type PublicPlayer } from "@letter-rush/protocol";
@@ -65,3 +66,35 @@ export const SPELLING_OPTIONS: readonly { value: SpellingMode; label: string }[]
   { value: "strict", label: "Strict" },
   { value: "lenient", label: "Lenient" },
 ];
+
+/**
+ * Host taps that arrive before the server answers build on each other: each change
+ * applies to the settings still on their way (pending), not the server's last copy.
+ */
+export function mergePendingSettings(
+  server: GameSettings,
+  pending: GameSettings | null,
+  change: Partial<GameSettings>,
+): GameSettings {
+  return { ...(pending ?? server), ...change };
+}
+
+/** What the lobby shows: the pending settings while they're on their way. */
+export function shownSettings(server: GameSettings, pending: GameSettings | null): GameSettings {
+  return pending ?? server;
+}
+
+/** Pending settings are done once the server's settings match them. */
+export function settleSettings(
+  server: GameSettings,
+  pending: GameSettings | null,
+): GameSettings | null {
+  if (!pending) return null;
+  const same =
+    server.rounds === pending.rounds &&
+    server.timerSeconds === pending.timerSeconds &&
+    server.mode === pending.mode &&
+    server.categories.length === pending.categories.length &&
+    server.categories.every((c, i) => pending.categories[i] === c);
+  return same ? null : pending;
+}

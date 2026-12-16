@@ -138,7 +138,7 @@ export function RoundResults({ state }: { state: RoomState }) {
             <Pressable
               key={row.seatId}
               accessibilityRole="button"
-              accessibilityState={{ selected: isSelected }}
+              aria-selected={isSelected}
               accessibilityLabel={`${row.name}, ${row.round} this round, ${row.total} total`}
               onPress={() => setSelected(row.seatId)}
               style={isSelected ? { backgroundColor: colors.soft } : null}
