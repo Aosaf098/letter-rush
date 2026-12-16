@@ -79,9 +79,7 @@ export function Home() {
 
   return (
     <Screen
-      footer={
-        <Button kind="text" label="How to play" onPress={() => router.push("/how-to-play")} />
-      }
+      footer={<Button kind="secondary" label="Rules" onPress={() => router.push("/rules")} />}
     >
       <View style={styles.brand}>
         <View style={[styles.logo, { backgroundColor: colors.accent }]}>

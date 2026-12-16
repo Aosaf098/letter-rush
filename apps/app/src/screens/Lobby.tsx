@@ -207,6 +207,9 @@ export function Lobby({ state }: { state: RoomState }) {
         disabled={!isHost}
         onChange={(mode) => change({ mode })}
       />
+      <View style={styles.rules}>
+        <Button kind="text" label="Rules" onPress={() => router.push("/rules")} />
+      </View>
     </Screen>
   );
 }
@@ -258,6 +261,7 @@ const styles = StyleSheet.create({
   seatName: { textAlign: "center" },
   headerLine: { flexShrink: 1, marginLeft: 12, textAlign: "right" },
   settingsTitle: { marginTop: 28 },
+  rules: { marginTop: 12 },
   chips: { flexDirection: "row", gap: 6 },
   label: { marginTop: 18, marginBottom: 8 },
 });

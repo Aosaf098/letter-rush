@@ -1,3 +1,6 @@
-import { HowToPlay } from "../src/screens/HowToPlay";
+import { Redirect } from "expo-router";
 
-export default HowToPlay;
+/** The old How to play link now opens the Rules page. */
+export default function HowToPlayRedirect() {
+  return <Redirect href="/rules" />;
+}
