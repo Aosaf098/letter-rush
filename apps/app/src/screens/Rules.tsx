@@ -1,24 +1,38 @@
 import { useRouter } from "expo-router";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { RULES } from "../logic/rules-content";
 import { BackHeader } from "../ui/BackHeader";
 import { useBackToGameOnStart } from "./useBackToGameOnStart";
 import { Card, Row, Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
+import { useLayout } from "../ui/useLayout";
+import { BackLink, WideScreen, wideType } from "../ui/wide";
 
 /** Rules (docs/DESIGN.md Screens 9): every rule a player needs, from docs/SPEC.md. */
 export function Rules() {
   const router = useRouter();
+  const layout = useLayout();
   useBackToGameOnStart();
+  const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
+  const sections = RULES.map((section) => (
+    <SectionBlock key={section.title} title={section.title} lines={section.lines} />
+  ));
+  if (layout === "wide") {
+    return (
+      <WideScreen right={<BackLink onPress={back} />}>
+        <View style={styles.wideColumn}>
+          <Txt accessibilityRole="header" style={wideType.pageTitle}>
+            Rules
+          </Txt>
+          {sections}
+        </View>
+      </WideScreen>
+    );
+  }
   return (
     <Screen>
-      <BackHeader
-        title="Rules"
-        onBack={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-      />
-      {RULES.map((section) => (
-        <SectionBlock key={section.title} title={section.title} lines={section.lines} />
-      ))}
+      <BackHeader title="Rules" onBack={back} />
+      {sections}
     </Screen>
   );
 }
@@ -46,4 +60,5 @@ const styles = StyleSheet.create({
   section: { marginTop: 24, marginBottom: 10 },
   row: { alignItems: "flex-start", paddingVertical: 12 },
   flex: { flex: 1 },
+  wideColumn: { maxWidth: 720 },
 });

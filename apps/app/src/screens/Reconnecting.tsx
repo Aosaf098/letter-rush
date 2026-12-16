@@ -7,10 +7,13 @@ import { useTheme } from "../theme/theme";
 import { Button } from "../ui/controls";
 import { Card, Row, Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
+import { useLayout } from "../ui/useLayout";
+import { WideScreen, wideType } from "../ui/wide";
 
 /** Shown while the connection is down; the app rejoins on its own when it comes back. */
 export function Reconnecting({ state }: { state: RoomState | null }) {
   const { colors } = useTheme();
+  const layout = useLayout();
   const router = useRouter();
   const { connection } = useGame();
   const snapshot = state?.snapshot;
@@ -32,6 +35,70 @@ export function Reconnecting({ state }: { state: RoomState | null }) {
     router.replace("/");
   };
 
+  const body = snapshot
+    ? `You dropped out of room ${snapshot.code}. Your seat is saved, so you'll be back in the game as soon as you're online.`
+    : "Your seat is saved, so you'll be back in the game as soon as you're online.";
+  const icon = (
+    <View style={[styles.icon, { backgroundColor: colors.soft }]}>
+      <RotateCw size={28} color={colors.softText} />
+    </View>
+  );
+  const details = playing ? (
+    <Card style={styles.card}>
+      <Row first>
+        <Txt variant="small" color="muted" style={styles.flex}>
+          Now playing
+        </Txt>
+        <Txt variant="small" weight="semibold">
+          {playing}
+        </Txt>
+      </Row>
+      {phase !== "lobby" ? (
+        <Row>
+          <Txt variant="small" color="muted" style={styles.flex}>
+            Your total
+          </Txt>
+          <Txt variant="small" weight="semibold" numbers>
+            {total} points
+          </Txt>
+        </Row>
+      ) : null}
+    </Card>
+  ) : null;
+  const missNote =
+    phase !== "lobby" ? (
+      <Txt variant="label" color="muted" center style={styles.caption}>
+        Rounds you miss score 0.
+      </Txt>
+    ) : null;
+
+  if (layout === "wide") {
+    return (
+      <WideScreen context={snapshot ? `Room ${snapshot.code}` : undefined} center>
+        <View style={styles.wideColumn}>
+          {icon}
+          <Txt accessibilityRole="header" center style={[wideType.pageTitle, styles.title]}>
+            Reconnecting…
+          </Txt>
+          <Txt
+            color="muted"
+            center
+            style={[wideType.lead, styles.body]}
+            accessibilityLiveRegion="polite"
+          >
+            {body}
+          </Txt>
+          {details}
+          {missNote}
+          <View style={styles.wideButtons}>
+            <Button label="Try again" onPress={() => connection.retry()} />
+            <Button kind="secondary" label="Leave game" onPress={leave} />
+          </View>
+        </View>
+      </WideScreen>
+    );
+  }
+
   return (
     <Screen
       center
@@ -42,9 +109,7 @@ export function Reconnecting({ state }: { state: RoomState | null }) {
         </>
       }
     >
-      <View style={[styles.icon, { backgroundColor: colors.soft }]}>
-        <RotateCw size={28} color={colors.softText} />
-      </View>
+      {icon}
       <Txt variant="headline" center accessibilityRole="header" style={styles.title}>
         Reconnecting…
       </Txt>
@@ -55,37 +120,10 @@ export function Reconnecting({ state }: { state: RoomState | null }) {
         style={styles.body}
         accessibilityLiveRegion="polite"
       >
-        {snapshot
-          ? `You dropped out of room ${snapshot.code}. Your seat is saved, so you'll be back in the game as soon as you're online.`
-          : "Your seat is saved, so you'll be back in the game as soon as you're online."}
+        {body}
       </Txt>
-      {playing ? (
-        <Card style={styles.card}>
-          <Row first>
-            <Txt variant="small" color="muted" style={styles.flex}>
-              Now playing
-            </Txt>
-            <Txt variant="small" weight="semibold">
-              {playing}
-            </Txt>
-          </Row>
-          {phase !== "lobby" ? (
-            <Row>
-              <Txt variant="small" color="muted" style={styles.flex}>
-                Your total
-              </Txt>
-              <Txt variant="small" weight="semibold" numbers>
-                {total} points
-              </Txt>
-            </Row>
-          ) : null}
-        </Card>
-      ) : null}
-      {phase !== "lobby" ? (
-        <Txt variant="label" color="muted" center style={styles.caption}>
-          Rounds you miss score 0.
-        </Txt>
-      ) : null}
+      {details}
+      {missNote}
     </Screen>
   );
 }
@@ -104,4 +142,6 @@ const styles = StyleSheet.create({
   card: { marginTop: 24 },
   flex: { flex: 1 },
   caption: { marginTop: 12 },
+  wideColumn: { width: "100%", maxWidth: 460, alignSelf: "center" },
+  wideButtons: { flexDirection: "row", justifyContent: "center", gap: 12, marginTop: 28 },
 });

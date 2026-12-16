@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { THEME_OPTIONS } from "../theme/theme-preference";
 import { useThemePreference } from "../theme/theme";
 import { BackHeader } from "../ui/BackHeader";
@@ -7,18 +7,18 @@ import { useBackToGameOnStart } from "./useBackToGameOnStart";
 import { Segmented } from "../ui/controls";
 import { Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
+import { useLayout } from "../ui/useLayout";
+import { BackLink, WideScreen, wideType } from "../ui/wide";
 
 /** Settings (docs/DESIGN.md Screens 10): the theme choice, remembered on this device. */
 export function SettingsScreen() {
   const router = useRouter();
   const { preference, setPreference } = useThemePreference();
+  const layout = useLayout();
   useBackToGameOnStart();
-  return (
-    <Screen>
-      <BackHeader
-        title="Settings"
-        onBack={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-      />
+  const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
+  const appearance = (
+    <>
       <Txt variant="section" style={styles.section}>
         Appearance
       </Txt>
@@ -31,6 +31,24 @@ export function SettingsScreen() {
       <Txt variant="label" color="muted" style={styles.note}>
         Your choice is saved on this device.
       </Txt>
+    </>
+  );
+  if (layout === "wide") {
+    return (
+      <WideScreen right={<BackLink onPress={back} />}>
+        <View style={styles.wideColumn}>
+          <Txt accessibilityRole="header" style={wideType.pageTitle}>
+            Settings
+          </Txt>
+          {appearance}
+        </View>
+      </WideScreen>
+    );
+  }
+  return (
+    <Screen>
+      <BackHeader title="Settings" onBack={back} />
+      {appearance}
     </Screen>
   );
 }
@@ -38,4 +56,5 @@ export function SettingsScreen() {
 const styles = StyleSheet.create({
   section: { marginTop: 24, marginBottom: 10 },
   note: { marginTop: 10 },
+  wideColumn: { maxWidth: 560 },
 });

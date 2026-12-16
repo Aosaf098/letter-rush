@@ -1,8 +1,22 @@
 import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { useTheme } from "../theme/theme";
+import { ChevronLeft } from "lucide-react-native";
 import { fonts } from "../theme/tokens";
+import { TextLink } from "./controls";
 import { Txt } from "./Txt";
+
+/** The top bar's "Back" link (Rules, Settings). */
+export function BackLink({ onPress, label = "Back" }: { onPress: () => void; label?: string }) {
+  const { colors } = useTheme();
+  return (
+    <TextLink
+      label={label}
+      onPress={onPress}
+      icon={<ChevronLeft size={16} color={colors.muted} />}
+    />
+  );
+}
 
 /** docs/DESIGN.md "Wide layout": content container width and side padding. */
 export const WIDE = { maxWidth: 1180, padding: 32, topBar: 72, gap: 48 } as const;
