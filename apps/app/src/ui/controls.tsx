@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 import { useTheme } from "../theme/theme";
 import { fonts, sizes } from "../theme/tokens";
+import { chipLook, segmentLook } from "./selection";
 import { Txt } from "./Txt";
 
 type ButtonProps = {
@@ -86,6 +87,7 @@ export function Segmented<T extends string | number>({
     >
       {options.map((option) => {
         const selected = option.value === value;
+        const look = segmentLook(colors, selected);
         return (
           <Pressable
             key={String(option.value)}
@@ -93,16 +95,9 @@ export function Segmented<T extends string | number>({
             accessibilityState={{ selected, disabled: !!disabled }}
             disabled={disabled}
             onPress={() => onChange(option.value)}
-            style={[
-              styles.segment,
-              selected ? [styles.selectedSegment, { backgroundColor: colors.card }] : null,
-            ]}
+            style={[styles.segment, { backgroundColor: look.backgroundColor }]}
           >
-            <Txt
-              variant="small"
-              weight={selected ? "semibold" : "regular"}
-              color={selected ? "text" : "muted"}
-            >
+            <Txt variant="small" weight={selected ? "semibold" : "regular"} color={look.text}>
               {option.label}
             </Txt>
           </Pressable>
@@ -112,7 +107,7 @@ export function Segmented<T extends string | number>({
   );
 }
 
-/** Category chip: soft background and softText border when selected. */
+/** Category chip: solid accent with onAccent text when selected. */
 export function Chip({
   label,
   selected,
@@ -125,6 +120,7 @@ export function Chip({
   disabled?: boolean;
 }) {
   const { colors } = useTheme();
+  const look = chipLook(colors, selected);
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -133,16 +129,14 @@ export function Chip({
       onPress={onPress}
       style={[
         styles.chip,
-        selected
-          ? { backgroundColor: colors.soft, borderColor: colors.softText, borderWidth: 1.5 }
-          : { backgroundColor: colors.card, borderColor: colors.line, borderWidth: 1 },
+        {
+          backgroundColor: look.backgroundColor,
+          borderColor: look.borderColor,
+          borderWidth: look.borderWidth,
+        },
       ]}
     >
-      <Txt
-        variant="label"
-        weight={selected ? "semibold" : "regular"}
-        color={selected ? "softText" : "muted"}
-      >
+      <Txt variant="label" weight={selected ? "semibold" : "regular"} color={look.text}>
         {label}
       </Txt>
     </Pressable>
@@ -181,13 +175,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: 10,
     minHeight: 40,
-  },
-  selectedSegment: {
-    shadowColor: "#000",
-    shadowOpacity: 0.06,
-    shadowRadius: 2,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 1,
   },
   chip: {
     flex: 1,
