@@ -11,6 +11,7 @@ import type { RoomState } from "../state/room-state";
 import { useTheme } from "../theme/theme";
 import { Avatar } from "../ui/badges";
 import { BackHeader } from "../ui/BackHeader";
+import { SettingsButton } from "../ui/SettingsButton";
 import { Button, Chip, Segmented } from "../ui/controls";
 import { Card, Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
@@ -96,7 +97,7 @@ export function Lobby({ state }: { state: RoomState }) {
         </>
       }
     >
-      <BackHeader title="Lobby" centered onBack={leave} />
+      <BackHeader title="Lobby" centered onBack={leave} right={<SettingsButton />} />
 
       <Card style={styles.codeCard}>
         <View style={styles.codeText}>

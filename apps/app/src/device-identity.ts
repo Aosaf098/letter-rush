@@ -3,7 +3,8 @@ import { randomUUID } from "expo-crypto";
 import { Platform } from "react-native";
 import { createIdentity, devPlayerFromUrl, type Identity, type Store } from "./identity";
 
-const asyncStore: Store = {
+/** AsyncStorage (localStorage on the web), shared by every tab and player on this device. */
+export const deviceStore: Store = {
   get: (k) => AsyncStorage.getItem(k),
   set: (k, v) => AsyncStorage.setItem(k, v),
   remove: (k) => AsyncStorage.removeItem(k),
@@ -26,5 +27,5 @@ export function currentDevPlayer(): string | undefined {
 
 /** This device's identity, kept in AsyncStorage (localStorage on the web). */
 export function deviceIdentity(): Identity {
-  return createIdentity(asyncStore, { newId: randomUUID, devPlayer: currentDevPlayer() });
+  return createIdentity(deviceStore, { newId: randomUUID, devPlayer: currentDevPlayer() });
 }

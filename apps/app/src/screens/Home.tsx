@@ -6,6 +6,7 @@ import { useGame } from "../state/game-context";
 import { useTheme } from "../theme/theme";
 import { Button, Field } from "../ui/controls";
 import { Banner, Screen } from "../ui/surfaces";
+import { SettingsButton } from "../ui/SettingsButton";
 import { Txt } from "../ui/Txt";
 import {
   cleanCode,
@@ -88,9 +89,10 @@ export function Home() {
             L
           </Txt>
         </View>
-        <Txt variant="section" weight="semibold">
+        <Txt variant="section" weight="semibold" style={styles.flex}>
           Letter Rush
         </Txt>
+        <SettingsButton />
       </View>
 
       {kicked ? (

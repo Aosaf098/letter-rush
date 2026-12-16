@@ -7,12 +7,22 @@ import {
 } from "@expo-google-fonts/inter";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { View } from "react-native";
+import { useEffect } from "react";
+import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { deviceStore } from "../src/device-identity";
 import { GameProvider } from "../src/state/game-context";
-import { useTheme } from "../src/theme/theme";
+import { ThemeProvider, useTheme, useThemePreference } from "../src/theme/theme";
 
 export default function RootLayout() {
+  return (
+    <ThemeProvider store={deviceStore}>
+      <App />
+    </ThemeProvider>
+  );
+}
+
+function App() {
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -20,7 +30,15 @@ export default function RootLayout() {
     Inter_700Bold,
   });
   const { colors, scheme } = useTheme();
-  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  const { ready } = useThemePreference();
+  // Web: the page behind the app, scrollbars and form controls follow the chosen scheme.
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof document === "undefined") return;
+    document.body.style.backgroundColor = colors.bg;
+    document.documentElement.style.colorScheme = scheme;
+  }, [colors.bg, scheme]);
+  // Wait for the saved theme too, so the first screen isn't drawn in the wrong scheme.
+  if (!fontsLoaded || !ready) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   return (
     <SafeAreaProvider>
       <GameProvider>

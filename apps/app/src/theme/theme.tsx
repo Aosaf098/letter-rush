@@ -1,11 +1,71 @@
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { useColorScheme } from "react-native";
+import type { Store } from "../identity";
+import {
+  loadPreference,
+  resolveScheme,
+  savePreference,
+  type ThemePreference,
+} from "./theme-preference";
 import { fonts, palettes, type Palette, type Scheme } from "./tokens";
 
 export type Theme = { scheme: Scheme; colors: Palette };
 
-/** The palette for the device's light or dark setting. */
+type ThemeChoice = {
+  preference: ThemePreference;
+  setPreference: (preference: ThemePreference) => void;
+  /** False until the saved choice has been read, so the first screen isn't drawn in the wrong scheme. */
+  ready: boolean;
+};
+
+const ThemeContext = createContext<ThemeChoice>({
+  preference: "device",
+  setPreference: () => {},
+  ready: true,
+});
+
+/** Holds the player's Light / Dark / Use device setting choice, remembered in `store`. */
+export function ThemeProvider({ store, children }: { store: Store; children: ReactNode }) {
+  const [preference, setChoice] = useState<ThemePreference>("device");
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    void loadPreference(store).then((saved) => {
+      if (!live) return;
+      setChoice(saved);
+      setReady(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [store]);
+
+  const setPreference = useCallback(
+    (next: ThemePreference) => {
+      setChoice(next);
+      void savePreference(store, next);
+    },
+    [store],
+  );
+
+  return (
+    <ThemeContext.Provider value={{ preference, setPreference, ready }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+}
+
+/** The theme choice and its setter (Settings screen). */
+export function useThemePreference(): ThemeChoice {
+  return useContext(ThemeContext);
+}
+
+/** The palette for the player's choice, or the device's light or dark setting. */
 export function useTheme(): Theme {
-  const scheme: Scheme = useColorScheme() === "dark" ? "dark" : "light";
+  const device = useColorScheme();
+  const { preference } = useContext(ThemeContext);
+  const scheme = resolveScheme(preference, device);
   return { scheme, colors: palettes[scheme] };
 }
 
