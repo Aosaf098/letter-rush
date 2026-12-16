@@ -1,86 +1,35 @@
-import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
-import { Platform, StyleSheet, View } from "react-native";
-import { errorText } from "../logic/errors";
-import { useGame } from "../state/game-context";
+import { StyleSheet, View } from "react-native";
 import { useTheme } from "../theme/theme";
 import { Button, Field } from "../ui/controls";
 import { Banner, Screen } from "../ui/surfaces";
 import { SettingsButton } from "../ui/SettingsButton";
+import { ErrorLine } from "../ui/ErrorLine";
 import { Txt } from "../ui/Txt";
-import {
-  cleanCode,
-  cleanNickname,
-  codeFromSearch,
-  codeProblem,
-  nicknameProblem,
-} from "./home-model";
-
-const KICK_TEXT = {
-  closed: "This room has closed.",
-  replaced: "You're playing this game on another screen.",
-  gone: "That game has ended.",
-} as const;
+import { useLayout } from "../ui/useLayout";
+import { HomeWide } from "./HomeWide";
+import { KICK_TEXT, useHome, type HomeModel } from "./useHome";
 
 export function Home() {
+  const model = useHome();
+  return useLayout() === "wide" ? <HomeWide {...model} /> : <HomePhone {...model} />;
+}
+
+function HomePhone({
+  nickname,
+  setNickname,
+  code,
+  setCode,
+  nickError,
+  codeError,
+  busy,
+  kicked,
+  create,
+  join,
+  openRules,
+}: HomeModel) {
   const { colors } = useTheme();
-  const router = useRouter();
-  const { connection, identity, state, kicked, clearKicked } = useGame();
-  const [nickname, setNickname] = useState("");
-  const [code, setCode] = useState(() =>
-    Platform.OS === "web" && typeof window !== "undefined"
-      ? codeFromSearch(window.location.search)
-      : "",
-  );
-  const [nickError, setNickError] = useState<string | null>(null);
-  const [codeError, setCodeError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    void identity.nickname().then((saved) => {
-      if (saved) setNickname((current) => current || saved);
-    });
-  }, [identity]);
-
-  // Back in a room (created, joined or rejoined): go to it.
-  useEffect(() => {
-    if (state) router.replace(`/room/${state.snapshot.code}`);
-  }, [state, router]);
-
-  const checkNickname = () => {
-    const problem = nicknameProblem(nickname);
-    setNickError(problem);
-    return problem === null;
-  };
-
-  const create = async () => {
-    clearKicked();
-    setCodeError(null);
-    if (!checkNickname()) return;
-    setBusy(true);
-    const ack = await connection.create(cleanNickname(nickname));
-    setBusy(false);
-    if (!ack.ok) setNickError(ack.error === "offline" ? offlineText : errorText(ack.error));
-  };
-
-  const join = async () => {
-    clearKicked();
-    const nickOk = checkNickname();
-    const problem = codeProblem(code);
-    setCodeError(problem);
-    if (!nickOk || problem) return;
-    setBusy(true);
-    const ack = await connection.join(cleanCode(code), cleanNickname(nickname));
-    setBusy(false);
-    if (ack.ok) return;
-    if (ack.error === "nickname-taken") setNickError(errorText(ack.error));
-    else setCodeError(ack.error === "offline" ? offlineText : errorText(ack.error));
-  };
-
   return (
-    <Screen
-      footer={<Button kind="secondary" label="Rules" onPress={() => router.push("/rules")} />}
-    >
+    <Screen footer={<Button kind="secondary" label="Rules" onPress={openRules} />}>
       <View style={styles.brand}>
         <View style={[styles.logo, { backgroundColor: colors.accent }]}>
           <Txt variant="title" weight="bold" color="onAccent">
@@ -113,10 +62,7 @@ export function Home() {
       </Txt>
       <Field
         value={nickname}
-        onChangeText={(text) => {
-          setNickname(text);
-          setNickError(null);
-        }}
+        onChangeText={setNickname}
         placeholder="Your nickname"
         accessibilityLabel="Your nickname"
         autoCapitalize="words"
@@ -142,10 +88,7 @@ export function Home() {
         <View style={styles.flex}>
           <Field
             value={code}
-            onChangeText={(text) => {
-              setCode(text);
-              setCodeError(null);
-            }}
+            onChangeText={setCode}
             placeholder="Room code, e.g. K7M2Q"
             accessibilityLabel="Room code"
             autoCapitalize="characters"
@@ -162,22 +105,6 @@ export function Home() {
   );
 }
 
-const offlineText = "Can't reach the game server. Check your connection and try again.";
-
-function ErrorLine({ text }: { text: string }) {
-  const { colors } = useTheme();
-  return (
-    <Txt
-      variant="label"
-      color={colors.status.invalid.text}
-      style={styles.error}
-      accessibilityLiveRegion="polite"
-    >
-      {text}
-    </Txt>
-  );
-}
-
 const styles = StyleSheet.create({
   brand: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 8 },
   logo: { width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center" },
@@ -190,5 +117,4 @@ const styles = StyleSheet.create({
   rule: { flex: 1, height: 1 },
   joinRow: { flexDirection: "row", gap: 10 },
   flex: { flex: 1 },
-  error: { marginTop: 6 },
 });

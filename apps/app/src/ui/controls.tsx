@@ -43,6 +43,33 @@ export function Button({ label, onPress, kind = "primary", disabled, icon, flex 
   );
 }
 
+/** Top-bar and inline link: muted text, 44 px tall touch area, optional leading icon. */
+export function TextLink({
+  label,
+  onPress,
+  icon,
+  accessibilityLabel,
+}: {
+  label: string;
+  onPress: () => void;
+  icon?: ReactNode;
+  accessibilityLabel?: string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={accessibilityLabel ?? label}
+      onPress={onPress}
+      style={({ pressed }) => [styles.textLink, pressed ? { opacity: 0.7 } : null]}
+    >
+      {icon}
+      <Txt variant="small" weight="medium" color="muted">
+        {label}
+      </Txt>
+    </Pressable>
+  );
+}
+
 /** Text field on card colour with a 1 px line border. */
 export function Field(props: TextInputProps & { invalid?: boolean }) {
   const { colors, scheme } = useTheme();
@@ -167,6 +194,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     flexDirection: "row",
     gap: 8,
+  },
+  textLink: {
+    minHeight: sizes.minTouch,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 2,
+    borderRadius: 6,
   },
   field: {
     height: sizes.buttonHeight,
