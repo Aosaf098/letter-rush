@@ -1,6 +1,6 @@
 import type { Answers } from "@letter-rush/protocol";
 import { Timer } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 import { formatClock, timeLeftMs } from "../logic/clock";
 import { errorText } from "../logic/errors";
@@ -12,10 +12,18 @@ import { Button } from "../ui/controls";
 import { Banner, Card, Row, Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
 import { useNow } from "../ui/useNow";
-import { bannerText, canPressDone, displayEnd, progress, rowsFor } from "./round-model";
+import {
+  bannerText,
+  canPressDone,
+  displayEnd,
+  enterAction,
+  focusOnStart,
+  progress,
+  rowsFor,
+} from "./round-model";
 
 export function Round({ state }: { state: RoomState }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const { connection } = useGame();
   const { snapshot, offset } = state;
   const current = snapshot.current!;
@@ -41,6 +49,21 @@ export function Round({ state }: { state: RoomState }) {
     const next = { ...answers, [category]: text };
     setAnswers(next);
     connection.sendAnswers(current.round, next);
+  };
+
+  // Keyboard: the first box is focused when the round starts (this screen mounts once per
+  // round); Enter moves to the next box and presses Done from the last one.
+  const inputs = useRef<(ComponentRef<typeof TextInput> | null)[]>([]);
+  useEffect(() => {
+    const first = focusOnStart(current, timeUp);
+    if (first !== null) inputs.current[first]?.focus();
+    // Only when the round starts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const enter = (index: number) => {
+    const action = enterAction(index, answers, settings.categories);
+    if ("focus" in action) inputs.current[action.focus]?.focus();
+    else if (!locked && !sending) void done();
   };
 
   const done = async () => {
@@ -136,14 +159,21 @@ export function Round({ state }: { state: RoomState }) {
       ) : null}
 
       <Card style={styles.answers}>
-        {rowsFor(settings.categories).map(({ category, label }, i) => (
+        {rowsFor(settings.categories).map(({ category, label }, i, rows) => (
           <Row key={category} first={i === 0} style={styles.answerRow}>
             <Txt variant="small" color="muted" style={styles.answerLabel}>
               {label}
             </Txt>
             <TextInput
               value={answers[category] ?? ""}
+              ref={(el) => {
+                inputs.current[i] = el;
+              }}
               onChangeText={(text) => type(category, text)}
+              onSubmitEditing={() => enter(i)}
+              returnKeyType={i === rows.length - 1 ? "done" : "next"}
+              submitBehavior="submit"
+              keyboardAppearance={scheme}
               editable={!locked}
               accessibilityLabel={label}
               placeholder={locked ? "" : `${label} with ${current.letter}`}
@@ -154,7 +184,7 @@ export function Round({ state }: { state: RoomState }) {
               style={[
                 styles.input,
                 styles.webFocus,
-                { color: locked ? colors.muted : colors.text, outlineColor: colors.accent },
+                { color: locked ? colors.muted : colors.text },
               ]}
             />
           </Row>
@@ -208,6 +238,6 @@ const styles = StyleSheet.create({
   answerRow: { minHeight: 56 },
   answerLabel: { width: 84 },
   input: { flex: 1, fontFamily: fonts.regular, fontSize: 17, paddingVertical: 14 },
-  // Web: no black browser box inside the answer card; the caret shows the field. Focus rings come in 4b.
-  webFocus: { outlineColor: "#2F55D4", outlineWidth: 0, borderRadius: 8, paddingHorizontal: 6 },
+  // Web: room for the accent focus ring (src/ui/focus-ring.ts) inside the answer card.
+  webFocus: { borderRadius: 8, paddingHorizontal: 6 },
 });

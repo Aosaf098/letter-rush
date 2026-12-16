@@ -12,6 +12,7 @@ import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { deviceStore } from "../src/device-identity";
 import { GameProvider } from "../src/state/game-context";
+import { applyFocusRing } from "../src/ui/focus-ring";
 import { ThemeProvider, useTheme, useThemePreference } from "../src/theme/theme";
 
 export default function RootLayout() {
@@ -31,12 +32,13 @@ function App() {
   });
   const { colors, scheme } = useTheme();
   const { ready } = useThemePreference();
-  // Web: the page behind the app, scrollbars and form controls follow the chosen scheme.
+  // Web: the page behind the app, scrollbars, form controls and focus rings follow the chosen scheme.
   useEffect(() => {
     if (Platform.OS !== "web" || typeof document === "undefined") return;
     document.body.style.backgroundColor = colors.bg;
     document.documentElement.style.colorScheme = scheme;
-  }, [colors.bg, scheme]);
+    applyFocusRing(colors.accent);
+  }, [colors.bg, colors.accent, scheme]);
   // Wait for the saved theme too, so the first screen isn't drawn in the wrong scheme.
   if (!fontsLoaded || !ready) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   return (

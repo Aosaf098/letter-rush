@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { bannerText, canPressDone, displayEnd, progress, rowsFor } from "./round-model";
+import {
+  bannerText,
+  canPressDone,
+  displayEnd,
+  enterAction,
+  focusOnStart,
+  progress,
+  rowsFor,
+} from "./round-model";
 
 const names = (seatId: string) => ({ s1: "Sam", s2: "Lina" })[seatId] ?? "?";
 
@@ -49,5 +57,27 @@ describe("round model", () => {
     expect(
       canPressDone({ name: "Maya", country: "Mexico", fruit: "Mango", animal: "Moose" }, cats),
     ).toBe(true);
+  });
+});
+
+describe("keyboard in the round", () => {
+  const cats = ["name", "country", "flower", "animal"] as const;
+  const full = { name: "Maya", country: "Mexico", flower: "Magnolia", animal: "Moose" };
+
+  it("Enter moves to the next answer box", () => {
+    expect(enterAction(0, {}, cats)).toEqual({ focus: 1 });
+    expect(enterAction(2, full, cats)).toEqual({ focus: 3 });
+  });
+  it("Enter in the last box presses Done when every answer is filled in", () => {
+    expect(enterAction(3, full, cats)).toEqual({ done: true });
+  });
+  it("Enter in the last box with an empty answer goes to the first empty box", () => {
+    expect(enterAction(3, { ...full, country: "" }, cats)).toEqual({ focus: 1 });
+    expect(enterAction(3, { ...full, name: "   " }, cats)).toEqual({ focus: 0 });
+  });
+  it("the first box is focused when a round starts, unless your answers are locked", () => {
+    expect(focusOnStart({ youAreDone: false }, false)).toBe(0);
+    expect(focusOnStart({ youAreDone: true }, false)).toBeNull();
+    expect(focusOnStart({ youAreDone: false }, true)).toBeNull();
   });
 });

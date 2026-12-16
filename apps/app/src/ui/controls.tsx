@@ -45,11 +45,12 @@ export function Button({ label, onPress, kind = "primary", disabled, icon, flex 
 
 /** Text field on card colour with a 1 px line border. */
 export function Field(props: TextInputProps & { invalid?: boolean }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const { invalid, style, ...rest } = props;
   return (
     <TextInput
       placeholderTextColor={colors.muted}
+      keyboardAppearance={scheme}
       {...rest}
       style={[
         styles.field,

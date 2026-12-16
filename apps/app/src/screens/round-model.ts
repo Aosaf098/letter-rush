@@ -35,3 +35,25 @@ export function progress(msLeft: number, timerSeconds: number): number {
 export function canPressDone(answers: Answers, categories: readonly Category[]): boolean {
   return categories.every((c) => (answers[c] ?? "").trim() !== "");
 }
+
+/**
+ * Enter in answer box `index`: the next box, or Done from the last box when every
+ * answer is filled in (otherwise the first empty box).
+ */
+export function enterAction(
+  index: number,
+  answers: Answers,
+  categories: readonly Category[],
+): { focus: number } | { done: true } {
+  if (index < categories.length - 1) return { focus: index + 1 };
+  const blank = categories.findIndex((c) => (answers[c] ?? "").trim() === "");
+  return blank === -1 ? { done: true } : { focus: blank };
+}
+
+/** The box to focus when a round starts: the first, unless the answers are already locked. */
+export function focusOnStart(
+  current: Pick<CurrentRound, "youAreDone">,
+  timeUp: boolean,
+): number | null {
+  return current.youAreDone || timeUp ? null : 0;
+}
