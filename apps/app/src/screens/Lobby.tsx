@@ -1,12 +1,8 @@
-import { CATEGORIES, type GameSettings } from "@letter-rush/game-core";
-import * as Clipboard from "expo-clipboard";
-import { useRouter } from "expo-router";
+import { CATEGORIES } from "@letter-rush/game-core";
 import { Copy, Share2 } from "lucide-react-native";
-import { useEffect, useRef, useState } from "react";
-import { Platform, Pressable, Share, StyleSheet, View } from "react-native";
-import { errorText } from "../logic/errors";
+import { useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 import { CATEGORY_LABEL } from "../logic/wording";
-import { useGame } from "../state/game-context";
 import type { RoomState } from "../state/room-state";
 import { useTheme } from "../theme/theme";
 import { Avatar } from "../ui/badges";
@@ -15,91 +11,42 @@ import { SettingsButton } from "../ui/SettingsButton";
 import { Button, Chip, Segmented } from "../ui/controls";
 import { Card, Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
-import { useFlash } from "../ui/useFlash";
+import { useLayout } from "../ui/useLayout";
 import {
   headerLine,
-  mergePendingSettings,
   ROUND_OPTIONS,
   seatSlots,
-  settleSettings,
-  shownSettings,
   SPELLING_OPTIONS,
-  startState,
   TIMER_OPTIONS,
   toggleCategory,
 } from "./lobby-model";
+import { LobbyWide } from "./LobbyWide";
+import { useLobby, type LobbyModel } from "./useLobby";
 
 export function Lobby({ state }: { state: RoomState }) {
+  const model = useLobby(state);
+  return useLayout() === "wide" ? <LobbyWide {...model} /> : <LobbyPhone {...model} />;
+}
+
+function LobbyPhone({
+  code,
+  players,
+  settings,
+  isHost,
+  start,
+  error,
+  copied,
+  change,
+  copy,
+  share,
+  startGame,
+  leave,
+  openRules,
+}: LobbyModel) {
   const { colors } = useTheme();
-  const router = useRouter();
-  const { connection } = useGame();
-  const { snapshot } = state;
-  const { players, you, code } = snapshot;
-  const isHost = players.find((p) => p.isHost)?.seatId === you;
-  // Taps that arrive before the server answers build on each other (pending settings).
-  // The state drives the screen; the ref lets a second quick tap see the first.
-  const [pending, setPending] = useState<GameSettings | null>(null);
-  const pendingRef = useRef<GameSettings | null>(null);
-  const settings = shownSettings(snapshot.settings, settleSettings(snapshot.settings, pending));
-  // Once the server's settings match, the pending copy is done (so it can't hide a later change).
-  useEffect(() => {
-    if (settleSettings(snapshot.settings, pendingRef.current) !== null) return;
-    pendingRef.current = null;
-    setPending(null);
-  }, [snapshot.settings]);
-  const start = startState({ you, players, categories: settings.categories });
-  const [error, setError] = useState<string | null>(null);
-  const [copied, flashCopied] = useFlash(2000);
   // 8 seats in one row at any phone width.
   const [seatsWidth, setSeatsWidth] = useState(0);
   const seatSize = seatsWidth > 0 ? Math.min(42, (seatsWidth - 7 * 4) / 8) : 42;
-
-  const change = async (next: Partial<GameSettings>) => {
-    setError(null);
-    const sent = mergePendingSettings(snapshot.settings, pendingRef.current, next);
-    pendingRef.current = sent;
-    setPending(sent);
-    const ack = await connection.updateSettings(sent);
-    if (!ack.ok) {
-      // Snap back to the server's settings.
-      if (pendingRef.current === sent) {
-        pendingRef.current = null;
-        setPending(null);
-      }
-      setError(ack.error === "offline" ? "You're offline." : errorText(ack.error));
-    }
-  };
-
-  const copy = async () => {
-    await Clipboard.setStringAsync(code);
-    flashCopied();
-  };
-
-  const share = async () => {
-    const message = `Join my Letter Rush game. Room code: ${code}`;
-    if (Platform.OS !== "web") {
-      await Share.share({ message });
-      return;
-    }
-    const nav = typeof navigator !== "undefined" ? navigator : undefined;
-    if (nav?.share) {
-      await nav.share({ text: message }).catch(() => {});
-    } else {
-      await Clipboard.setStringAsync(message);
-      flashCopied();
-    }
-  };
-
-  const startGame = async () => {
-    setError(null);
-    const ack = await connection.start();
-    if (!ack.ok) setError(ack.error === "offline" ? "You're offline." : errorText(ack.error));
-  };
-
-  const leave = async () => {
-    await connection.leave();
-    router.replace("/");
-  };
 
   return (
     <Screen
@@ -231,7 +178,7 @@ export function Lobby({ state }: { state: RoomState }) {
         onChange={(mode) => change({ mode })}
       />
       <View style={styles.rules}>
-        <Button kind="text" label="Rules" onPress={() => router.push("/rules")} />
+        <Button kind="text" label="Rules" onPress={openRules} />
       </View>
     </Screen>
   );
