@@ -68,7 +68,7 @@ describe("the host starts each round", () => {
     const { room, outbox } = startGame();
     await toResultsOf(room, outbox, 5);
     expect(outbox.last("round:results")).toMatchObject({ round: 5, last: true });
-    await vi.advanceTimersByTimeAsync(10 * 60_000);
+    await vi.advanceTimersByTimeAsync(30_000);
     expect(outbox.of("game:finished")).toHaveLength(0);
     expect(room.phase).toBe("playing");
     expect(room.nextRound(id(2), 5)).toEqual({ ok: false, error: "not-host" });
@@ -109,5 +109,53 @@ describe("the host starts each round", () => {
     const back = room.join(id(3), "P3");
     expect(back.ok && back.snapshot).toMatchObject({ phase: "playing", current: null });
     expect(back.ok && back.snapshot.rounds.map((r) => r.round)).toEqual([1]);
+  });
+
+  describe("host fallback after 60 seconds", () => {
+    it("results say when anyone may press: 60 s after they appear", async () => {
+      const { outbox } = startGame();
+      await runOutRound(outbox);
+      expect(outbox.last("round:results").openToAllAt).toBe(Date.now() + 60_000);
+    });
+
+    it("a guest can press Start next round once 60 s have passed, not before", async () => {
+      const { room, outbox } = startGame();
+      await runOutRound(outbox);
+      await vi.advanceTimersByTimeAsync(59_999);
+      expect(room.nextRound(id(3), 1)).toEqual({ ok: false, error: "not-host" });
+      await vi.advanceTimersByTimeAsync(1);
+      expect(room.nextRound(id(3), 1)).toEqual({ ok: true });
+      expect(outbox.last("round:started").round).toBe(2);
+      // The second press does nothing.
+      expect(room.nextRound(id(2), 1)).toEqual({ ok: false, error: "wrong-phase" });
+      expect(outbox.of("round:started")).toHaveLength(2);
+    });
+
+    it("the host keeps the button after 60 s too", async () => {
+      const { room, outbox } = startGame();
+      await runOutRound(outbox);
+      await vi.advanceTimersByTimeAsync(90_000);
+      expect(room.nextRound(id(1), 1)).toEqual({ ok: true });
+    });
+
+    it("works for Show final scores after the last round", async () => {
+      const { room, outbox } = startGame();
+      await toResultsOf(room, outbox, 5);
+      expect(room.nextRound(id(4), 5)).toEqual({ ok: false, error: "not-host" });
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(room.nextRound(id(4), 5)).toEqual({ ok: true });
+      expect(outbox.of("game:finished")).toHaveLength(1);
+    });
+
+    it("scales with timing.scale", async () => {
+      const made = makeRoom({ timing: { scale: 0.01 } });
+      seat(made.room, 4);
+      made.room.updateSettings(id(1), SETTINGS);
+      made.room.start(id(1));
+      await runOutRound(made.outbox);
+      // Results come at endsAt + grace (10 ms scaled); anyone may press 600 ms later.
+      const { endsAt } = made.outbox.last("round:started");
+      expect(made.outbox.last("round:results").openToAllAt).toBe(endsAt + 10 + 600);
+    });
   });
 });

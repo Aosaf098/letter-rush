@@ -75,10 +75,16 @@ export type Footer = { kind: "button"; label: string } | { kind: "wait"; text: s
 
 /**
  * The host starts each round (docs/SPEC.md "Round flow"): the host gets "Start next round"
- * (after the last round "Show final scores"); everyone else waits for them by name.
+ * (after the last round "Show final scores"); everyone else waits for them by name, until
+ * the host fallback (`openToAllAt`, server time) gives everyone the button.
  */
-export function footer(results: RoundResults, isHost: boolean, hostName: string): Footer {
-  if (isHost) {
+export function footer(
+  results: RoundResults,
+  isHost: boolean,
+  hostName: string,
+  serverNow: number,
+): Footer {
+  if (isHost || serverNow >= results.openToAllAt) {
     return { kind: "button", label: results.last ? "Show final scores" : "Start next round" };
   }
   const what = results.last ? "show the final scores" : "start the next round";

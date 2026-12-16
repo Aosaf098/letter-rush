@@ -33,6 +33,7 @@ const results = (round: number): RoundResults => ({
   scores: [],
   totals: { s1: 10 * round },
   last: false,
+  openToAllAt: 0,
 });
 
 describe("room state", () => {

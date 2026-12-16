@@ -13,6 +13,7 @@ import {
   DISCONNECT_GRACE_SECONDS,
   FINISHED_EMPTY_SECONDS,
   FINISHED_ROOM_SECONDS,
+  HOST_FALLBACK_SECONDS,
   HOST_HANDOVER_SECONDS,
   LOBBY_SEAT_SECONDS,
   COUNTDOWN_SECONDS,
@@ -485,6 +486,7 @@ export class Room {
       scores,
       totals,
       last,
+      openToAllAt: Date.now() + this.ms(HOST_FALLBACK_SECONDS * 1000),
     };
     game.results.push(results);
     this.deps.outbox.toAll("round:results", results);
@@ -508,7 +510,9 @@ export class Room {
       game.current === null &&
       game.results.length === round;
     if (!waiting) return { ok: false, error: "wrong-phase" };
-    if (this.seats.hostId !== playerId) return { ok: false, error: "not-host" };
+    // Host fallback: after HOST_FALLBACK_SECONDS any player in the room may press it.
+    const openToAll = Date.now() >= game.results[round - 1]!.openToAllAt;
+    if (this.seats.hostId !== playerId && !openToAll) return { ok: false, error: "not-host" };
     if (round >= game.settings.rounds) this.finish();
     else this.startRound(round + 1);
     return { ok: true };

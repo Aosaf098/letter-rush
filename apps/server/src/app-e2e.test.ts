@@ -138,10 +138,10 @@ describe("the app's client code against the real server", () => {
       );
       // The host starts each round; the others wait for them by name.
       const results = snap(c1).rounds[round - 1]!;
-      expect(footer(results, true, "Sam")).toMatchObject({ kind: "button" });
+      expect(footer(results, true, "Sam", 0)).toMatchObject({ kind: "button" });
       const guest = snap(c2);
       const host = guest.players.find((p) => p.isHost)!;
-      expect(footer(results, host.seatId === guest.you, host.nickname)).toEqual({
+      expect(footer(results, host.seatId === guest.you, host.nickname, Date.now())).toEqual({
         kind: "wait",
         text:
           round === 5

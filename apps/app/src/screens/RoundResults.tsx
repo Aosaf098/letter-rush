@@ -10,12 +10,14 @@ import { AnswerPicture } from "../ui/pictures";
 import { Button } from "../ui/controls";
 import { Card, Row, Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
+import { useNow } from "../ui/useNow";
 import { answerRows, footer, standingsRows } from "./results-model";
 
 export function RoundResults({ state }: { state: RoomState }) {
   const { colors } = useTheme();
   const { connection } = useGame();
-  const { snapshot } = state;
+  const { snapshot, offset } = state;
+  const now = useNow(1000);
   const { players, you, settings } = snapshot;
   const results = snapshot.rounds[snapshot.rounds.length - 1]!;
   const [selected, setSelected] = useState(you);
@@ -28,7 +30,7 @@ export function RoundResults({ state }: { state: RoomState }) {
   const standings = standingsRows(results, players, you);
   const whose = selected === you ? "Your answers" : `${nameOf(selected)}'s answers`;
   const host = players.find((p) => p.isHost);
-  const action = footer(results, host?.seatId === you, host?.nickname ?? "the host");
+  const action = footer(results, host?.seatId === you, host?.nickname ?? "the host", now + offset);
 
   // One tap at a time; the round number stops a stale tap from skipping a round.
   const next = async () => {

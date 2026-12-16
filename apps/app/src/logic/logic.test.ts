@@ -228,6 +228,7 @@ const results = (round: number, letter: string, s1: number, missed = false): Rou
   ],
   totals: {},
   last: false,
+  openToAllAt: 0,
 });
 
 describe("game graph", () => {

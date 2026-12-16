@@ -1,12 +1,14 @@
 import {
   CATEGORIES,
   CATEGORIES_PER_GAME,
+  MIN_LETTERS_FOR_TYPO_HELP,
   POINTS_PER_ANSWER,
   ROUND_COUNT_OPTIONS,
   TIMER_SECONDS_OPTIONS,
 } from "@letter-rush/game-core";
 import {
   COUNTDOWN_SECONDS,
+  HOST_FALLBACK_SECONDS,
   HOST_HANDOVER_SECONDS,
   MAX_PLAYERS,
   MIN_PLAYERS,
@@ -80,6 +82,7 @@ export const RULES: readonly RulesSection[] = [
     lines: [
       "Strict: answers must be spelled exactly right.",
       'Lenient: one missing, extra, wrong or swapped letter is forgiven, and repeated letters are ignored. "Pinapple" is read as Pineapple, and "Nicaraguaaaa" as Nicaragua.',
+      `Answers shorter than ${MIN_LETTERS_FOR_TYPO_HELP} letters must be spelled exactly right in both modes: "Fig" and "Cat" score, "Apl" doesn't.`,
       'An answer one letter away from two different words is too unclear and doesn\'t count. A real word from another list is never read as a typo: "Chile" is not read as "Chili".',
       'Names are never corrected: "Aosaf" and "Asaf" are different names.',
     ],
@@ -103,6 +106,7 @@ export const RULES: readonly RulesSection[] = [
     title: "Between rounds",
     lines: [
       "After each round everyone sees the results. The host starts the next round when everyone is ready, and after the last round shows the final scores.",
+      `If the host hasn't pressed it after ${HOST_FALLBACK_SECONDS} seconds, any player can.`,
     ],
   },
   {

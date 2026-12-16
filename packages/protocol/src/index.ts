@@ -28,6 +28,8 @@ export const ABANDON_SECONDS = 120;
 export const FINISHED_ROOM_SECONDS = 600;
 /** A finished room stays open this long after its last player disconnects. */
 export const FINISHED_EMPTY_SECONDS = 120;
+/** After a round's results have shown this long, any connected player can start the next round. */
+export const HOST_FALLBACK_SECONDS = 60;
 /** A host disconnected this long hands over to the earliest connected player. */
 export const HOST_HANDOVER_SECONDS = 15;
 /** A player who disconnects counts as still writing this long, so the round can't end early. */
@@ -85,6 +87,8 @@ export type RoundResults = {
   totals: Record<string, number>;
   /** True after the last round: the host's button shows the final scoreboard. */
   last: boolean;
+  /** Server time after which any connected player may press the host's button. */
+  openToAllAt: number;
 };
 
 export type CurrentRound = {
@@ -130,8 +134,8 @@ export type ClientToServerEvents = {
   "round:done": (req: { round: number; answers: Answers }, reply: Reply) => void;
   "game:play-again": (req: object, reply: Reply<{ snapshot: RoomSnapshot }>) => void;
   /**
-   * Host only, while round `round`'s results are showing: starts the next round, or after
-   * the last round shows the final scoreboard.
+   * While round `round`'s results are showing: starts the next round, or after the last
+   * round shows the final scoreboard. Host only until the results' `openToAllAt`.
    */
   "round:next": (req: { round: number }, reply: Reply) => void;
 };

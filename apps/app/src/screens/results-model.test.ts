@@ -54,6 +54,7 @@ const RESULTS: RoundResults = {
   ],
   totals: { s1: 80, s2: 110, s3: 80, s4: 40 },
   last: false,
+  openToAllAt: 60_000,
 };
 
 describe("results model", () => {
@@ -111,18 +112,29 @@ describe("results model", () => {
   });
 
   it("footer: the host gets the button, everyone else a wait line", () => {
-    expect(footer(RESULTS, true, "Sam")).toEqual({ kind: "button", label: "Start next round" });
-    expect(footer({ ...RESULTS, last: true }, true, "Sam")).toEqual({
+    expect(footer(RESULTS, true, "Sam", 0)).toEqual({ kind: "button", label: "Start next round" });
+    expect(footer({ ...RESULTS, last: true }, true, "Sam", 0)).toEqual({
       kind: "button",
       label: "Show final scores",
     });
-    expect(footer(RESULTS, false, "Sam")).toEqual({
+    expect(footer(RESULTS, false, "Sam", 59_999)).toEqual({
       kind: "wait",
       text: "Waiting for Sam to start the next round.",
     });
-    expect(footer({ ...RESULTS, last: true }, false, "Sam")).toEqual({
+    expect(footer({ ...RESULTS, last: true }, false, "Sam", 0)).toEqual({
       kind: "wait",
       text: "Waiting for Sam to show the final scores.",
+    });
+  });
+
+  it("host fallback: after 60 s everyone gets the button", () => {
+    expect(footer(RESULTS, false, "Sam", 60_000)).toEqual({
+      kind: "button",
+      label: "Start next round",
+    });
+    expect(footer({ ...RESULTS, last: true }, false, "Sam", 75_000)).toEqual({
+      kind: "button",
+      label: "Show final scores",
     });
   });
 

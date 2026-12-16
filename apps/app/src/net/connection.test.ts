@@ -226,6 +226,7 @@ describe("connection", () => {
       scores: [],
       totals: {},
       last: false,
+      openToAllAt: 0,
     });
     await vi.advanceTimersByTimeAsync(500);
     connection.flush();
@@ -339,6 +340,7 @@ describe("connection", () => {
       scores: [],
       totals: {},
       last: false,
+      openToAllAt: 0,
     });
     await vi.advanceTimersByTimeAsync(200);
     await joining;

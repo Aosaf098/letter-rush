@@ -48,6 +48,8 @@ describe("Rules page content (every rule a player needs, from docs/SPEC.md)", ()
     expect(all).toContain("none of them scores it");
     expect(all).toContain("10 more seconds");
     expect(all).toContain("The host starts the next round");
+    expect(all).toContain("If the host hasn't pressed it after 60 seconds, any player can.");
+    expect(all).toContain("Answers shorter than 4 letters must be spelled exactly right");
     expect(all).toContain(
       "If the host is gone for 15 seconds, the earliest-joined player who is still connected takes over as host. If nobody is connected then, the next player to reconnect does.",
     );
