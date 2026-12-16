@@ -1,3 +1,4 @@
+import { normaliseAnswer } from "@letter-rush/game-core";
 import { describe, expect, it } from "vitest";
 import { NAME_PATTERN } from "./check";
 import { check, namesIn } from "./testing";
@@ -60,8 +61,10 @@ describe("names", () => {
     "Fuller",
     "Morrison",
     "Richardson",
-  ])("%s (a title, particle, surname or junk) is not a name", (name) =>
-    expect(check(name, "name").status).toBe("invalid"),
+  ])("%s (a title, particle, surname or junk) is not on the names list", (name) =>
+    // Since the playtest rules any name-like answer scores (docs/SPEC.md "Name"), so the
+    // list only decides which names skip the junk filter.
+    expect(namesIn("name").map((n) => normaliseAnswer(n))).not.toContain(normaliseAnswer(name)),
   );
   it("Dung is stored with its accent as Dũng", () => {
     expect(namesIn("name")).toContain("Dũng");

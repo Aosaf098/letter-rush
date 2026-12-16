@@ -71,6 +71,40 @@ describe("spec examples with the real lists", () => {
       reason: { code: "different-word" },
     });
   });
+  it("names: any name-like answer scores; other lists' words are not names unless listed", () => {
+    for (const mode of ["strict", "lenient"] as const) {
+      for (const text of ["Aosaf", "Namir", "Nomrud", "Wynn", "Mohammed"]) {
+        expect(entryOf(text, "name", mode)).toBe(text);
+      }
+      for (const text of ["Rose", "Lily", "Chad", "Jordan", "Georgia", "Robin"]) {
+        expect(entryOf(text, "name", mode)).toBe(text);
+      }
+      for (const text of ["Mango", "France"]) {
+        expect(check(text, "name", mode)).toEqual({
+          status: "invalid",
+          reason: { code: "not-a-name" },
+        });
+      }
+      // "xkcd" and "qwrtz" fail too (see game-core names.test.ts), but X and Q are never round letters.
+      for (const text of ["fffss", "Kxcd", "Brrkt", "Ababab"]) {
+        expect(check(text, "name", mode)).toEqual({
+          status: "invalid",
+          reason: { code: "not-name-like" },
+        });
+      }
+      // On the names list, so the junk filter is skipped.
+      expect(entryOf("Armstrong", "name", mode)).toBe("Armstrong");
+      expect(entryOf("Gottschalk", "name", mode)).toBe("Gottschalk");
+    }
+  });
+  it("Aosaf and Asaf are different names; Asaf is not read as anything else", () => {
+    expect(check("Aosaf", "name", "lenient")).toEqual(
+      expect.objectContaining({ entry: "Aosaf", corrected: false }),
+    );
+    expect(check("Asaf", "name", "lenient")).toEqual(
+      expect.objectContaining({ entry: "Asaf", corrected: false }),
+    );
+  });
   it("Eggplant and Aubergine are valid fruits; Monkey is an animal", () => {
     expect(entryOf("Eggplant", "fruit")).toBeDefined();
     expect(entryOf("Aubergine", "fruit")).toBeDefined();

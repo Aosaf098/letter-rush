@@ -2,7 +2,7 @@ import { prepareWordLists, type WordListInput } from "../wordlists";
 
 /** Small word lists for tests. Not real game data. */
 export const FIXTURE_INPUT: WordListInput = {
-  name: { entries: ["Jon", "John", "Rose", "Pearl", "Israel", "Mark"] },
+  name: { entries: ["Jon", "John", "Rose", "Pearl", "Israel", "Mark", "Armstrong"] },
   country: {
     entries: [
       "Netherlands",

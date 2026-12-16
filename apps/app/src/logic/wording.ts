@@ -55,6 +55,8 @@ export function answerNote(
       ? `doesn't start with ${letter.toUpperCase()}`
       : reason.code === "ambiguous"
         ? `too close to ${joinAnd(reason.candidates)}`
-        : NOT_A[category];
+        : reason.code === "not-name-like"
+          ? "doesn't look like a name"
+          : NOT_A[category];
   return { status: "invalid", pill: "Invalid", note };
 }

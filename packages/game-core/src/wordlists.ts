@@ -34,6 +34,8 @@ export type PreparedWordLists = {
 type Internal = {
   byCategory: Record<Category, CategoryIndex>;
   allKeys: Set<string>;
+  /** Entry and alternate keys of Country, Flower, Fruit and Animal (no banned names). */
+  otherListKeys: Set<string>;
 };
 
 function internal(lists: PreparedWordLists): Internal {
@@ -80,6 +82,7 @@ function validateShape(category: Category, list: unknown): void {
 /** Builds the lookup index. Throws, naming the word and category, on bad data. */
 export function prepareWordLists(input: WordListInput): PreparedWordLists {
   const allKeys = new Set<string>();
+  const otherListKeys = new Set<string>();
   const byCategory = {} as Record<Category, CategoryIndex>;
 
   for (const category of CATEGORIES) {
@@ -112,12 +115,17 @@ export function prepareWordLists(input: WordListInput): PreparedWordLists {
     }
 
     // Names never block typo help (docs/SPEC.md, Lenient): only the other lists do.
-    if (category !== "name") for (const key of index.forms.keys()) allKeys.add(key);
+    if (category !== "name") {
+      for (const key of index.forms.keys()) {
+        allKeys.add(key);
+        otherListKeys.add(key);
+      }
+    }
     for (const key of index.banned) allKeys.add(key);
     byCategory[category] = index;
   }
 
-  return { byCategory, allKeys } as unknown as PreparedWordLists;
+  return { byCategory, allKeys, otherListKeys } as unknown as PreparedWordLists;
 }
 
 /** The form with this key in the category, if any. */
@@ -149,4 +157,9 @@ export function formsStartingWith(
   letterKey: string,
 ): readonly WordForm[] {
   return internal(lists).byCategory[category].formsByLetter.get(letterKey) ?? [];
+}
+
+/** True when the key is an entry or alternate on the Country, Flower, Fruit or Animal list. */
+export function isOtherListEntry(lists: PreparedWordLists, key: string): boolean {
+  return internal(lists).otherListKeys.has(key);
 }

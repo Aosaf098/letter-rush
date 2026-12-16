@@ -104,6 +104,12 @@ describe("wording", () => {
     const ambiguous = invalid("Lon", { code: "ambiguous", candidates: ["Lion", "Loon"] });
     expect(answerNote(ambiguous, "animal", "L", names).note).toBe("too close to Lion and Loon");
   });
+  it("invalid names: doesn't look like a name, and another list's word is not a name", () => {
+    const junk = invalid("fffss", { code: "not-name-like" });
+    expect(answerNote(junk, "name", "F", names).note).toBe("doesn't look like a name");
+    const mango = invalid("Mango", { code: "not-a-name" });
+    expect(answerNote(mango, "name", "M", names).note).toBe("not a name");
+  });
 
   it("blank", () => {
     const blank: ScoredAnswer = {

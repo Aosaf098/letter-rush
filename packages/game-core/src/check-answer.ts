@@ -3,10 +3,12 @@ import { ROUND_LETTERS } from "./letters";
 import { normaliseAnswer } from "./normalise";
 import type { SpellingMode } from "./settings";
 import { isWithinOneEdit } from "./distance";
+import { hasNameCharacters, looksLikeName } from "./names";
 import {
   findForm,
   formsStartingWith,
   isBanned,
+  isOtherListEntry,
   blocksTypoHelp,
   type PreparedWordLists,
 } from "./wordlists";
@@ -16,7 +18,11 @@ export type InvalidReason =
   | { code: "banned" }
   | { code: "not-in-list" }
   | { code: "different-word" }
-  | { code: "ambiguous"; candidates: string[] };
+  | { code: "ambiguous"; candidates: string[] }
+  /** Name only: a word from the Country, Flower, Fruit or Animal list that isn't a listed name. */
+  | { code: "not-a-name" }
+  /** Name only: fails the name checks (characters, vowels, repeated letters, consonants). */
+  | { code: "not-name-like" };
 
 export type AnswerCheck =
   | { status: "valid"; entry: string; key: string; corrected: boolean }
@@ -49,6 +55,8 @@ export function checkAnswer(input: AnswerInput, lists: PreparedWordLists): Answe
   const form = findForm(lists, category, key);
   if (form) return { status: "valid", entry: form.entry, key: form.entryKey, corrected: false };
 
+  if (category === "name") return checkUnlistedName(input.text, key, lists);
+
   if (isBanned(lists, category, key)) return invalid({ code: "banned" });
 
   if (input.mode === "strict") return invalid({ code: "not-in-list" });
@@ -68,4 +76,15 @@ export function checkAnswer(input: AnswerInput, lists: PreparedWordLists): Answe
   }
   const [[entryKey, entry]] = [...entries] as [[string, string]];
   return { status: "valid", entry, key: entryKey, corrected: true };
+}
+
+/** A Name answer that isn't on the names list: any name-like answer, never corrected. */
+function checkUnlistedName(text: string, key: string, lists: PreparedWordLists): AnswerCheck {
+  if (isOtherListEntry(lists, key)) return invalid({ code: "not-a-name" });
+  if (!hasNameCharacters(text) || !looksLikeName(key)) return invalid({ code: "not-name-like" });
+  const entry = text
+    .replace(/\p{Cf}/gu, "")
+    .trim()
+    .replace(/\s+/g, " ");
+  return { status: "valid", entry, key, corrected: false };
 }
