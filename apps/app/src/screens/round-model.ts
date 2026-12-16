@@ -89,3 +89,8 @@ export function doneHint(
 export function enterHint(focused: number | null, count: number): string {
   return focused === count - 1 ? "to finish" : "for the next box";
 }
+
+/** Phone keyboards: stay up between answer boxes; close after Enter in the last one (Done). */
+export function submitBehaviorFor(index: number, count: number): "submit" | "blurAndSubmit" {
+  return index === count - 1 ? "blurAndSubmit" : "submit";
+}

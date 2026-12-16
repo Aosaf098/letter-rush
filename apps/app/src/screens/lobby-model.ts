@@ -103,3 +103,14 @@ export function settleSettings(
 export function settingsNote(isHost: boolean, hostName: string): string {
   return isHost ? "Only the host can change these." : `Only ${hostName} can change these.`;
 }
+
+/**
+ * A settings change the server rejected: snap back to the server's settings if it was
+ * the latest change; a late failure of an older change keeps the newer pending one.
+ */
+export function pendingAfterFailure(
+  pendingNow: GameSettings | null,
+  sent: GameSettings,
+): GameSettings | null {
+  return pendingNow === sent ? null : pendingNow;
+}

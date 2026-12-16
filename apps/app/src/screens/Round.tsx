@@ -8,7 +8,7 @@ import { Button } from "../ui/controls";
 import { Banner, Card, Row, Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
 import { useLayout } from "../ui/useLayout";
-import { canPressDone } from "./round-model";
+import { canPressDone, submitBehaviorFor } from "./round-model";
 import { RoundWide } from "./RoundWide";
 import { useRound, type RoundModel } from "./useRound";
 
@@ -133,7 +133,7 @@ function RoundPhone({
               onChangeText={(text) => type(category, text)}
               onSubmitEditing={() => enter(i)}
               returnKeyType={i === rows.length - 1 ? "done" : "next"}
-              submitBehavior="submit"
+              submitBehavior={submitBehaviorFor(i, rows.length)}
               keyboardAppearance={scheme}
               editable={!locked}
               accessibilityLabel={label}

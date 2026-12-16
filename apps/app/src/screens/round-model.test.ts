@@ -10,6 +10,7 @@ import {
   progress,
   rowsFor,
   scoresSoFar,
+  submitBehaviorFor,
 } from "./round-model";
 import type { PublicPlayer, RoundResults } from "@letter-rush/protocol";
 
@@ -131,5 +132,13 @@ describe("round hints", () => {
     expect(enterHint(0, 4)).toBe("for the next box");
     expect(enterHint(null, 4)).toBe("for the next box");
     expect(enterHint(3, 4)).toBe("to finish");
+  });
+});
+
+describe("phone keyboard on Enter", () => {
+  it("keeps the keyboard up between boxes and closes it after the last one", () => {
+    expect(submitBehaviorFor(0, 4)).toBe("submit");
+    expect(submitBehaviorFor(2, 4)).toBe("submit");
+    expect(submitBehaviorFor(3, 4)).toBe("blurAndSubmit");
   });
 });

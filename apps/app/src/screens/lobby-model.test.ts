@@ -4,6 +4,7 @@ import type { GameSettings } from "@letter-rush/game-core";
 import {
   headerLine,
   mergePendingSettings,
+  pendingAfterFailure,
   seatSlots,
   settingsNote,
   settleSettings,
@@ -126,5 +127,16 @@ describe("settings note", () => {
   it("guests are told by name who can change the settings", () => {
     expect(settingsNote(false, "Sam")).toBe("Only Sam can change these.");
     expect(settingsNote(true, "Sam")).toBe("Only the host can change these.");
+  });
+});
+
+describe("a rejected settings change", () => {
+  const a = { rounds: 10, timerSeconds: 60, mode: "strict", categories: [] } as GameSettings;
+  const b = { ...a, mode: "lenient" } as GameSettings;
+  it("snaps back to the server's settings when it was the latest change", () => {
+    expect(pendingAfterFailure(a, a)).toBeNull();
+  });
+  it("a late failure of an older change keeps the newer pending one", () => {
+    expect(pendingAfterFailure(b, a)).toBe(b);
   });
 });

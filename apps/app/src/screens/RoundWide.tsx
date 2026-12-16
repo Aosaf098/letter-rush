@@ -9,7 +9,7 @@ import { roundWideColumns } from "../ui/layout";
 import { Banner, Card, Row } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
 import { Column, Columns, WideScreen } from "../ui/wide";
-import { canPressDone } from "./round-model";
+import { canPressDone, submitBehaviorFor } from "./round-model";
 import type { RoundModel } from "./useRound";
 
 /**
@@ -141,7 +141,7 @@ export function RoundWide({
                   onFocus={onFocus(i)}
                   onBlur={onBlur}
                   returnKeyType={i === rows.length - 1 ? "done" : "next"}
-                  submitBehavior="submit"
+                  submitBehavior={submitBehaviorFor(i, rows.length)}
                   keyboardAppearance={scheme}
                   editable={!locked}
                   accessibilityLabel={label}

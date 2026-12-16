@@ -9,6 +9,7 @@ import type { RoomState } from "../state/room-state";
 import { useFlash } from "../ui/useFlash";
 import {
   mergePendingSettings,
+  pendingAfterFailure,
   settingsNote,
   settleSettings,
   shownSettings,
@@ -45,10 +46,8 @@ export function useLobby(state: RoomState) {
     const ack = await connection.updateSettings(sent);
     if (!ack.ok) {
       // Snap back to the server's settings.
-      if (pendingRef.current === sent) {
-        pendingRef.current = null;
-        setPending(null);
-      }
+      pendingRef.current = pendingAfterFailure(pendingRef.current, sent);
+      setPending(pendingRef.current);
       setError(ack.error === "offline" ? "You're offline." : errorText(ack.error));
     }
   };
