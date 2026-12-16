@@ -97,7 +97,12 @@ export function Segmented<T extends string | number>({
             onPress={() => onChange(option.value)}
             style={[styles.segment, { backgroundColor: look.backgroundColor }]}
           >
-            <Txt variant="small" weight={selected ? "semibold" : "regular"} color={look.text}>
+            <Txt
+              variant="small"
+              weight={selected ? "semibold" : "regular"}
+              color={look.text}
+              center
+            >
               {option.label}
             </Txt>
           </Pressable>
@@ -175,6 +180,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: 10,
     minHeight: 40,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
   },
   chip: {
     flex: 1,
