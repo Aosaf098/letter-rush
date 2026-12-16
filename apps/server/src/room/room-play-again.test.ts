@@ -1,9 +1,8 @@
 import type { GameSettings } from "@letter-rush/game-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { answersFor, FOUR, id, makeRoom, seat, sid } from "./test-helpers";
+import { answersFor, finishGame, FOUR, id, makeRoom, seat, sid } from "./test-helpers";
 
 const SETTINGS: GameSettings = { rounds: 5, timerSeconds: 45, mode: "strict", categories: FOUR };
-const GAME_MS = 5 * (45_000 + 1_000 + 10_000);
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -19,7 +18,7 @@ async function finishedGame(players = 5) {
   made.room.updateSettings(id(1), SETTINGS);
   made.room.start(id(1));
   made.room.submitAnswers(id(1), 1, answersFor("A"));
-  await vi.advanceTimersByTimeAsync(GAME_MS);
+  await finishGame(made.room, made.outbox, SETTINGS.rounds);
   expect(made.room.phase).toBe("finished");
   return made;
 }
@@ -79,7 +78,7 @@ describe("Play again", () => {
     expect(room.start(id(1))).toEqual({ ok: true });
     expect(outbox.last("round:started")).toMatchObject({ round: 1, letter: "A" });
     room.submitAnswers(id(2), 1, answersFor("A"));
-    await vi.advanceTimersByTimeAsync(GAME_MS);
+    await finishGame(room, outbox, SETTINGS.rounds);
     expect(recorder.games).toHaveLength(2);
     expect(recorder.games[1]!.rounds).toHaveLength(5);
     expect(recorder.games[1]!.standings[0]).toMatchObject({ seatId: sid(2), total: 40 });

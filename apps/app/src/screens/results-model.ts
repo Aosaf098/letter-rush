@@ -1,6 +1,5 @@
 import type { Category } from "@letter-rush/game-core";
 import type { PublicPlayer, PublicStanding, RoundResults } from "@letter-rush/protocol";
-import { wholeSeconds } from "../logic/clock";
 import { perfectRoundsText } from "../logic/standings";
 import { answerNote, CATEGORY_LABEL, type AnswerNote } from "../logic/wording";
 
@@ -72,11 +71,18 @@ export function standingsRows(
   return rows.sort((a, b) => a.place - b.place);
 }
 
-/** "Next round starts in 10 seconds", or after the last round "Final scores in 10 seconds". */
-export function footerText(results: RoundResults, msLeft: number): string {
-  const s = wholeSeconds(msLeft);
-  const seconds = `${s} ${s === 1 ? "second" : "seconds"}`;
-  return results.last ? `Final scores in ${seconds}` : `Next round starts in ${seconds}`;
+export type Footer = { kind: "button"; label: string } | { kind: "wait"; text: string };
+
+/**
+ * The host starts each round (docs/SPEC.md "Round flow"): the host gets "Start next round"
+ * (after the last round "Show final scores"); everyone else waits for them by name.
+ */
+export function footer(results: RoundResults, isHost: boolean, hostName: string): Footer {
+  if (isHost) {
+    return { kind: "button", label: results.last ? "Show final scores" : "Start next round" };
+  }
+  const what = results.last ? "show the final scores" : "start the next round";
+  return { kind: "wait", text: `Waiting for ${hostName} to ${what}.` };
 }
 
 export type FinalRow = {

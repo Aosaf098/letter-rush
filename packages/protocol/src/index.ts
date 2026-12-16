@@ -20,8 +20,6 @@ export const MAX_PLAYERS = 8;
 export const COUNTDOWN_SECONDS = 10;
 /** Answers still arriving this long after a round's end are accepted (network delay). */
 export const ANSWER_GRACE_MS = 1000;
-/** How long round results are shown before the next round (or the final scoreboard). */
-export const RESULTS_SECONDS = 10;
 /** A disconnected player keeps their lobby seat this long. */
 export const LOBBY_SEAT_SECONDS = 120;
 /** A running game with nobody connected this long is abandoned. */
@@ -30,7 +28,7 @@ export const ABANDON_SECONDS = 120;
 export const FINISHED_ROOM_SECONDS = 600;
 /** A finished room stays open this long after its last player disconnects. */
 export const FINISHED_EMPTY_SECONDS = 120;
-/** A lobby host disconnected this long hands over to the earliest connected player. */
+/** A host disconnected this long hands over to the earliest connected player. */
 export const HOST_HANDOVER_SECONDS = 15;
 /** A player who disconnects counts as still writing this long, so the round can't end early. */
 export const DISCONNECT_GRACE_SECONDS = 5;
@@ -85,8 +83,7 @@ export type RoundResults = {
   scores: RoundScore[];
   /** Game totals after this round, by seat ID. */
   totals: Record<string, number>;
-  /** Server time when the next round (or the final scoreboard) starts. */
-  nextAt: number;
+  /** True after the last round: the host's button shows the final scoreboard. */
   last: boolean;
 };
 
@@ -132,6 +129,11 @@ export type ClientToServerEvents = {
   "round:answers": (req: { round: number; answers: Answers }, reply: Reply) => void;
   "round:done": (req: { round: number; answers: Answers }, reply: Reply) => void;
   "game:play-again": (req: object, reply: Reply<{ snapshot: RoomSnapshot }>) => void;
+  /**
+   * Host only, while round `round`'s results are showing: starts the next round, or after
+   * the last round shows the final scoreboard.
+   */
+  "round:next": (req: { round: number }, reply: Reply) => void;
 };
 
 export type ServerToClientEvents = {

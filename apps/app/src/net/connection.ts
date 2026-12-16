@@ -38,14 +38,14 @@ export type Connection = {
   flush(): void;
   done(round: number, answers: Answers): Promise<Result>;
   playAgain(): Promise<Result>;
+  /** Host only: start the round after `round` (or show the final scores after the last). */
+  nextRound(round: number): Promise<Result>;
   /** Try to reconnect now (Reconnecting screen). */
   retry(): void;
 };
 
 const REQUEST_TIMEOUT_MS = 8_000;
 const ANSWER_DEBOUNCE_MS = 300;
-/** Join replies that mean the stored room can't be rejoined. */
-const GONE: readonly AppError[] = ["room-not-found", "game-finished", "game-running", "room-full"];
 const SERVER_EVENTS: readonly (keyof ServerToClientEvents)[] = [
   "room:player-joined",
   "room:player-left",
@@ -226,6 +226,7 @@ export function createConnection(deps: {
     },
     updateSettings: (settings) => request("settings:update", { settings }),
     start: () => request("game:start", {}),
+    nextRound: (round) => request("round:next", { round }),
     sendAnswers(round, answers) {
       pending = { round, answers };
       typed = { round, answers };

@@ -204,6 +204,16 @@ describe("connection", () => {
     expect(connection.state()?.snapshot.current?.youAreDone).toBe(true);
   });
 
+  it("nextRound asks the server to start the round after the given one", async () => {
+    const { socket, connection } = setup();
+    socket.connect();
+    socket.reply = () => ({ ok: true, snapshot: snapshot("K7M2Q", 1) });
+    await connection.join("K7M2Q", "Sam");
+    socket.reply = () => ({ ok: false, error: "not-host" });
+    expect(await connection.nextRound(1)).toEqual({ ok: false, error: "not-host" });
+    expect(socket.ofType("round:next")[0]!.payload).toEqual({ round: 1 });
+  });
+
   it("no answers are sent once the round's results have arrived", async () => {
     const { socket, connection } = setup();
     socket.connect();
@@ -215,7 +225,6 @@ describe("connection", () => {
       letter: "M",
       scores: [],
       totals: {},
-      nextAt: 0,
       last: false,
     });
     await vi.advanceTimersByTimeAsync(500);
@@ -329,7 +338,6 @@ describe("connection", () => {
       letter: "M",
       scores: [],
       totals: {},
-      nextAt: 0,
       last: false,
     });
     await vi.advanceTimersByTimeAsync(200);

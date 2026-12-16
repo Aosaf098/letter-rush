@@ -12,7 +12,7 @@ import { createIdentity, memoryStore } from "../../app/src/identity";
 import { gameGraph } from "../../app/src/logic/graph";
 import { createConnection, type Connection, type SocketLike } from "../../app/src/net/connection";
 import { rowsFor } from "../../app/src/screens/round-model";
-import { answerRows } from "../../app/src/screens/results-model";
+import { answerRows, footer } from "../../app/src/screens/results-model";
 import type { RoomState } from "../../app/src/state/room-state";
 import { InMemoryGameRecorder } from "./game-recorder";
 import { startTestServer } from "./test-clients";
@@ -136,6 +136,20 @@ describe("the app's client code against the real server", () => {
         () => who.every((c) => snap(c).rounds.length >= round),
         `results of round ${round}`,
       );
+      // The host starts each round; the others wait for them by name.
+      const results = snap(c1).rounds[round - 1]!;
+      expect(footer(results, true, "Sam")).toMatchObject({ kind: "button" });
+      const guest = snap(c2);
+      const host = guest.players.find((p) => p.isHost)!;
+      expect(footer(results, host.seatId === guest.you, host.nickname)).toEqual({
+        kind: "wait",
+        text:
+          round === 5
+            ? "Waiting for Sam to show the final scores."
+            : "Waiting for Sam to start the next round.",
+      });
+      expect(await c2.connection.nextRound(round)).toEqual({ ok: false, error: "not-host" });
+      expect(await c1.connection.nextRound(round)).toEqual({ ok: true });
     };
 
     await playRound(1, clients);

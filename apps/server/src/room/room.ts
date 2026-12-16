@@ -17,7 +17,6 @@ import {
   LOBBY_SEAT_SECONDS,
   COUNTDOWN_SECONDS,
   MIN_PLAYERS,
-  RESULTS_SECONDS,
   type Ack,
   type PublicStanding,
   type Answers,
@@ -117,6 +116,8 @@ export class Room {
   private emptyTimer: Timer | undefined;
   /** Lobby host disconnected: hands over after HOST_HANDOVER_SECONDS. */
   private hostTimer: Timer | undefined;
+  /** The host has been gone HOST_HANDOVER_SECONDS with nobody to take over: the next to reconnect does. */
+  private hostOverdue = false;
   /** Players who disconnected mid-round and still count as writing, by player ID. */
   private readonly graceTimers = new Map<string, Timer>();
   private closed = false;
@@ -154,6 +155,12 @@ export class Room {
     if (playerId === this.seats.hostId) {
       this.cancel(this.hostTimer);
       this.hostTimer = undefined;
+      this.hostOverdue = false;
+    } else if (this.hostOverdue) {
+      this.hostOverdue = false;
+      const hostBefore = this.seats.hostId;
+      this.seats.hostId = playerId;
+      this.announceHostChange(hostBefore);
     }
     if (result.rejoined) {
       this.deps.outbox.toAll("room:player-connection", { seatId: seat.seatId, connected: true });
@@ -184,6 +191,10 @@ export class Room {
     if (!seat || !seat.connected) return;
     this.seats.setConnected(playerId, false);
     this.deps.outbox.toAll("room:player-connection", { seatId: seat.seatId, connected: false });
+    if (playerId === this.seats.hostId && this._phase !== "finished") {
+      this.cancel(this.hostTimer);
+      this.hostTimer = this.later(this.ms(HOST_HANDOVER_SECONDS * 1000), () => this.handOverHost());
+    }
     const nobodyConnected = this.seats.connected().length === 0;
     if (this._phase === "lobby") {
       const timer = this.later(this.ms(LOBBY_SEAT_SECONDS * 1000), () => {
@@ -191,12 +202,6 @@ export class Room {
         this.leave(playerId);
       });
       this.seatTimers.set(playerId, timer);
-      if (playerId === this.seats.hostId) {
-        this.cancel(this.hostTimer);
-        this.hostTimer = this.later(this.ms(HOST_HANDOVER_SECONDS * 1000), () =>
-          this.handOverHost(),
-        );
-      }
     } else if (this._phase === "playing") {
       const grace = this.later(this.ms(DISCONNECT_GRACE_SECONDS * 1000), () => {
         this.graceTimers.delete(playerId);
@@ -330,7 +335,7 @@ export class Room {
       settings: this.game?.settings ?? this.settings,
       rounds: this.game?.results ?? [],
       current: this.game?.current ? currentRoundView(this.game.current, forPlayerId) : null,
-      standings: this.game?.standings ?? null,
+      standings: this._phase === "finished" ? (this.game?.standings ?? null) : null,
       now: Date.now(),
     });
   }
@@ -412,12 +417,19 @@ export class Room {
     if (writing.every((s) => current.done.has(s.playerId))) this.scoreCurrent();
   }
 
-  /** The lobby host has been gone HOST_HANDOVER_SECONDS: the earliest connected player takes over. */
+  /**
+   * The host has been gone HOST_HANDOVER_SECONDS (lobby or game): the earliest connected
+   * player takes over, or, with nobody connected, the next player to reconnect.
+   */
   private handOverHost(): void {
     this.hostTimer = undefined;
     const host = this.seats.hostId === undefined ? undefined : this.seats.get(this.seats.hostId);
+    if (this._phase === "finished" || !host || host.connected) return;
     const next = this.seats.connected()[0];
-    if (this._phase !== "lobby" || !host || host.connected || !next) return;
+    if (!next) {
+      this.hostOverdue = true;
+      return;
+    }
     const hostBefore = this.seats.hostId;
     this.seats.hostId = next.playerId;
     this.announceHostChange(hostBefore);
@@ -467,23 +479,43 @@ export class Room {
     }
 
     const last = current.round >= settings.rounds;
-    const nextAt = Date.now() + this.ms(RESULTS_SECONDS * 1000);
     const results: RoundResults = {
       round: current.round,
       letter: current.letter,
       scores,
       totals,
-      nextAt,
       last,
     };
     game.results.push(results);
     this.deps.outbox.toAll("round:results", results);
-    this.later(nextAt - Date.now(), () =>
-      last ? this.finish() : this.startRound(current.round + 1),
-    );
+    // The game is complete, and saved, as soon as the last round is scored.
+    if (last) this.complete();
   }
 
-  private finish(): void {
+  /**
+   * Host only, while round `rawRound`'s results are showing: starts the next round, or after
+   * the last round shows the final scoreboard. The round number stops a stale or repeated
+   * tap from skipping a round.
+   */
+  nextRound(playerId: string, rawRound: unknown): Ack {
+    if (!this.seats.has(playerId)) return { ok: false, error: "not-in-room" };
+    const round = parseRound(rawRound);
+    if (round === null) return { ok: false, error: "bad-input" };
+    const game = this.game;
+    const waiting =
+      this._phase === "playing" &&
+      game !== null &&
+      game.current === null &&
+      game.results.length === round;
+    if (!waiting) return { ok: false, error: "wrong-phase" };
+    if (this.seats.hostId !== playerId) return { ok: false, error: "not-host" };
+    if (round >= game.settings.rounds) this.finish();
+    else this.startRound(round + 1);
+    return { ok: true };
+  }
+
+  /** Computes the standings and saves the game, right after the last round is scored. */
+  private complete(): void {
     const game = this.game!;
     const seats = this.seats.list();
     const roundTotals = Object.fromEntries(
@@ -496,11 +528,6 @@ export class Room {
       ({ playerId: seatId, ...rest }) => ({ seatId, ...rest }),
     );
     game.standings = standings;
-    this._phase = "finished";
-    this.deps.outbox.toAll("game:finished", { standings });
-    this.cancel(this.abandonTimer);
-    this.abandonTimer = undefined;
-    this.finishedTimer = this.later(this.ms(FINISHED_ROOM_SECONDS * 1000), () => this.close());
     void this.record({
       code: this.code,
       startedAt: game.startedAt,
@@ -510,6 +537,19 @@ export class Room {
       rounds: game.results.map((r) => ({ round: r.round, letter: r.letter, scores: r.scores })),
       standings,
     });
+  }
+
+  /** The host pressed Show final scores: everyone moves to the final scoreboard. */
+  private finish(): void {
+    const game = this.game!;
+    this._phase = "finished";
+    this.cancel(this.hostTimer);
+    this.hostTimer = undefined;
+    this.hostOverdue = false;
+    this.deps.outbox.toAll("game:finished", { standings: game.standings! });
+    this.cancel(this.abandonTimer);
+    this.abandonTimer = undefined;
+    this.finishedTimer = this.later(this.ms(FINISHED_ROOM_SECONDS * 1000), () => this.close());
     if (this.seats.connected().length === 0) this.closeWhenEmpty();
   }
 

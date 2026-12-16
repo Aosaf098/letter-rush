@@ -32,7 +32,6 @@ const results = (round: number): RoundResults => ({
   letter: "A",
   scores: [],
   totals: { s1: 10 * round },
-  nextAt: 0,
   last: false,
 });
 

@@ -227,7 +227,6 @@ const results = (round: number, letter: string, s1: number, missed = false): Rou
     { seatId: "s2", total: 10, answers: {}, missed: false },
   ],
   totals: {},
-  nextAt: 0,
   last: false,
 });
 

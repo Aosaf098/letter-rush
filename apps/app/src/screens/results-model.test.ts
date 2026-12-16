@@ -1,7 +1,7 @@
 import type { PlayerRoundScore, ScoredAnswer } from "@letter-rush/game-core";
 import type { PublicPlayer, PublicStanding, RoundResults } from "@letter-rush/protocol";
 import { describe, expect, it } from "vitest";
-import { answerRows, finalRows, footerText, standingsRows } from "./results-model";
+import { answerRows, finalRows, footer, standingsRows } from "./results-model";
 
 const players: PublicPlayer[] = ["Sam", "Lina", "Omar", "Priya"].map((nickname, i) => ({
   seatId: `s${i + 1}`,
@@ -53,7 +53,6 @@ const RESULTS: RoundResults = {
     { seatId: "s4", total: 0, missed: true, answers: {} },
   ],
   totals: { s1: 80, s2: 110, s3: 80, s4: 40 },
-  nextAt: 0,
   last: false,
 };
 
@@ -111,9 +110,20 @@ describe("results model", () => {
     ]);
   });
 
-  it("footer counts down to the next round or the final scores", () => {
-    expect(footerText(RESULTS, 9_200)).toBe("Next round starts in 10 seconds");
-    expect(footerText({ ...RESULTS, last: true }, 1_000)).toBe("Final scores in 1 second");
+  it("footer: the host gets the button, everyone else a wait line", () => {
+    expect(footer(RESULTS, true, "Sam")).toEqual({ kind: "button", label: "Start next round" });
+    expect(footer({ ...RESULTS, last: true }, true, "Sam")).toEqual({
+      kind: "button",
+      label: "Show final scores",
+    });
+    expect(footer(RESULTS, false, "Sam")).toEqual({
+      kind: "wait",
+      text: "Waiting for Sam to start the next round.",
+    });
+    expect(footer({ ...RESULTS, last: true }, false, "Sam")).toEqual({
+      kind: "wait",
+      text: "Waiting for Sam to show the final scores.",
+    });
   });
 
   it("final rows with perfect rounds", () => {

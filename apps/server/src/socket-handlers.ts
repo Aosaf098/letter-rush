@@ -187,6 +187,12 @@ export function attachSocketHandlers(io: GameServer, deps: ServerDeps): void {
       return seat.room.done(seat.playerId, field(req, "round"), field(req, "answers"));
     });
 
+    handle("round:next", async (req) => {
+      const seat = await current();
+      if (!seat) return { ok: false, error: "not-in-room" };
+      return seat.room.nextRound(seat.playerId, field(req, "round"));
+    });
+
     handle("game:play-again", async () => {
       const seat = await current();
       if (!seat) return { ok: false, error: "not-in-room" };

@@ -86,14 +86,21 @@ describe("a full game over sockets", () => {
 
     // Player 3 drops before round 2 and misses it.
     players[2]!.disconnect();
+    // The host starts each round; a guest can't.
+    expect(await request(players[1]!, "round:next", { round: 1 })).toEqual({
+      ok: false,
+      error: "not-host",
+    });
     const round2 = next(host, "round:started");
     resultsNext = next(host, "round:results");
+    expect(await request(host, "round:next", { round: 1 })).toEqual({ ok: true });
     await round2;
     await play(2, [1, 2, 4]);
     await resultsNext;
 
     // Player 3 comes back during round 3 with the same player ID.
     const round3 = next(host, "round:started");
+    expect(await request(host, "round:next", { round: 2 })).toEqual({ ok: true });
     await round3;
     const back = await server.client();
     const rejoined = await request(back, "room:join", { code, playerId: pid(3), nickname: "P3" });
@@ -108,11 +115,14 @@ describe("a full game over sockets", () => {
     for (const round of [4, 5]) {
       const startedNext = next(host, "round:started");
       resultsNext = next(host, "round:results");
+      expect(await request(host, "round:next", { round: round - 1 })).toEqual({ ok: true });
       await startedNext;
       await play(round, [1, 2, 3, 4]);
       await resultsNext;
     }
-    const finished = await next(host, "game:finished");
+    const finishedNext = next(host, "game:finished");
+    expect(await request(host, "round:next", { round: 5 })).toEqual({ ok: true });
+    const finished = await finishedNext;
 
     // Five rounds, five different letters.
     expect(results.map((r) => r.round)).toEqual([1, 2, 3, 4, 5]);

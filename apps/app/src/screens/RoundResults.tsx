@@ -1,36 +1,61 @@
 import { ChevronRight } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { timeLeftMs } from "../logic/clock";
+import { errorText } from "../logic/errors";
+import { useGame } from "../state/game-context";
 import type { RoomState } from "../state/room-state";
 import { useTheme } from "../theme/theme";
 import { StatusPill } from "../ui/badges";
 import { AnswerPicture } from "../ui/pictures";
+import { Button } from "../ui/controls";
 import { Card, Row, Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
-import { useNow } from "../ui/useNow";
-import { answerRows, footerText, standingsRows } from "./results-model";
+import { answerRows, footer, standingsRows } from "./results-model";
 
 export function RoundResults({ state }: { state: RoomState }) {
   const { colors } = useTheme();
-  const { snapshot, offset } = state;
+  const { connection } = useGame();
+  const { snapshot } = state;
   const { players, you, settings } = snapshot;
   const results = snapshot.rounds[snapshot.rounds.length - 1]!;
   const [selected, setSelected] = useState(you);
-  const now = useNow();
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const nameOf = (seatId: string) => players.find((p) => p.seatId === seatId)?.nickname ?? "Player";
 
   const mine = results.scores.find((s) => s.seatId === you);
   const rows = answerRows(results, selected, settings.categories, nameOf);
   const standings = standingsRows(results, players, you);
   const whose = selected === you ? "Your answers" : `${nameOf(selected)}'s answers`;
+  const host = players.find((p) => p.isHost);
+  const action = footer(results, host?.seatId === you, host?.nickname ?? "the host");
+
+  // One tap at a time; the round number stops a stale tap from skipping a round.
+  const next = async () => {
+    setSending(true);
+    setError(null);
+    const ack = await connection.nextRound(results.round);
+    setSending(false);
+    if (!ack.ok) setError(ack.error === "offline" ? "You're offline." : errorText(ack.error));
+  };
 
   return (
     <Screen
       footer={
-        <Txt variant="small" color="muted" center accessibilityLiveRegion="polite">
-          {footerText(results, timeLeftMs(results.nextAt, offset, now))}
-        </Txt>
+        action.kind === "button" ? (
+          <>
+            {error ? (
+              <Txt variant="label" color={colors.status.invalid.text} center>
+                {error}
+              </Txt>
+            ) : null}
+            <Button label={action.label} onPress={next} disabled={sending} />
+          </>
+        ) : (
+          <Txt variant="small" color="muted" center accessibilityLiveRegion="polite">
+            {action.text}
+          </Txt>
+        )
       }
     >
       <View style={styles.header}>

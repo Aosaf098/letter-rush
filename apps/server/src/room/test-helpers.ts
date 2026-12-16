@@ -6,7 +6,7 @@ import {
   type PreparedWordLists,
   type WordListInput,
 } from "@letter-rush/game-core";
-import type { ServerToClientEvents } from "@letter-rush/protocol";
+import { ANSWER_GRACE_MS, type ServerToClientEvents } from "@letter-rush/protocol";
 import { vi } from "vitest";
 import { InMemoryGameRecorder, type GameRecorder } from "../game-recorder";
 import { Room, type RoomDeps, type RoomOutbox } from "./room";
@@ -87,4 +87,55 @@ export const FOUR: Category[] = ["name", "country", "flower", "fruit"];
 /** Answers "<letter> <category>" (or with a suffix) for every given category. */
 export function answersFor(letter: string, categories: readonly Category[] = FOUR, suffix = "") {
   return Object.fromEntries(categories.map((c) => [c, `${letter} ${c}${suffix}`]));
+}
+
+/** Lets the open round run out (no Done) until its results are sent. */
+export async function runOutRound(outbox: RecordingOutbox): Promise<void> {
+  const started = outbox.last("round:started");
+  const events = outbox.sent.map((s) => s.event);
+  if (events.lastIndexOf("round:results") > events.lastIndexOf("round:started")) return;
+  await vi.advanceTimersByTimeAsync(started.endsAt + ANSWER_GRACE_MS - Date.now());
+}
+
+/**
+ * Plays on (rounds run out by their timer, the host presses Start next round) until
+ * round `n` has started.
+ */
+export async function toRound(
+  room: Room,
+  outbox: RecordingOutbox,
+  n: number,
+  hostId?: string,
+): Promise<void> {
+  while (outbox.last("round:started").round < n) {
+    await runOutRound(outbox);
+    const round = outbox.last("round:started").round;
+    const next = room.nextRound(hostId ?? currentHost(room), round);
+    if (!next.ok) throw new Error(`nextRound ${round} failed: ${next.error}`);
+  }
+}
+
+/** Plays on until round `n`'s results have been sent. */
+export async function toResultsOf(
+  room: Room,
+  outbox: RecordingOutbox,
+  n: number,
+  hostId?: string,
+): Promise<void> {
+  await toRound(room, outbox, n, hostId);
+  await runOutRound(outbox);
+}
+
+/** The host's player ID (players are seated as id(n) in seat sn). */
+export function currentHost(room: Room): string {
+  const host = room.snapshot(id(1)).players.find((p) => p.isHost);
+  if (!host) throw new Error("no host");
+  return id(Number(host.seatId.slice(1)));
+}
+
+/** Plays the whole game out and has the host show the final scores. */
+export async function finishGame(room: Room, outbox: RecordingOutbox, rounds: number) {
+  await toResultsOf(room, outbox, rounds);
+  const shown = room.nextRound(currentHost(room), rounds);
+  if (!shown.ok) throw new Error(`show final scores failed: ${shown.error}`);
 }

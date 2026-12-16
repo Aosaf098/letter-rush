@@ -1,6 +1,7 @@
 import type { GameSettings } from "@letter-rush/game-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answersFor, FOUR, id, makeRoom, seat } from "./test-helpers";
+import { finishGame } from "./test-helpers";
 
 const SETTINGS: GameSettings = { rounds: 5, timerSeconds: 45, mode: "lenient", categories: FOUR };
 
@@ -24,7 +25,7 @@ describe("player IDs stay secret", () => {
     room.disconnect(id(4));
     const midRound = room.snapshot(id(1));
     room.join(id(4), "P4");
-    await vi.advanceTimersByTimeAsync(5 * 56_000);
+    await finishGame(room, outbox, SETTINGS.rounds);
     room.playAgain(id(1));
 
     const visible = JSON.stringify([outbox.sent, midRound, room.snapshot(id(2))]);

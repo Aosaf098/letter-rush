@@ -6,12 +6,21 @@ import {
 } from "@letter-rush/game-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RoomDeps } from "./room";
-import { answersFor, FOUR, id, makeLists, makeRoom, seat, sid } from "./test-helpers";
+import {
+  answersFor,
+  FOUR,
+  id,
+  makeLists,
+  makeRoom,
+  seat,
+  sid,
+  toResultsOf,
+  toRound,
+} from "./test-helpers";
 
 const SETTINGS: GameSettings = { rounds: 5, timerSeconds: 60, mode: "lenient", categories: FOUR };
 const ROUND_MS = 60_000;
 const GRACE_MS = 1_000;
-const RESULTS_MS = 10_000;
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -29,19 +38,6 @@ function startGame(settings: Partial<GameSettings> = {}, deps: Partial<RoomDeps>
   const started = made.room.start(id(1));
   if (!started.ok) throw new Error(`start failed: ${started.error}`);
   return { ...made, ids, t0 };
-}
-
-const CYCLE_MS = ROUND_MS + GRACE_MS + RESULTS_MS;
-
-/** Moves to the moment round `n` starts (no Done pressed in earlier rounds). */
-async function toRound(n: number, t0: number) {
-  await vi.advanceTimersByTimeAsync(t0 + (n - 1) * CYCLE_MS - Date.now());
-}
-
-/** Moves to the moment round `n`'s results are sent (no Done pressed). */
-async function toResultsOf(n: number, t0: number) {
-  const roundStart = t0 + (n - 1) * (ROUND_MS + GRACE_MS + RESULTS_MS);
-  await vi.advanceTimersByTimeAsync(roundStart + ROUND_MS + GRACE_MS - Date.now());
 }
 
 describe("Room rounds", () => {
@@ -69,12 +65,12 @@ describe("Room rounds", () => {
   });
 
   it("refuses answers after the round is scored, and for another round", async () => {
-    const { room, t0 } = startGame();
+    const { room, outbox } = startGame();
     expect(room.submitAnswers(id(1), 2, answersFor("A"))).toEqual({
       ok: false,
       error: "wrong-round",
     });
-    await toResultsOf(1, t0);
+    await toResultsOf(room, outbox, 1);
     expect(room.submitAnswers(id(1), 1, answersFor("A"))).toEqual({
       ok: false,
       error: "round-closed",
@@ -89,19 +85,19 @@ describe("Room rounds", () => {
   });
 
   it("keeps only the latest answers a player sent", async () => {
-    const { room, outbox, t0 } = startGame();
+    const { room, outbox } = startGame();
     room.submitAnswers(id(1), 1, answersFor("A"));
     room.submitAnswers(id(1), 1, { name: "A name" });
-    await toResultsOf(1, t0);
+    await toResultsOf(room, outbox, 1);
     expect(outbox.last("round:results").scores[0]!.total).toBe(10);
   });
 
   it("two players with the same answer both score 0; a unique valid one scores 10", async () => {
-    const { room, outbox, t0 } = startGame();
+    const { room, outbox } = startGame();
     room.submitAnswers(id(1), 1, { name: "A name" });
     room.submitAnswers(id(2), 1, { name: "a  NAME" });
     room.submitAnswers(id(3), 1, { name: "A name two" });
-    await toResultsOf(1, t0);
+    await toResultsOf(room, outbox, 1);
     const totals = outbox.last("round:results").scores.map((s) => [s.seatId, s.total]);
     expect(totals).toEqual([
       [sid(1), 0],
@@ -112,15 +108,14 @@ describe("Room rounds", () => {
   });
 
   it("round:results carries the letter, every player's round score and the game totals", async () => {
-    const { room, outbox, t0 } = startGame();
+    const { room, outbox } = startGame();
     room.submitAnswers(id(1), 1, answersFor("A"));
-    await toRound(2, t0);
+    await toRound(room, outbox, 2);
     room.submitAnswers(id(1), 2, answersFor("B"));
     room.submitAnswers(id(2), 2, { fruit: "B fruit two" });
-    await toResultsOf(2, t0);
+    await toResultsOf(room, outbox, 2);
     const results = outbox.last("round:results");
     expect(results).toMatchObject({ round: 2, letter: "B", last: false });
-    expect(results.nextAt).toBe(Date.now() + RESULTS_MS);
     expect(results.scores.map((s) => [s.seatId, s.total, s.missed])).toEqual([
       [sid(1), 40, false],
       [sid(2), 10, false],
@@ -128,15 +123,6 @@ describe("Room rounds", () => {
       [sid(4), 0, false],
     ]);
     expect(results.totals).toEqual({ [sid(1)]: 80, [sid(2)]: 10, [sid(3)]: 0, [sid(4)]: 0 });
-  });
-
-  it("starts the next round after the results pause", async () => {
-    const { outbox, t0 } = startGame();
-    await toResultsOf(1, t0);
-    await vi.advanceTimersByTimeAsync(RESULTS_MS - 1);
-    expect(outbox.of("round:started")).toHaveLength(1);
-    await vi.advanceTimersByTimeAsync(1);
-    expect(outbox.last("round:started")).toMatchObject({ round: 2, letter: "B" });
   });
 
   it("a 20-round game uses 20 different letters, all usable, never Q, X or Z", async () => {
@@ -147,8 +133,8 @@ describe("Room rounds", () => {
     };
     // Lists with no answers for B or K in any category: those letters must never be picked.
     const lists = makeLists(ROUND_LETTERS.filter((l) => l !== "B" && l !== "K"));
-    const { outbox, t0 } = startGame({ rounds: 20 }, { random, lists });
-    await toResultsOf(20, t0);
+    const { room, outbox } = startGame({ rounds: 20 }, { random, lists });
+    await toResultsOf(room, outbox, 20);
     const letters = outbox.of("round:started").map((s) => s.letter);
     expect(letters).toHaveLength(20);
     expect(new Set(letters).size).toBe(20);
@@ -157,22 +143,22 @@ describe("Room rounds", () => {
     expect(letters.some((l) => ["Q", "X", "Z", "B", "K"].includes(l))).toBe(false);
   });
 
-  it("game:finished comes after the last results pause, ranked by rankPlayers", async () => {
-    const { room, outbox, t0 } = startGame();
+  it("game:finished comes when the host shows the final scores, ranked by rankPlayers", async () => {
+    const { room, outbox } = startGame();
     const letters = "ABCDE";
     for (let n = 1; n <= 5; n++) {
       const l = letters[n - 1]!;
-      await toRound(n, t0);
+      await toRound(room, outbox, n);
       room.submitAnswers(id(1), n, answersFor(l)); // 40 every round: 200
       // Players 2 and 3 tie on 40; player 2 wins the tie-break with one 40-point round.
       room.submitAnswers(id(2), n, n === 1 ? answersFor(l, FOUR, " two") : {});
       const two = { name: `${l} name two`, fruit: `${l} fruit two` };
       room.submitAnswers(id(3), n, n === 2 || n === 3 ? two : {});
-      await toResultsOf(n, t0);
+      await toResultsOf(room, outbox, n);
     }
     expect(outbox.last("round:results")).toMatchObject({ round: 5, last: true });
     expect(outbox.of("game:finished")).toHaveLength(0);
-    await vi.advanceTimersByTimeAsync(RESULTS_MS);
+    room.nextRound(id(1), 5);
     const results = outbox.of("round:results");
     const roundTotals = Object.fromEntries(
       [sid(1), sid(2), sid(3), sid(4)].map((p) => [
@@ -194,10 +180,10 @@ describe("Room rounds", () => {
   });
 
   it("the recorder gets one GameRecord for the finished game", async () => {
-    const { room, recorder, t0 } = startGame();
+    const { room, outbox, recorder, t0 } = startGame();
     room.submitAnswers(id(1), 1, answersFor("A"));
-    await toResultsOf(5, t0);
-    await vi.advanceTimersByTimeAsync(RESULTS_MS);
+    await toResultsOf(room, outbox, 5);
+    room.nextRound(id(1), 5);
     expect(recorder.games).toHaveLength(1);
     const game = recorder.games[0]!;
     expect(game).toMatchObject({
@@ -217,9 +203,9 @@ describe("Room rounds", () => {
   it("a failing recorder does not stop game:finished", async () => {
     const recorder = { record: vi.fn().mockRejectedValue(new Error("db down")) };
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    const { outbox, t0 } = startGame({}, { recorder });
-    await toResultsOf(5, t0);
-    await vi.advanceTimersByTimeAsync(RESULTS_MS);
+    const { room, outbox } = startGame({}, { recorder });
+    await toResultsOf(room, outbox, 5);
+    room.nextRound(id(1), 5);
     expect(outbox.of("game:finished")).toHaveLength(1);
     expect(recorder.record).toHaveBeenCalledTimes(1);
     expect(error).toHaveBeenCalled();
@@ -231,7 +217,5 @@ describe("Room rounds", () => {
     expect(outbox.last("round:started").endsAt).toBe(t0 + 600);
     await vi.advanceTimersByTimeAsync(600 + 10);
     expect(outbox.of("round:results")).toHaveLength(1);
-    await vi.advanceTimersByTimeAsync(100);
-    expect(outbox.of("round:started")).toHaveLength(2);
   });
 });

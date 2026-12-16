@@ -1,5 +1,6 @@
 import type { GameSettings } from "@letter-rush/game-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as helpers from "./test-helpers";
 import { answersFor, FOUR, id, makeRoom, seat, sid } from "./test-helpers";
 
 const SETTINGS: GameSettings = { rounds: 5, timerSeconds: 60, mode: "lenient", categories: FOUR };
@@ -20,10 +21,10 @@ function startGame() {
   made.room.updateSettings(id(1), SETTINGS);
   const t0 = Date.now();
   made.room.start(id(1));
-  const toRound = (n: number) => vi.advanceTimersByTimeAsync(t0 + (n - 1) * CYCLE_MS - Date.now());
-  const toResultsOf = (n: number) =>
-    vi.advanceTimersByTimeAsync(t0 + (n - 1) * CYCLE_MS + 61_000 - Date.now());
-  return { ...made, t0, toRound, toResultsOf };
+  const toRound = (n: number) => helpers.toRound(made.room, made.outbox, n);
+  const toResultsOf = (n: number) => helpers.toResultsOf(made.room, made.outbox, n);
+  const finish = () => helpers.finishGame(made.room, made.outbox, SETTINGS.rounds);
+  return { ...made, t0, toRound, toResultsOf, finish };
 }
 
 describe("Rejoin and missed rounds", () => {
@@ -187,9 +188,8 @@ describe("Room lifetime", () => {
   });
 
   it("keeps a finished room open 2 minutes after its last player disconnects", async () => {
-    const { room, onClose, toResultsOf } = startGame();
-    await toResultsOf(5);
-    await vi.advanceTimersByTimeAsync(10_000);
+    const { room, onClose, finish } = startGame();
+    await finish();
     expect(room.phase).toBe("finished");
     for (const n of [1, 2, 3]) room.disconnect(id(n));
     room.leave(id(4));
@@ -200,9 +200,8 @@ describe("Room lifetime", () => {
   });
 
   it("a player back within those 2 minutes still sees the final scoreboard", async () => {
-    const { room, onClose, toResultsOf } = startGame();
-    await toResultsOf(5);
-    await vi.advanceTimersByTimeAsync(10_000);
+    const { room, onClose, finish } = startGame();
+    await finish();
     for (const n of [1, 2, 3, 4]) room.disconnect(id(n));
     await vi.advanceTimersByTimeAsync(60_000);
     const back = room.join(id(2), "P2");
@@ -211,22 +210,22 @@ describe("Room lifetime", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("a game that ends with nobody connected keeps its room for 2 minutes", async () => {
-    const { room, onClose, recorder, toResultsOf } = startGame();
-    await toResultsOf(5);
+  it("a last round that ends with nobody connected is saved; the room closes 2 minutes after they left", async () => {
+    const { room, onClose, recorder, toRound } = startGame();
+    await toRound(5);
     for (const n of [1, 2, 3, 4]) room.disconnect(id(n));
-    await vi.advanceTimersByTimeAsync(10_000);
-    expect(room.phase).toBe("finished");
+    await vi.advanceTimersByTimeAsync(61_000);
     expect(recorder.games).toHaveLength(1);
+    expect(room.phase).toBe("playing");
     expect(onClose).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(TWO_MINUTES);
+    await vi.advanceTimersByTimeAsync(TWO_MINUTES - 61_000);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("closes a finished room 10 minutes after the end", async () => {
-    const { onClose, toResultsOf } = startGame();
-    await toResultsOf(5);
-    await vi.advanceTimersByTimeAsync(10_000 + 600_000 - 1);
+    const { onClose, finish } = startGame();
+    await finish();
+    await vi.advanceTimersByTimeAsync(600_000 - 1);
     expect(onClose).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1);
     expect(onClose).toHaveBeenCalledTimes(1);
