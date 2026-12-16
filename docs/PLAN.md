@@ -88,14 +88,14 @@ browsers, can play a full game together against a locally running server.
 
 ## Playtest fixes (after 4a)
 
-- [ ] Host starts each round ("Start next round", "Show final scores");
+- [x] Host starts each round ("Start next round", "Show final scores");
       host hand-over during the game
-- [ ] Name rule: any name-like answer; "not a name" for other lists'
+- [x] Name rule: any name-like answer; "not a name" for other lists'
       words; "doesn't look like a name" junk filter; no typo correction
-- [ ] Lenient mode forgives repeated letters ("Nicaraguaaaa")
-- [ ] Lobby highlights: solid accent chips and segmented options
-- [ ] Settings screen: Light / Dark / Use device setting
-- [ ] Rules page from Home and the lobby
+- [x] Lenient mode forgives repeated letters ("Nicaraguaaaa")
+- [x] Lobby highlights: solid accent chips and segmented options
+- [x] Settings screen: Light / Dark / Use device setting
+- [x] Rules page from Home and the lobby
 
 ## Milestone 4b: Wide layout, keyboard, design pass
 
