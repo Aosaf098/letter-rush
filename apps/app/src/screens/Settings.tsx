@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { THEME_OPTIONS } from "../theme/theme-preference";
 import { useThemePreference } from "../theme/theme";
 import { BackHeader } from "../ui/BackHeader";
+import { useGame } from "../state/game-context";
 import { useBackToGameOnStart } from "./useBackToGameOnStart";
 import { Segmented } from "../ui/controls";
 import { Screen } from "../ui/surfaces";
@@ -16,6 +17,7 @@ export function SettingsScreen() {
   const { preference, setPreference } = useThemePreference();
   const layout = useLayout();
   useBackToGameOnStart();
+  const { state } = useGame();
   const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
   const appearance = (
     <>
@@ -35,7 +37,11 @@ export function SettingsScreen() {
   );
   if (layout === "wide") {
     return (
-      <WideScreen right={<BackLink onPress={back} />}>
+      <WideScreen
+        right={<BackLink onPress={back} />}
+        // The logo goes Home from here, but never out of a game (or its lobby).
+        onLogoPress={state ? undefined : () => router.replace("/")}
+      >
         <View style={styles.wideColumn}>
           <Txt accessibilityRole="header" style={wideType.pageTitle}>
             Settings

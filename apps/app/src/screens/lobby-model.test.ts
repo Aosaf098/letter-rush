@@ -5,6 +5,7 @@ import {
   headerLine,
   mergePendingSettings,
   seatSlots,
+  settingsNote,
   settleSettings,
   shownSettings,
   startState,
@@ -118,5 +119,12 @@ describe("lobby setting taps that arrive before the server answers", () => {
       categories: ["name", "country", "fruit", "animal"] as GameSettings["categories"],
     };
     expect(settleSettings(server, pending)).toBe(pending);
+  });
+});
+
+describe("settings note", () => {
+  it("guests are told by name who can change the settings", () => {
+    expect(settingsNote(false, "Sam")).toBe("Only Sam can change these.");
+    expect(settingsNote(true, "Sam")).toBe("Only the host can change these.");
   });
 });

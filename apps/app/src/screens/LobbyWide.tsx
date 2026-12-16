@@ -19,6 +19,7 @@ import {
   TIMER_OPTIONS,
   toggleCategory,
 } from "./lobby-model";
+import { SettingsNote } from "./SettingsNote";
 import type { LobbyModel } from "./useLobby";
 
 /**
@@ -39,6 +40,7 @@ export function LobbyWide({
   startGame,
   leave,
   openRules,
+  settingsNote,
 }: LobbyModel) {
   const { colors } = useTheme();
   return (
@@ -46,6 +48,12 @@ export function LobbyWide({
       context="Lobby"
       right={
         <>
+          {/* The guest's "whose turn" status lives in the top bar (as on Round results). */}
+          {!isHost && !start.enabled ? (
+            <Txt variant="small" color="muted" numberOfLines={1} accessibilityLiveRegion="polite">
+              {start.reason}
+            </Txt>
+          ) : null}
           <TextLink label="Rules" onPress={openRules} />
           <SettingsButton />
           <TextLink label="Leave room" onPress={leave} />
@@ -107,9 +115,9 @@ export function LobbyWide({
             <Txt accessibilityRole="header" style={wideType.cardTitle}>
               Game settings
             </Txt>
-            <Txt variant="label" color="muted" style={styles.note}>
-              Only the host can change these.
-            </Txt>
+            <View style={styles.note}>
+              <SettingsNote text={settingsNote} locked={!isHost} />
+            </View>
 
             <View style={styles.labelRow}>
               <Txt variant="label" color="muted">
@@ -167,7 +175,7 @@ export function LobbyWide({
                 <Txt variant="label" color={colors.status.invalid.text} center>
                   {error}
                 </Txt>
-              ) : !start.enabled ? (
+              ) : isHost && !start.enabled ? (
                 <Txt variant="label" color="muted" center>
                   {start.reason}
                 </Txt>

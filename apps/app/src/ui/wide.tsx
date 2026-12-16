@@ -1,5 +1,12 @@
 import type { ReactNode } from "react";
-import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import { useTheme } from "../theme/theme";
 import { ChevronLeft } from "lucide-react-native";
 import { fonts } from "../theme/tokens";
@@ -41,6 +48,7 @@ export function WideScreen({
   progress,
   children,
   center,
+  onLogoPress,
 }: {
   context?: string;
   right?: ReactNode;
@@ -49,6 +57,8 @@ export function WideScreen({
   children: ReactNode;
   /** Centre the body vertically (Reconnecting). */
   center?: boolean;
+  /** Makes the logo a link to Home (Rules and Settings outside a game only). */
+  onLogoPress?: () => void;
 }) {
   const { colors } = useTheme();
   return (
@@ -63,14 +73,18 @@ export function WideScreen({
           ]}
         >
           <View style={styles.brand}>
-            <View style={[styles.logo, { backgroundColor: colors.accent }]} aria-hidden>
-              <Txt variant="section" weight="bold" color="onAccent">
-                L
-              </Txt>
-            </View>
-            <Txt variant="bodyMedium" weight="semibold">
-              Letter Rush
-            </Txt>
+            {onLogoPress ? (
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel="Letter Rush, home"
+                onPress={onLogoPress}
+                style={styles.logoLink}
+              >
+                <Logo />
+              </Pressable>
+            ) : (
+              <Logo />
+            )}
             {context ? (
               <Txt variant="small" color="muted" numberOfLines={1} style={styles.context}>
                 {context}
@@ -97,6 +111,23 @@ export function WideScreen({
       >
         <View style={styles.container}>{children}</View>
       </ScrollView>
+    </View>
+  );
+}
+
+/** The top bar's logo tile and name. */
+function Logo() {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.logoRow}>
+      <View style={[styles.logo, { backgroundColor: colors.accent }]} aria-hidden>
+        <Txt variant="section" weight="bold" color="onAccent">
+          L
+        </Txt>
+      </View>
+      <Txt variant="bodyMedium" weight="semibold">
+        Letter Rush
+      </Txt>
     </View>
   );
 }
@@ -150,6 +181,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 24,
   },
+  logoRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  logoLink: { borderRadius: 8 },
   brand: { flexDirection: "row", alignItems: "center", gap: 10, flexShrink: 1, minWidth: 0 },
   logo: { width: 30, height: 30, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   context: { marginLeft: 14, flexShrink: 1 },

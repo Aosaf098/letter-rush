@@ -74,8 +74,8 @@ export function RoundBars({
               <Path
                 key={`bar-${i}`}
                 d={barPath(b.x, top + plotH - h, b.width, h, 4)}
-                fill={colors.accent}
-                fillOpacity={perfect ? 1 : b.value === 0 ? 0.25 : 0.45}
+                fill={perfect ? colors.accent : colors.chartBar}
+                fillOpacity={b.value === 0 ? 0.5 : 1}
               />
             );
           })}

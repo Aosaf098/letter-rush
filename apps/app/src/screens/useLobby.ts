@@ -7,7 +7,13 @@ import { errorText } from "../logic/errors";
 import { useGame } from "../state/game-context";
 import type { RoomState } from "../state/room-state";
 import { useFlash } from "../ui/useFlash";
-import { mergePendingSettings, settleSettings, shownSettings, startState } from "./lobby-model";
+import {
+  mergePendingSettings,
+  settingsNote,
+  settleSettings,
+  shownSettings,
+  startState,
+} from "./lobby-model";
 
 /** The lobby's state and actions, shared by the phone and wide layouts. */
 export function useLobby(state: RoomState) {
@@ -91,6 +97,8 @@ export function useLobby(state: RoomState) {
     share,
     startGame,
     leave,
+    /** "Only Sam can change these." for guests. */
+    settingsNote: settingsNote(isHost, players.find((p) => p.isHost)?.nickname ?? "the host"),
     openRules: () => router.push("/rules"),
   };
 }

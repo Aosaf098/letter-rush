@@ -21,6 +21,7 @@ import {
   toggleCategory,
 } from "./lobby-model";
 import { LobbyWide } from "./LobbyWide";
+import { SettingsNote } from "./SettingsNote";
 import { useLobby, type LobbyModel } from "./useLobby";
 
 export function Lobby({ state }: { state: RoomState }) {
@@ -42,6 +43,7 @@ function LobbyPhone({
   startGame,
   leave,
   openRules,
+  settingsNote,
 }: LobbyModel) {
   const { colors } = useTheme();
   // 8 seats in one row at any phone width.
@@ -123,9 +125,7 @@ function LobbyPhone({
       <Txt variant="section" style={styles.settingsTitle}>
         Game settings
       </Txt>
-      <Txt variant="label" color="muted">
-        Only the host can change these.
-      </Txt>
+      <SettingsNote text={settingsNote} locked={!isHost} />
 
       <View style={styles.sectionHead}>
         <Txt variant="label" color="muted">

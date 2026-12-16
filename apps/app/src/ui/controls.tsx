@@ -124,7 +124,12 @@ export function Segmented<T extends string | number>({
             aria-disabled={!!disabled}
             disabled={disabled}
             onPress={() => onChange(option.value)}
-            style={[styles.segment, { backgroundColor: look.backgroundColor }]}
+            style={[
+              styles.segment,
+              { backgroundColor: look.backgroundColor },
+              // Read-only (guests): the options you can't pick fade back.
+              disabled && !selected ? styles.readOnly : null,
+            ]}
           >
             <Txt
               variant="small"
@@ -169,6 +174,7 @@ export function Chip({
           borderColor: look.borderColor,
           borderWidth: look.borderWidth,
         },
+        disabled && !selected ? styles.readOnly : null,
       ]}
     >
       <Txt variant="label" weight={selected ? "semibold" : "regular"} color={look.text}>
@@ -221,6 +227,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 4,
   },
+  readOnly: { opacity: 0.5 },
   chip: {
     flex: 1,
     minHeight: sizes.minTouch,

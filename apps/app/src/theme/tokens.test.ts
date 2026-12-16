@@ -14,6 +14,7 @@ describe("colour tokens match docs/DESIGN.md", () => {
       soft: "#E8EDFB",
       softText: "#2340A8",
       segment: "#EBEBE6",
+      chartBar: "#A3B4EB",
     });
     expect(palettes.light.status).toEqual({
       scored: { text: "#17703F", bg: "#E2F2E8" },
@@ -35,6 +36,7 @@ describe("colour tokens match docs/DESIGN.md", () => {
       soft: "#1F2740",
       softText: "#B9C8FF",
       segment: "#1C1F22",
+      chartBar: "#4C63B8",
     });
     expect(palettes.dark.status).toEqual({
       scored: { text: "#6AD39B", bg: "#16291E" },

@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { RULES } from "../logic/rules-content";
 import { BackHeader } from "../ui/BackHeader";
+import { useGame } from "../state/game-context";
 import { useBackToGameOnStart } from "./useBackToGameOnStart";
 import { Card, Row, Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
@@ -13,13 +14,18 @@ export function Rules() {
   const router = useRouter();
   const layout = useLayout();
   useBackToGameOnStart();
+  const { state } = useGame();
   const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
   const sections = RULES.map((section) => (
     <SectionBlock key={section.title} title={section.title} lines={section.lines} />
   ));
   if (layout === "wide") {
     return (
-      <WideScreen right={<BackLink onPress={back} />}>
+      <WideScreen
+        right={<BackLink onPress={back} />}
+        // The logo goes Home from here, but never out of a game (or its lobby).
+        onLogoPress={state ? undefined : () => router.replace("/")}
+      >
         <View style={styles.wideColumn}>
           <Txt accessibilityRole="header" style={wideType.pageTitle}>
             Rules

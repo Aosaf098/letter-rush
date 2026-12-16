@@ -26,7 +26,14 @@ export function HomeWide({
   const { colors } = useTheme();
   const field = { backgroundColor: colors.bg };
   return (
-    <WideScreen right={<SettingsButton />}>
+    <WideScreen
+      right={
+        <>
+          <TextLink label="Rules" onPress={openRules} />
+          <SettingsButton />
+        </>
+      }
+    >
       {kicked ? (
         <Banner style={styles.kicked}>
           <Txt variant="small" color="softText">
@@ -101,10 +108,6 @@ export function HomeWide({
           </Card>
         </Column>
       </Columns>
-
-      <View style={styles.rules}>
-        <TextLink label="Rules" onPress={openRules} />
-      </View>
     </WideScreen>
   );
 }
@@ -118,5 +121,4 @@ const styles = StyleSheet.create({
   cardText: { marginTop: 6 },
   label: { marginTop: 24, marginBottom: 6 },
   action: { marginTop: 16 },
-  rules: { marginTop: 20, alignItems: "flex-start" },
 });

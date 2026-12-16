@@ -1,10 +1,11 @@
 import { Timer } from "lucide-react-native";
-import { StyleSheet, TextInput, View } from "react-native";
+import { StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
 import { formatClock } from "../logic/clock";
 import { useTheme } from "../theme/theme";
 import { fonts } from "../theme/tokens";
 import { Avatar } from "../ui/badges";
 import { Button } from "../ui/controls";
+import { roundWideColumns } from "../ui/layout";
 import { Banner, Card, Row } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
 import { Column, Columns, WideScreen } from "../ui/wide";
@@ -13,7 +14,8 @@ import type { RoundModel } from "./useRound";
 
 /**
  * Round, wide layout (docs/design/laptop/04-round.png): letter tile and countdown banner,
- * the chosen categories' answer boxes (72 px rows, 20 px text), and "Scores so far".
+ * the chosen categories' answer boxes (72 px rows, 20 px text), and "Scores so far"
+ * (beside the answers when there's room, under them from 900 to 1179 px).
  */
 export function RoundWide({
   current,
@@ -24,6 +26,10 @@ export function RoundWide({
   done,
   enter,
   inputRef,
+  onFocus,
+  onBlur,
+  enterHint,
+  doneHint,
   left,
   locked,
   sending,
@@ -35,6 +41,42 @@ export function RoundWide({
   code,
 }: RoundModel) {
   const { colors, scheme } = useTheme();
+  const { width } = useWindowDimensions();
+  const three = roundWideColumns(width) === 3;
+
+  const scoresSoFar = (
+    <>
+      <Txt variant="label" color="muted" style={styles.scoresTitle}>
+        Scores so far
+      </Txt>
+      <View style={[styles.scores, { borderTopColor: colors.line }]}>
+        {scores.map((row) => (
+          <View
+            key={row.seatId}
+            style={[
+              styles.scoreRow,
+              { borderBottomColor: colors.line },
+              row.isYou ? { backgroundColor: colors.soft } : null,
+            ]}
+          >
+            <Avatar name={row.nickname} size={28} />
+            <Txt
+              variant="small"
+              weight={row.isYou ? "semibold" : "regular"}
+              numberOfLines={1}
+              style={styles.flex}
+            >
+              {row.isYou ? "You" : row.nickname}
+            </Txt>
+            <Txt variant="small" weight="semibold" numbers>
+              {row.total}
+            </Txt>
+          </View>
+        ))}
+      </View>
+    </>
+  );
+
   return (
     <WideScreen
       context={`Room ${code}`}
@@ -85,7 +127,7 @@ export function RoundWide({
         </Column>
 
         <Column basis={520} minWidth={420}>
-          <Card style={styles.answers}>
+          <Card>
             {rows.map(({ category, label }, i) => (
               <Row key={category} first={i === 0} style={styles.answerRow}>
                 <Txt variant="small" color="muted" style={styles.answerLabel}>
@@ -96,6 +138,8 @@ export function RoundWide({
                   value={answers[category] ?? ""}
                   onChangeText={(text) => type(category, text)}
                   onSubmitEditing={() => enter(i)}
+                  onFocus={onFocus(i)}
+                  onBlur={onBlur}
                   returnKeyType={i === rows.length - 1 ? "done" : "next"}
                   submitBehavior="submit"
                   keyboardAppearance={scheme}
@@ -112,20 +156,33 @@ export function RoundWide({
             ))}
           </Card>
           <View style={styles.under}>
-            <View style={styles.hint}>
-              <Txt variant="label" color="muted">
-                Press
-              </Txt>
-              <View
-                style={[styles.key, { backgroundColor: colors.card, borderColor: colors.line }]}
-              >
-                <Txt variant="caption" weight="semibold">
-                  Enter
+            <View style={styles.hints}>
+              {!locked ? (
+                <View style={styles.hint}>
+                  <Txt variant="label" color="muted">
+                    Press
+                  </Txt>
+                  <View
+                    style={[styles.key, { backgroundColor: colors.card, borderColor: colors.line }]}
+                  >
+                    <Txt variant="caption" weight="semibold">
+                      Enter
+                    </Txt>
+                  </View>
+                  <Txt variant="label" color="muted">
+                    {enterHint}
+                  </Txt>
+                </View>
+              ) : null}
+              {error ? (
+                <Txt variant="label" color={colors.status.invalid.text}>
+                  {error}
                 </Txt>
-              </View>
-              <Txt variant="label" color="muted">
-                for the next box
-              </Txt>
+              ) : doneHint ? (
+                <Txt variant="label" color="muted">
+                  {doneHint}
+                </Txt>
+              ) : null}
             </View>
             <View style={styles.done}>
               <Button
@@ -135,43 +192,14 @@ export function RoundWide({
               />
             </View>
           </View>
-          {error ? (
-            <Txt variant="label" color={colors.status.invalid.text} style={styles.error}>
-              {error}
-            </Txt>
-          ) : null}
+          {three ? null : <View style={styles.scoresUnder}>{scoresSoFar}</View>}
         </Column>
 
-        <Column basis={260} grow={0} minWidth={240}>
-          <Txt variant="label" color="muted" style={styles.scoresTitle}>
-            Scores so far
-          </Txt>
-          <View style={[styles.scores, { borderTopColor: colors.line }]}>
-            {scores.map((row) => (
-              <View
-                key={row.seatId}
-                style={[
-                  styles.scoreRow,
-                  { borderBottomColor: colors.line },
-                  row.isYou ? { backgroundColor: colors.soft } : null,
-                ]}
-              >
-                <Avatar name={row.nickname} size={28} />
-                <Txt
-                  variant="small"
-                  weight={row.isYou ? "semibold" : "regular"}
-                  numberOfLines={1}
-                  style={styles.flex}
-                >
-                  {row.isYou ? "You" : row.nickname}
-                </Txt>
-                <Txt variant="small" weight="semibold" numbers>
-                  {row.total}
-                </Txt>
-              </View>
-            ))}
-          </View>
-        </Column>
+        {three ? (
+          <Column basis={260} grow={0} minWidth={240}>
+            {scoresSoFar}
+          </Column>
+        ) : null}
       </Columns>
     </WideScreen>
   );
@@ -198,7 +226,6 @@ const styles = StyleSheet.create({
   },
   letter: { fontFamily: fonts.bold, fontSize: 150, lineHeight: 170 },
   banner: { marginTop: 16 },
-  answers: { marginTop: 0 },
   answerRow: { minHeight: 72, paddingHorizontal: 20 },
   answerLabel: { width: 88 },
   input: {
@@ -216,10 +243,11 @@ const styles = StyleSheet.create({
     marginTop: 16,
     gap: 16,
   },
+  hints: { flex: 1, gap: 6 },
   hint: { flexDirection: "row", alignItems: "center", gap: 6 },
   key: { borderWidth: 1, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   done: { minWidth: 140 },
-  error: { marginTop: 8 },
+  scoresUnder: { marginTop: 40 },
   scoresTitle: { marginBottom: 10 },
   scores: { borderTopWidth: 1 },
   scoreRow: {

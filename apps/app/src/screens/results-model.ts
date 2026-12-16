@@ -114,3 +114,14 @@ export function finalRows(
     you: s.seatId === you,
   }));
 }
+
+/** Wide round results: "You scored 20 this round · 50 in total". */
+export function scoreLine(
+  mine: { total: number; missed: boolean } | undefined,
+  total: number,
+): string {
+  const round = mine?.missed
+    ? "You missed this round"
+    : `You scored ${mine?.total ?? 0} this round`;
+  return `${round} · ${total} in total`;
+}

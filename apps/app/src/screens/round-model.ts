@@ -74,3 +74,18 @@ export function scoresSoFar(
     }))
     .sort((a, b) => b.total - a.total);
 }
+
+/** Under a greyed-out Done: what's missing ("Fill in all 4 answers to finish."). */
+export function doneHint(
+  answers: Answers,
+  categories: readonly Category[],
+  locked: boolean,
+): string | null {
+  if (locked || canPressDone(answers, categories)) return null;
+  return `Fill in all ${categories.length} answers to finish.`;
+}
+
+/** The wide round's "Press Enter …" hint: in the last box Enter presses Done. */
+export function enterHint(focused: number | null, count: number): string {
+  return focused === count - 1 ? "to finish" : "for the next box";
+}

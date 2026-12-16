@@ -8,6 +8,7 @@ import { AnswerPicture } from "../ui/pictures";
 import { Card, Row } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
 import { Column, Columns, WideScreen, wideType } from "../ui/wide";
+import { scoreLine } from "./results-model";
 import type { RoundResultsModel } from "./useRoundResults";
 
 /**
@@ -68,21 +69,7 @@ export function RoundResultsWide({
                 Round {results.round} results
               </Txt>
               <Txt variant="small" color="muted" numbers>
-                {mine?.missed ? (
-                  "You missed this round"
-                ) : (
-                  <>
-                    You scored{" "}
-                    <Txt variant="small" weight="bold" numbers>
-                      {mine?.total ?? 0}
-                    </Txt>
-                  </>
-                )}
-                {" · "}
-                <Txt variant="small" weight="bold" numbers>
-                  {results.totals[you] ?? 0}
-                </Txt>{" "}
-                in total
+                {scoreLine(mine, results.totals[you] ?? 0)}
               </Txt>
             </View>
           </View>

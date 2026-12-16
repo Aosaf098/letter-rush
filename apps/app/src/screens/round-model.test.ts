@@ -3,7 +3,9 @@ import {
   bannerText,
   canPressDone,
   displayEnd,
+  doneHint,
   enterAction,
+  enterHint,
   focusOnStart,
   progress,
   rowsFor,
@@ -114,5 +116,20 @@ describe("scores so far (wide round screen)", () => {
       ["Sam", 30],
       ["Omar", 30],
     ]);
+  });
+});
+
+describe("round hints", () => {
+  const cats = ["name", "country", "flower", "animal"] as const;
+  const full = { name: "Maya", country: "Mexico", flower: "Magnolia", animal: "Moose" };
+  it("a greyed-out Done explains itself, counting the game's categories", () => {
+    expect(doneHint({ name: "Maya" }, cats, false)).toBe("Fill in all 4 answers to finish.");
+    expect(doneHint(full, cats, false)).toBeNull();
+    expect(doneHint({}, cats, true)).toBeNull();
+  });
+  it("the Enter hint changes in the last box", () => {
+    expect(enterHint(0, 4)).toBe("for the next box");
+    expect(enterHint(null, 4)).toBe("for the next box");
+    expect(enterHint(3, 4)).toBe("to finish");
   });
 });

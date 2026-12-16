@@ -32,6 +32,7 @@ function RoundPhone({
   error,
   banner,
   doneLabel,
+  doneHint,
   progress,
 }: RoundModel) {
   const { colors, scheme } = useTheme();
@@ -42,6 +43,10 @@ function RoundPhone({
           {error ? (
             <Txt variant="label" color={colors.status.invalid.text} center>
               {error}
+            </Txt>
+          ) : doneHint ? (
+            <Txt variant="label" color="muted" center>
+              {doneHint}
             </Txt>
           ) : null}
           <Button
@@ -194,6 +199,7 @@ const styles = StyleSheet.create({
   answerRow: { minHeight: 56 },
   answerLabel: { width: 84 },
   input: { flex: 1, fontFamily: fonts.regular, fontSize: 17, paddingVertical: 14 },
-  // Web: room for the accent focus ring (src/ui/focus-ring.ts) inside the answer card.
-  webFocus: { borderRadius: 8, paddingHorizontal: 6 },
+  // Web: no browser outline in the phone layout (the caret shows the field); the wide
+  // layout's keyboard ring (src/ui/focus-ring.ts) overrides this.
+  webFocus: { outlineWidth: 0, borderRadius: 8, paddingHorizontal: 6 },
 });

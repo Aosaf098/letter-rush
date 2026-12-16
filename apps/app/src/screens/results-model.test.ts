@@ -1,7 +1,7 @@
 import type { PlayerRoundScore, ScoredAnswer } from "@letter-rush/game-core";
 import type { PublicPlayer, PublicStanding, RoundResults } from "@letter-rush/protocol";
 import { describe, expect, it } from "vitest";
-import { answerRows, finalRows, footer, standingsRows } from "./results-model";
+import { answerRows, finalRows, footer, scoreLine, standingsRows } from "./results-model";
 
 const players: PublicPlayer[] = ["Sam", "Lina", "Omar", "Priya"].map((nickname, i) => ({
   seatId: `s${i + 1}`,
@@ -163,5 +163,15 @@ describe("results model", () => {
         you: false,
       },
     ]);
+  });
+});
+
+describe("score line (wide round results)", () => {
+  it("says which number is the round and which is the total", () => {
+    expect(scoreLine({ total: 20, missed: false }, 50)).toBe(
+      "You scored 20 this round · 50 in total",
+    );
+    expect(scoreLine({ total: 0, missed: true }, 50)).toBe("You missed this round · 50 in total");
+    expect(scoreLine(undefined, 0)).toBe("You scored 0 this round · 0 in total");
   });
 });

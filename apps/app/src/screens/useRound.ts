@@ -9,7 +9,9 @@ import { useNow } from "../ui/useNow";
 import {
   bannerText,
   displayEnd,
+  doneHint,
   enterAction,
+  enterHint,
   focusOnStart,
   progress,
   rowsFor,
@@ -50,6 +52,7 @@ export function useRound(state: RoomState) {
 
   // Keyboard: the first box is focused when the round starts (this screen mounts once per
   // round); Enter moves to the next box and presses Done from the last one.
+  const [focused, setFocused] = useState<number | null>(null);
   const inputs = useRef<(ComponentRef<typeof TextInput> | null)[]>([]);
   useEffect(() => {
     const first = focusOnStart(current, timeUp);
@@ -83,6 +86,11 @@ export function useRound(state: RoomState) {
     done,
     enter,
     /** Ref setter for answer box `index` (keyboard focus). */
+    /** onFocus / onBlur for answer box `index` (the Enter hint follows the focused box). */
+    onFocus: (index: number) => () => setFocused(index),
+    onBlur: () => setFocused(null),
+    enterHint: enterHint(focused, settings.categories.length),
+    doneHint: doneHint(answers, settings.categories, locked),
     inputRef: (index: number) => (el: ComponentRef<typeof TextInput> | null) => {
       inputs.current[index] = el;
     },

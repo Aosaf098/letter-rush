@@ -7,6 +7,7 @@ import { useTheme } from "../theme/theme";
 import { Button } from "../ui/controls";
 import { Card, Row, Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
+import { useFlash } from "../ui/useFlash";
 import { useLayout } from "../ui/useLayout";
 import { WideScreen, wideType } from "../ui/wide";
 
@@ -29,6 +30,14 @@ export function Reconnecting({ state }: { state: RoomState | null }) {
   const total = snapshot
     ? (snapshot.rounds[snapshot.rounds.length - 1]?.totals[snapshot.you] ?? 0)
     : 0;
+
+  // "Try again" answers at once, even though reconnecting takes a moment.
+  const [trying, flashTrying] = useFlash(3000);
+  const retry = () => {
+    flashTrying();
+    connection.retry();
+  };
+  const tryLabel = trying ? "Trying…" : "Try again";
 
   const leave = async () => {
     await connection.leave();
@@ -91,7 +100,7 @@ export function Reconnecting({ state }: { state: RoomState | null }) {
           {details}
           {missNote}
           <View style={styles.wideButtons}>
-            <Button label="Try again" onPress={() => connection.retry()} />
+            <Button label={tryLabel} onPress={retry} disabled={trying} />
             <Button kind="secondary" label="Leave game" onPress={leave} />
           </View>
         </View>
@@ -104,7 +113,7 @@ export function Reconnecting({ state }: { state: RoomState | null }) {
       center
       footer={
         <>
-          <Button label="Try again" onPress={() => connection.retry()} />
+          <Button label={tryLabel} onPress={retry} disabled={trying} />
           <Button kind="text" label="Leave game" onPress={leave} />
         </>
       }

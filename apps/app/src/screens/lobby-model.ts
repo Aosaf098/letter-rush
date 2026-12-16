@@ -98,3 +98,8 @@ export function settleSettings(
     server.categories.every((c, i) => pending.categories[i] === c);
   return same ? null : pending;
 }
+
+/** Under "Game settings": guests are told by name who can change them. */
+export function settingsNote(isHost: boolean, hostName: string): string {
+  return isHost ? "Only the host can change these." : `Only ${hostName} can change these.`;
+}
