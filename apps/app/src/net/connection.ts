@@ -147,7 +147,23 @@ export function createConnection(deps: {
     void request("round:answers", waiting);
   };
 
-  const rejoin = async () => {
+  /**
+   * One rejoin at a time: Try again while one is under way waits for it instead of
+   * sending another. A new connection always sends its own (`fresh`), since a join
+   * sent on the old one may never be answered.
+   */
+  let rejoining: Promise<void> | undefined;
+  let latestRejoin = 0;
+  const rejoin = (fresh = false): Promise<void> => {
+    if (rejoining && !fresh) return rejoining;
+    const attempt: Promise<void> = rejoinOnce(++latestRejoin).finally(() => {
+      if (rejoining === attempt) rejoining = undefined;
+    });
+    rejoining = attempt;
+    return attempt;
+  };
+
+  const rejoinOnce = async (id: number) => {
     if (parked) return;
     const session = await identity.session();
     const nickname = await identity.nickname();
@@ -161,6 +177,8 @@ export function createConnection(deps: {
       playerId,
       nickname,
     });
+    // A newer rejoin has taken over (a new connection): this answer is stale.
+    if (id !== latestRejoin) return;
     if (ack.ok) {
       await enterRoom(ack.snapshot, nickname);
     } else if (ack.error === "offline") {
@@ -174,7 +192,7 @@ export function createConnection(deps: {
 
   socket.on("connect", () => {
     deps.onStatus("connecting");
-    void rejoin();
+    void rejoin(true);
   });
   socket.on("disconnect", () => deps.onStatus(state ? "reconnecting" : "idle"));
   // The server can't be reached (the socket keeps retrying on its own).

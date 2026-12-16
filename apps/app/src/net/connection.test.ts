@@ -3,12 +3,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createIdentity, memoryStore, type Store } from "../identity";
 import { createConnection, type SocketLike } from "./connection";
 
+const HOLD = Symbol("hold");
+
 /** A socket whose "server" answers requests with `reply(event, payload)`. */
 class FakeSocket implements SocketLike {
   connected = false;
   sent: { event: string; payload: unknown }[] = [];
   private handlers = new Map<string, ((...args: never[]) => void)[]>();
   reply: (event: string, payload: unknown) => unknown = () => ({ ok: true });
+  /** Acks held back when `reply` returns HOLD, to answer later with `release`. */
+  held: ((r: unknown) => void)[] = [];
 
   on(event: string, fn: (...args: never[]) => void) {
     this.handlers.set(event, [...(this.handlers.get(event) ?? []), fn]);
@@ -16,7 +20,8 @@ class FakeSocket implements SocketLike {
   emit(event: string, payload: unknown, ack: (r: unknown) => void) {
     this.sent.push({ event, payload });
     const answer = this.reply(event, payload);
-    if (answer !== undefined) queueMicrotask(() => ack(answer));
+    if (answer === HOLD) this.held.push(ack);
+    else if (answer !== undefined) queueMicrotask(() => ack(answer));
   }
   connect() {
     this.connected = true;
@@ -118,6 +123,56 @@ describe("connection", () => {
     ]);
     expect(statuses.at(-1)).toBe("connected");
     expect(connection.state()?.snapshot.code).toBe("K7M2Q");
+  });
+
+  it("retry during a rejoin sends one room:join", async () => {
+    const { socket, identity, connection, statuses } = setup();
+    await identity.setSession({ code: "K7M2Q" });
+    await identity.setNickname("Sam");
+    socket.reply = (event) => (event === "room:join" ? HOLD : { ok: true });
+    socket.connect();
+    await flush();
+    connection.retry();
+    connection.retry();
+    await flush();
+    expect(socket.ofType("room:join")).toHaveLength(1);
+    for (const ack of socket.held) ack({ ok: true, snapshot: snapshot() });
+    await flush();
+    expect(statuses.at(-1)).toBe("connected");
+    connection.retry();
+    await flush();
+    expect(socket.ofType("room:join")).toHaveLength(2);
+  });
+
+  it("a new connection sends its own join even while an old one is unanswered", async () => {
+    const { socket, identity } = setup();
+    await identity.setSession({ code: "K7M2Q" });
+    await identity.setNickname("Sam");
+    socket.reply = (event) => (event === "room:join" ? HOLD : { ok: true });
+    socket.connect();
+    await flush();
+    socket.disconnect();
+    socket.connect();
+    await flush();
+    expect(socket.ofType("room:join")).toHaveLength(2);
+  });
+
+  it("a late failure from the old join doesn't undo the new one", async () => {
+    const { socket, identity, statuses } = setup();
+    await identity.setSession({ code: "K7M2Q" });
+    await identity.setNickname("Sam");
+    socket.reply = (event) => (event === "room:join" ? HOLD : { ok: true });
+    socket.connect();
+    await flush();
+    socket.disconnect();
+    socket.connect();
+    await flush();
+    const [oldAck, newAck] = socket.held;
+    newAck!({ ok: true, snapshot: snapshot() });
+    await flush();
+    oldAck!({ ok: false, error: "offline" });
+    await flush();
+    expect(statuses.at(-1)).toBe("connected");
   });
 
   it("a rejoin to a room that is gone clears the session and reports it", async () => {
