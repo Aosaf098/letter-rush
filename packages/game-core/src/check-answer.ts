@@ -66,23 +66,26 @@ export function checkAnswer(input: AnswerInput, lists: PreparedWordLists): Answe
   // Lenient: a real word from another category is a different word, not a typo.
   if (blocksTypoHelp(lists, key)) return invalid({ code: "different-word" });
 
-  // Lenient: runs of one letter collapse, in the answer and the lists ("Nicaraguaaaa").
-  const collapsed = collapseRepeats(key);
-  if (isBannedCollapsed(lists, category, collapsed)) return invalid({ code: "banned" });
-
-  // Lenient: the same after collapsing, or one typo away from an entry that starts with
-  // the round's letter (as typed or collapsed).
-  // All matches count together, so "Lon" stays too close to Lion and Loon.
+  // Lenient, first: one typo away from an entry that starts with the round's letter, as
+  // typed. "Catt" is Cat; "Lon" is too close to Lion and Loon.
+  const candidates = formsStartingWith(lists, category, letterKey);
   const entries = new Map<string, string>();
-  for (const form of formsCollapsedTo(lists, category, collapsed)) {
-    entries.set(form.entryKey, form.entry);
+  for (const candidate of candidates) {
+    if (isWithinOneEdit(key, candidate.formKey)) entries.set(candidate.entryKey, candidate.entry);
   }
-  for (const candidate of formsStartingWith(lists, category, letterKey)) {
-    if (
-      isWithinOneEdit(key, candidate.formKey) ||
-      isWithinOneEdit(collapsed, candidate.collapsedKey)
-    ) {
-      entries.set(candidate.entryKey, candidate.entry);
+
+  // Lenient, only when that finds nothing: runs of one letter collapse, in the answer and
+  // the lists ("Nicaraguaaaa"), then one more typo is allowed.
+  if (entries.size === 0) {
+    const collapsed = collapseRepeats(key);
+    if (isBannedCollapsed(lists, category, collapsed)) return invalid({ code: "banned" });
+    for (const form of formsCollapsedTo(lists, category, collapsed)) {
+      entries.set(form.entryKey, form.entry);
+    }
+    for (const candidate of candidates) {
+      if (isWithinOneEdit(collapsed, candidate.collapsedKey)) {
+        entries.set(candidate.entryKey, candidate.entry);
+      }
     }
   }
   if (entries.size === 0) return invalid({ code: "not-in-list" });

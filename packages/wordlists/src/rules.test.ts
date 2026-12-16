@@ -1,6 +1,7 @@
 import {
   CATEGORIES,
   collapseRepeats,
+  isWithinOneEdit,
   normaliseAnswer,
   ROUND_LETTERS,
   usableLetters,
@@ -142,6 +143,37 @@ describe("spec examples with the real lists", () => {
       expect(clashes).toEqual([]);
     },
   );
+  it.each([
+    ["Catt", "animal", "Cat"],
+    ["Bearr", "animal", "Bear"],
+    ["Irelandd", "country", "Ireland"],
+    ["Irreland", "country", "Ireland"],
+    ["Iraan", "country", "Iran"],
+    ["Maltt", "country", "Malta"],
+  ] as const)("one extra letter is still one typo: %s is %s", (typed, category, entry) => {
+    expect(entryOf(typed, category, "lenient")).toBe(entry);
+  });
+  it("an extra last letter is never 'too close' unless plain one-typo matching already finds two words", () => {
+    const bad: string[] = [];
+    for (const category of ["country", "flower", "fruit", "animal"] as const) {
+      const forms = wordlists[category].entries.flatMap((e) =>
+        typeof e === "string"
+          ? [[e, e]]
+          : [e.name, ...(e.alternates ?? [])].map((f) => [f, e.name]),
+      );
+      for (const [, name] of forms) {
+        const typed = name! + name!.slice(-1);
+        const key = normaliseAnswer(typed);
+        if (!ROUND_LETTERS.includes(key.charAt(0).toUpperCase())) continue;
+        const plain = new Set(
+          forms.filter(([f]) => isWithinOneEdit(key, normaliseAnswer(f!))).map(([, n]) => n),
+        );
+        const result = check(typed, category, "lenient");
+        if (result.status !== "valid" && plain.size === 1) bad.push(`${typed} (${category})`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
   it("Eggplant and Aubergine are valid fruits; Monkey is an animal", () => {
     expect(entryOf("Eggplant", "fruit")).toBeDefined();
     expect(entryOf("Aubergine", "fruit")).toBeDefined();
