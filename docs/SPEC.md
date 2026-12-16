@@ -101,6 +101,11 @@ every choice of 4 categories has at least 20 usable letters.
    scores."), which opens the final scoreboard. The game is complete, and
    saved, as soon as the last round is scored. The player with the most
    points wins.
+   - **Host fallback:** if the host hasn't pressed "Start next round" or
+     "Show final scores" within 60 seconds of the results appearing, any
+     connected player can press it. After those 60 seconds the button is
+     shown to every player. The first press counts; a second one does
+     nothing.
 
 ## Answer validity
 
@@ -255,6 +260,13 @@ modes:
   "Pinapple" doesn't.
 
 **Lenient**
+
+- **Short answers get no typo help.** Everything below (typos, repeated
+  and double letters) applies only when the typed answer has 4 or more
+  letters after tidying. A shorter answer must match a list entry exactly:
+  "Bx" is not read as Bee and "Apl" is not read as Apple, while "Fig",
+  "Emu" and "Cat" score when spelled right. "Catt" has 4 letters, so it is
+  still read as Cat.
 
 - Close misspellings are accepted: one missing, extra, wrong or swapped
   letter. Examples: "Pinapple", "Brazill", "Tulipp", "Netherland".

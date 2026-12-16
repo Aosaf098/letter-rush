@@ -170,7 +170,9 @@ wraps to colour 1). Used for the person avatar next to Name answers.
    wins). The footer has the host's primary button, "Start next round", or
    after the last round "Show final scores". Other players see a muted
    line instead: "Waiting for Sam to start the next round." / "Waiting for
-   Sam to show the final scores." (Sam is the host's nickname.)
+   Sam to show the final scores." (Sam is the host's nickname.) If the
+   host hasn't pressed it 60 seconds after the results appear, every
+   player gets the same primary button instead of the wait line.
 6. **Final scoreboard:** winner, tie-break explanation, standings, See
    your game graph, Play again, Back to home.
 7. **Your game graph:** total, place, perfect rounds; bar chart of points
