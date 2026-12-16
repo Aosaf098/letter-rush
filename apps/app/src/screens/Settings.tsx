@@ -3,6 +3,7 @@ import { StyleSheet } from "react-native";
 import { THEME_OPTIONS } from "../theme/theme-preference";
 import { useThemePreference } from "../theme/theme";
 import { BackHeader } from "../ui/BackHeader";
+import { useBackToGameOnStart } from "./useBackToGameOnStart";
 import { Segmented } from "../ui/controls";
 import { Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
@@ -11,6 +12,7 @@ import { Txt } from "../ui/Txt";
 export function SettingsScreen() {
   const router = useRouter();
   const { preference, setPreference } = useThemePreference();
+  useBackToGameOnStart();
   return (
     <Screen>
       <BackHeader

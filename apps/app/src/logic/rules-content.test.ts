@@ -48,7 +48,9 @@ describe("Rules page content (every rule a player needs, from docs/SPEC.md)", ()
     expect(all).toContain("none of them scores it");
     expect(all).toContain("10 more seconds");
     expect(all).toContain("The host starts the next round");
-    expect(all).toContain("15 seconds");
+    expect(all).toContain(
+      "If the host is gone for 15 seconds, the earliest-joined player who is still connected takes over as host. If nobody is connected then, the next player to reconnect does.",
+    );
     expect(all).toContain("Rounds you miss score 0");
     expect(all).toContain("then 30-point, then 20-point rounds");
   });

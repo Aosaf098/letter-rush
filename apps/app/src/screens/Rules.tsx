@@ -2,12 +2,14 @@ import { useRouter } from "expo-router";
 import { StyleSheet } from "react-native";
 import { RULES } from "../logic/rules-content";
 import { BackHeader } from "../ui/BackHeader";
+import { useBackToGameOnStart } from "./useBackToGameOnStart";
 import { Card, Row, Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
 
 /** Rules (docs/DESIGN.md Screens 9): every rule a player needs, from docs/SPEC.md. */
 export function Rules() {
   const router = useRouter();
+  useBackToGameOnStart();
   return (
     <Screen>
       <BackHeader
