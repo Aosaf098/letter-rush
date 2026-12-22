@@ -12,6 +12,7 @@
     "@letter-rush/game-core": "workspace:*",
     "@letter-rush/protocol": "workspace:*",
     "@letter-rush/wordlists": "workspace:*",
+    "@supabase/supabase-js": "^2.120.1",
     "socket.io": "^4.8.4"
   },
   "devDependencies": {

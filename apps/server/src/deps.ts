@@ -1,3 +1,4 @@
+import type { AccountVerifier } from "./accounts";
 import { prepareWordLists, type PreparedWordLists } from "@letter-rush/game-core";
 import { wordlists } from "@letter-rush/wordlists";
 import { InMemoryGameRecorder, type GameRecorder } from "./game-recorder";
@@ -11,6 +12,8 @@ export type ServerDeps = {
   lists: PreparedWordLists;
   directory: RoomDirectory<HostedRoom>;
   recorder: GameRecorder;
+  /** Checks sign-in tokens; null when accounts are off (everyone plays as a guest). */
+  verifier: AccountVerifier | null;
   random: () => number;
   timing: Timing;
 };
@@ -28,6 +31,7 @@ export function makeDeps(overrides: Partial<ServerDeps> = {}): ServerDeps {
     lists: overrides.lists ?? builtIn(),
     directory: overrides.directory ?? new InMemoryRoomDirectory<HostedRoom>(),
     recorder: overrides.recorder ?? new InMemoryGameRecorder(),
+    verifier: overrides.verifier ?? null,
     random: overrides.random ?? Math.random,
     timing: overrides.timing ?? { scale: 1 },
   };

@@ -40,4 +40,22 @@ describe("player IDs stay secret", () => {
       nickname: "P1",
     });
   });
+
+  it("a signed-in player's account ID is never sent to anyone", async () => {
+    const { room, outbox, recorder } = makeRoom();
+    room.join(id(1), "P1", "user-aaaa");
+    room.join(id(2), "P2", "user-bbbb");
+    for (let n = 3; n <= 4; n++) room.join(id(n), `P${n}`);
+    room.updateSettings(id(1), SETTINGS);
+    room.start(id(1));
+    room.disconnect(id(2));
+    room.join(id(2), "P2");
+    const midRound = room.snapshot(id(2));
+    await finishGame(room, outbox, SETTINGS.rounds);
+    room.playAgain(id(1));
+
+    const visible = JSON.stringify([outbox.sent, midRound, room.snapshot(id(1))]);
+    expect(visible).not.toMatch(/user-/);
+    expect(recorder.games[0]!.players[1]).toMatchObject({ seatId: "s2", userId: "user-bbbb" });
+  });
 });

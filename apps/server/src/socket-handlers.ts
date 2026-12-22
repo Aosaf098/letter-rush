@@ -40,6 +40,28 @@ const field = (req: unknown, key: string): unknown =>
     ? (req as Record<string, unknown>)[key]
     : undefined;
 
+/** Longest access token accepted (Supabase tokens are about 1 KB). */
+const MAX_TOKEN_LENGTH = 4096;
+
+/** The optional access token: undefined when absent, null when malformed. */
+function parseToken(raw: unknown): string | undefined | null {
+  if (raw === undefined) return undefined;
+  return typeof raw === "string" && raw.length > 0 && raw.length <= MAX_TOKEN_LENGTH ? raw : null;
+}
+
+/**
+ * The account for a new seat: `{}` for a guest (or when accounts are off),
+ * `{ userId }` when the token verifies, null when it doesn't.
+ */
+async function accountFor(
+  deps: ServerDeps,
+  token: string | undefined,
+): Promise<{ userId?: string } | null> {
+  if (token === undefined || deps.verifier === null) return {};
+  const verified = await deps.verifier.verify(token);
+  return verified ? { userId: verified.userId } : null;
+}
+
 /** Wires Socket.IO events to rooms. Holds no state of its own: rooms live in the directory. */
 export function attachSocketHandlers(io: GameServer, deps: ServerDeps): void {
   io.on("connection", (socket: GameSocket) => {
@@ -111,7 +133,12 @@ export function attachSocketHandlers(io: GameServer, deps: ServerDeps): void {
       joining(async () => {
         const playerId = parsePlayerId(field(req, "playerId"));
         const nickname = parseNickname(field(req, "nickname"));
-        if (playerId === null || nickname === null) return { ok: false, error: "bad-input" };
+        const token = parseToken(field(req, "accessToken"));
+        if (playerId === null || nickname === null || token === null) {
+          return { ok: false, error: "bad-input" };
+        }
+        const account = await accountFor(deps, token);
+        if (account === null) return { ok: false, error: "signed-out" };
         const { room } = await deps.directory.create((code) => {
           const hosted = new HostedRoom(io);
           hosted.room = new Room({
@@ -133,7 +160,7 @@ export function attachSocketHandlers(io: GameServer, deps: ServerDeps): void {
         });
         // The socket may have gone while the directory was working: don't seat it.
         const result: Ack<object> = socket.connected
-          ? room.room.join(playerId, nickname)
+          ? room.room.join(playerId, nickname, account.userId)
           : { ok: false, error: "not-in-room" };
         if (result.ok) takeSeat(room, playerId);
         else await deps.directory.remove(room.room.code);
@@ -149,7 +176,17 @@ export function attachSocketHandlers(io: GameServer, deps: ServerDeps): void {
           return { ok: false, error: typeof code === "string" ? "room-not-found" : "bad-input" };
         if (!socket.connected) return { ok: false, error: "not-in-room" };
         const playerId = field(req, "playerId");
-        const result = hosted.room.join(playerId, field(req, "nickname"));
+        const token = parseToken(field(req, "accessToken"));
+        if (token === null) return { ok: false, error: "bad-input" };
+        // Rejoining a seat keeps its account, so a reconnect never fails over sign-in.
+        let userId: string | undefined;
+        if (typeof playerId !== "string" || !hosted.room.hasSeat(playerId)) {
+          const account = await accountFor(deps, token);
+          if (account === null) return { ok: false, error: "signed-out" };
+          userId = account.userId;
+          if (!socket.connected) return { ok: false, error: "not-in-room" };
+        }
+        const result = hosted.room.join(playerId, field(req, "nickname"), userId);
         if (result.ok) takeSeat(hosted, playerId as string);
         return result;
       }),

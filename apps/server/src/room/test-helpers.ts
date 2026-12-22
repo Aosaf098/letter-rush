@@ -8,6 +8,7 @@ import {
 } from "@letter-rush/game-core";
 import { ANSWER_GRACE_MS, type ServerToClientEvents } from "@letter-rush/protocol";
 import { vi } from "vitest";
+import type { AccountVerifier } from "../accounts";
 import { InMemoryGameRecorder, type GameRecorder } from "../game-recorder";
 import { Room, type RoomDeps, type RoomOutbox } from "./room";
 
@@ -138,4 +139,11 @@ export async function finishGame(room: Room, outbox: RecordingOutbox, rounds: nu
   await toResultsOf(room, outbox, rounds);
   const shown = room.nextRound(currentHost(room), rounds);
   if (!shown.ok) throw new Error(`show final scores failed: ${shown.error}`);
+}
+
+/** A verifier that knows a fixed set of tokens (token → account ID). */
+export function fakeVerifier(tokens: Record<string, string>): AccountVerifier {
+  return {
+    verify: async (token) => (Object.hasOwn(tokens, token) ? { userId: tokens[token]! } : null),
+  };
 }

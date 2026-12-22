@@ -1,6 +1,6 @@
 import type { GameSettings } from "@letter-rush/game-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { finishGame, FOUR, id, makeRoom } from "./test-helpers";
+import { finishGame, FOUR, id, makeRoom, toRound } from "./test-helpers";
 
 const SETTINGS: GameSettings = { rounds: 5, timerSeconds: 45, mode: "strict", categories: FOUR };
 
@@ -40,5 +40,21 @@ describe("Room accounts", () => {
       undefined,
       undefined,
     ]);
+  });
+
+  it("a signed-in player who leaves mid-game is still in the saved game, missed rounds 0", async () => {
+    const { room, outbox, recorder } = makeRoom();
+    room.join(id(1), "P1");
+    room.join(id(2), "P2", "u2");
+    for (let n = 3; n <= 4; n++) room.join(id(n), `P${n}`);
+    room.updateSettings(id(1), SETTINGS);
+    room.start(id(1));
+    await toRound(room, outbox, 2);
+    room.leave(id(2));
+    await finishGame(room, outbox, 5);
+    const game = recorder.games[0]!;
+    expect(game.players.find((p) => p.userId === "u2")?.seatId).toBe("s2");
+    const missed = game.rounds[1]!.scores.find((s) => s.seatId === "s2")!;
+    expect(missed).toMatchObject({ total: 0, missed: true });
   });
 });
