@@ -63,7 +63,7 @@ export function AccountSection() {
     const problem = await auth.deleteAccount();
     setBusy(false);
     if (problem) setError(problem);
-    else router.replace("/welcome");
+    else router.replace("/welcome?deleted=1");
   };
 
   return (
@@ -89,29 +89,21 @@ export function AccountSection() {
             {"This deletes your account and all your saved games. It can't be undone."}
           </Txt>
           <View style={styles.confirmRow}>
-            <Pressable
-              accessibilityRole="button"
-              aria-disabled={busy}
-              disabled={busy}
-              onPress={remove}
-              style={({ pressed }) => [
-                styles.deleteButton,
-                { backgroundColor: danger },
-                busy ? { opacity: 0.45 } : pressed ? { opacity: 0.85 } : null,
-              ]}
-            >
-              <Txt variant="bodyMedium" weight="semibold" color={colors.bg}>
-                Delete account
-              </Txt>
-            </Pressable>
+            {/* Cancel first in focus and reading order, so Tab then Enter never deletes. */}
             <Button
               kind="secondary"
               label="Cancel"
-              flex
+              autoFocus
               onPress={() => {
                 setConfirming(false);
                 setError(null);
               }}
+            />
+            <Button
+              kind="danger"
+              label={busy ? "Deleting…" : "Delete account"}
+              disabled={busy}
+              onPress={remove}
             />
           </View>
           {error ? <ErrorLine text={error} /> : null}
@@ -152,13 +144,6 @@ const styles = StyleSheet.create({
   action: { marginTop: 16 },
   textButton: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start", marginTop: 4 },
   confirm: { marginTop: 16, padding: 16, gap: 12 },
-  confirmRow: { flexDirection: "row", gap: 10 },
-  deleteButton: {
-    flex: 1,
-    height: 52,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  confirmRow: { gap: 10 },
   note: { marginTop: 6 },
 });

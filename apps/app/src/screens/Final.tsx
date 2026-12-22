@@ -88,14 +88,16 @@ function FinalPhone({
             <Txt variant="small" color="muted" numbers style={styles.place}>
               {row.place}
             </Txt>
-            <Avatar name={nameOf(row.seatId)} size={32} />
+            <Avatar name={nameOf(row.seatId)} size={32} onSoft={row.you} />
             <View style={styles.flex}>
               <Txt variant="bodyMedium" weight={row.you ? "semibold" : "regular"} numberOfLines={1}>
                 {row.name}
               </Txt>
-              <Txt variant="caption" color="muted">
-                {row.perfect}
-              </Txt>
+              {row.perfect ? (
+                <Txt variant="caption" color="muted">
+                  {row.perfect}
+                </Txt>
+              ) : null}
             </View>
             <Txt variant="section" weight="bold" numbers>
               {row.total}

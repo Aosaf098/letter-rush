@@ -1,7 +1,7 @@
 import { Info } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
 import { gameGraph } from "../logic/graph";
-import { ordinal, tieBreakNote, winnerLine } from "../logic/standings";
+import { perfectRoundsText, tieBreakNote, winnerLine } from "../logic/standings";
 import { answerRows, finalRows } from "../screens/results-model";
 import { useTheme } from "../theme/theme";
 import { Avatar, StatusPill } from "../ui/badges";
@@ -49,14 +49,16 @@ export function GameStandings({ game }: { game: SavedGame }) {
             <Txt variant="small" color="muted" numbers style={styles.place}>
               {row.place}
             </Txt>
-            <Avatar name={nameOf(row.seatId)} size={32} />
+            <Avatar name={nameOf(row.seatId)} size={32} onSoft={row.you} />
             <View style={styles.flex}>
               <Txt variant="bodyMedium" weight={row.you ? "semibold" : "regular"} numberOfLines={1}>
                 {row.name}
               </Txt>
-              <Txt variant="caption" color="muted">
-                {row.perfect}
-              </Txt>
+              {row.perfect ? (
+                <Txt variant="caption" color="muted">
+                  {row.perfect}
+                </Txt>
+              ) : null}
             </View>
             <Txt variant="section" weight="bold" numbers>
               {row.total}
@@ -83,7 +85,7 @@ export function GameAnswers({ game, wide }: { game: SavedGame; wide?: boolean })
           {rows === null ? (
             <Row first>
               <Txt variant="small" color="muted">
-                You were disconnected this round, so it scored 0.
+                You were disconnected this round.
               </Txt>
             </Row>
           ) : (
@@ -124,16 +126,14 @@ export function GameAnswers({ game, wide }: { game: SavedGame; wide?: boolean })
   );
 }
 
-/** My game graph: total, place, perfect rounds, then the two charts. */
+/** My game graph: perfect rounds, then the two charts (side by side in cards when wide). */
 export function GameGraph({ game, wide }: { game: SavedGame; wide?: boolean }) {
-  const { colors } = useTheme();
   const graph = gameGraph(roundsAsResults(game), game.my_seat_id);
+  // Total and place are already in the line above the tabs; only perfect rounds is new here.
   const stats = (
-    <View style={[styles.stats, { borderColor: colors.line }]}>
-      <Stat value={String(graph.total)} label="total points" />
-      <Stat value={ordinal(game.my_place)} label={`of ${game.standings.length} players`} divider />
-      <Stat value={String(graph.perfect)} label="perfect rounds" divider />
-    </View>
+    <Txt variant="small" color="muted">
+      {perfectRoundsText(graph.perfect)}
+    </Txt>
   );
   const bars = (
     <>
@@ -182,22 +182,6 @@ function ChartHead({ title, caption }: { title: string; caption: string }) {
   );
 }
 
-function Stat({ value, label, divider }: { value: string; label: string; divider?: boolean }) {
-  const { colors } = useTheme();
-  return (
-    <View
-      style={[styles.stat, divider ? { borderLeftWidth: 1, borderLeftColor: colors.line } : null]}
-    >
-      <Txt variant="title" weight="bold" numbers>
-        {value}
-      </Txt>
-      <Txt variant="caption" color="muted">
-        {label}
-      </Txt>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   stack: { gap: 10 },
   rounds: { gap: 20 },
@@ -205,8 +189,6 @@ const styles = StyleSheet.create({
   note: { flexDirection: "row", gap: 10, padding: 14, alignItems: "flex-start" },
   place: { width: 18 },
   answerRow: { alignItems: "center" },
-  stats: { flexDirection: "row", borderTopWidth: 1, borderBottomWidth: 1 },
-  stat: { flex: 1, paddingVertical: 12, paddingLeft: 12, gap: 2 },
   chartHead: {
     flexDirection: "row",
     justifyContent: "space-between",

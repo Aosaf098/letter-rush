@@ -10,6 +10,7 @@ import {
   deleteErrorText,
   displayName,
   emailProblem,
+  errorMarksField,
   prefillNickname,
 } from "./auth-model";
 
@@ -167,5 +168,17 @@ describe("deleteErrorText", () => {
     expect(deleteErrorText("offline")).toBe(
       "Can't reach the game server. Check your connection and try again.",
     );
+  });
+});
+
+describe("errorMarksField", () => {
+  it("only a problem with what was typed turns the field red", () => {
+    expect(errorMarksField(emailProblem("sam")!)).toBe(true);
+    expect(errorMarksField(codeProblem("12")!)).toBe(true);
+    expect(errorMarksField(authErrorText({ code: "otp_expired" }))).toBe(true);
+    expect(errorMarksField(authErrorText({ code: "email_address_invalid" }))).toBe(true);
+    expect(errorMarksField(authErrorText("offline"))).toBe(false);
+    expect(errorMarksField(authErrorText({ status: 429 }))).toBe(false);
+    expect(errorMarksField(authErrorText({ status: 500 }))).toBe(false);
   });
 });

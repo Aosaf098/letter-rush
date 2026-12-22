@@ -4,10 +4,10 @@ import { useTheme } from "../theme/theme";
 import { Button, Field } from "../ui/controls";
 import { ErrorLine } from "../ui/ErrorLine";
 import { GoogleButton } from "../ui/GoogleButton";
-import { Card, Screen } from "../ui/surfaces";
+import { Banner, Card, Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
 import { useLayout } from "../ui/useLayout";
-import { Column, Columns, WideScreen, wideType } from "../ui/wide";
+import { BackLink, Column, Columns, WideScreen, wideType } from "../ui/wide";
 import { useWelcome, type WelcomeModel } from "./useWelcome";
 
 /** Welcome (docs/DESIGN.md Screens 1; docs/design/phone and laptop 01-welcome.png). */
@@ -27,10 +27,12 @@ function WelcomePhone(model: WelcomeModel) {
             L
           </Txt>
         </View>
-        <Txt variant="section" weight="semibold">
+        <Txt variant="section" weight="semibold" style={styles.flex}>
           Letter Rush
         </Txt>
+        {model.goBack ? <BackLink onPress={model.goBack} /> : null}
       </View>
+      <DeletedNote text={model.deletedNote} />
       <Txt variant="headline" accessibilityRole="header" style={styles.headline}>
         One letter. Four answers. Only unique ones score.
       </Txt>
@@ -48,7 +50,8 @@ function WelcomePhone(model: WelcomeModel) {
 
 function WelcomeWide(model: WelcomeModel) {
   return (
-    <WideScreen center>
+    <WideScreen center right={model.goBack ? <BackLink onPress={model.goBack} /> : undefined}>
+      <DeletedNote text={model.deletedNote} />
       <Columns gap={56} style={styles.wideColumns}>
         <Column basis={480}>
           <Txt accessibilityRole="header" style={wideType.display}>
@@ -93,12 +96,12 @@ function SignInActions(model: WelcomeModel) {
           autoCapitalize="none"
           autoCorrect={false}
           autoFocus
-          invalid={model.error !== null}
+          invalid={model.fieldInvalid}
           onSubmitEditing={model.sendEmail}
         />
         {model.error ? <ErrorLine text={model.error} /> : null}
         <View style={styles.gap}>
-          <Button label="Send email" onPress={model.sendEmail} disabled={model.busy} />
+          <Button label={model.sendLabel} onPress={model.sendEmail} disabled={model.busy} />
         </View>
         <Button kind="text" label="Back" onPress={model.back} />
       </View>
@@ -120,13 +123,13 @@ function SignInActions(model: WelcomeModel) {
           textContentType="oneTimeCode"
           maxLength={7}
           autoFocus
-          invalid={model.error !== null}
+          invalid={model.fieldInvalid}
           onSubmitEditing={model.signIn}
           style={styles.codeField}
         />
         {model.error ? <ErrorLine text={model.error} /> : null}
         <View style={styles.gap}>
-          <Button label="Sign in" onPress={model.signIn} disabled={model.busy} />
+          <Button label={model.signInLabel} onPress={model.signIn} disabled={model.busy} />
         </View>
         <Button
           kind="text"
@@ -156,7 +159,7 @@ function SignInActions(model: WelcomeModel) {
         </Txt>
         <View style={[styles.rule, { backgroundColor: colors.line }]} />
       </View>
-      <Button kind="soft" label="Play as guest" onPress={model.playAsGuest} />
+      <Button kind="soft" label="Play as guest" onPress={model.playAsGuest} disabled={model.busy} />
       <Txt variant="label" color="muted" style={styles.note}>
         {"Guests can play every mode, but games aren't saved."}
       </Txt>
@@ -164,7 +167,21 @@ function SignInActions(model: WelcomeModel) {
   );
 }
 
+/** "Your account and saved games were deleted." after Delete account. */
+function DeletedNote({ text }: { text: string | null }) {
+  if (!text) return null;
+  return (
+    <Banner style={styles.deleted}>
+      <Txt variant="small" color="softText">
+        {text}
+      </Txt>
+    </Banner>
+  );
+}
+
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  deleted: { marginTop: 24, alignSelf: "flex-start" },
   brand: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 8 },
   logo: { width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   headline: { marginTop: 48 },

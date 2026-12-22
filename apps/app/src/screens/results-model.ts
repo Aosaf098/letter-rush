@@ -95,7 +95,8 @@ export type FinalRow = {
   seatId: string;
   place: number;
   name: string;
-  perfect: string;
+  /** "1 perfect round", or null when there were none (no caption). */
+  perfect: string | null;
   total: number;
   you: boolean;
 };
@@ -109,7 +110,7 @@ export function finalRows(
     seatId: s.seatId,
     place: s.place,
     name: withYou(nickname(players, s.seatId), s.seatId === you),
-    perfect: perfectRoundsText(s.rounds40),
+    perfect: s.rounds40 > 0 ? perfectRoundsText(s.rounds40) : null,
     total: s.total,
     you: s.seatId === you,
   }));

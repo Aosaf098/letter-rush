@@ -158,7 +158,7 @@ describe("results model", () => {
         seatId: "s4",
         place: 3,
         name: "Priya",
-        perfect: "No perfect rounds",
+        perfect: null,
         total: 12,
         you: false,
       },

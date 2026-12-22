@@ -58,5 +58,5 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 16,
   },
-  label: { fontFamily: "Roboto_500Medium", fontSize: 15 },
+  label: { fontFamily: "Roboto_500Medium", fontSize: 16 },
 });

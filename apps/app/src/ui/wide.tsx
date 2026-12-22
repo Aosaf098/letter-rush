@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentRef, ReactNode, RefObject } from "react";
 import {
   Pressable,
   ScrollView,
@@ -49,6 +49,7 @@ export function WideScreen({
   children,
   center,
   onLogoPress,
+  scrollRef,
 }: {
   context?: string;
   right?: ReactNode;
@@ -59,6 +60,8 @@ export function WideScreen({
   center?: boolean;
   /** Makes the logo a link to Home (Rules and Settings outside a game only). */
   onLogoPress?: () => void;
+  /** The page's scroll view, for pages that scroll back to the top themselves (History). */
+  scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
 }) {
   const { colors } = useTheme();
   return (
@@ -105,6 +108,7 @@ export function WideScreen({
         ) : null}
       </View>
       <ScrollView
+        ref={scrollRef}
         style={styles.fill}
         contentContainerStyle={[styles.body, center ? styles.center : null]}
         keyboardShouldPersistTaps="handled"
@@ -182,7 +186,7 @@ const styles = StyleSheet.create({
     gap: 24,
   },
   logoRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  logoLink: { borderRadius: 8 },
+  logoLink: { borderRadius: 8, minHeight: 44, justifyContent: "center" },
   brand: { flexDirection: "row", alignItems: "center", gap: 10, flexShrink: 1, minWidth: 0 },
   logo: { width: 30, height: 30, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   context: { marginLeft: 14, flexShrink: 1 },

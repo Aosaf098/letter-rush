@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   initialWelcome,
+  pendingEmail,
+  PENDING_MINUTES,
   RESEND_SECONDS,
   resendLabel,
   resendWait,
@@ -48,5 +50,27 @@ describe("resend wait", () => {
   it("labels", () => {
     expect(resendLabel(42)).toBe("Send another email in 42 s");
     expect(resendLabel(0)).toBe("Send another email");
+  });
+});
+
+describe("pending email (the code step survives a reload)", () => {
+  const saved = JSON.stringify({ email: "sam@example.com", sentAt: 1_000 });
+  it("comes back within 10 minutes", () => {
+    expect(PENDING_MINUTES).toBe(10);
+    expect(pendingEmail(saved, 1_000 + 9 * 60_000)).toEqual({
+      step: "code",
+      email: "sam@example.com",
+      sentAt: 1_000,
+    });
+  });
+  it("is dropped after 10 minutes, or when unreadable", () => {
+    expect(pendingEmail(saved, 1_000 + 10 * 60_000 + 1)).toBeNull();
+    expect(pendingEmail(null, 0)).toBeNull();
+    expect(pendingEmail("not json", 0)).toBeNull();
+    expect(pendingEmail(JSON.stringify({ email: 3, sentAt: 1 }), 2)).toBeNull();
+  });
+  it("restore puts the code step back", () => {
+    const pending = { step: "code" as const, email: "sam@example.com", sentAt: 5 };
+    expect(welcomeStep(initialWelcome, { type: "restore", pending })).toEqual(pending);
   });
 });

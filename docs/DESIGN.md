@@ -70,7 +70,7 @@ colour-blind players can tell them apart.
   home").
 - **Segmented control:** segment-coloured track; the selected option has a
   solid accent background with onAccent text (white in light mode, dark
-  text in dark mode).
+  text in dark mode). Options are at least 44 px tall.
 - **Category chips (Lobby):** five buttons in a row. Selected: solid accent
   background, 1.5 px accent border, onAccent text. Unselected: card
   background, 1 px line border. (The lobby images show the older soft
@@ -179,6 +179,15 @@ wraps to colour 1). Used for the person avatar next to Name answers.
      buttons "Send another email" (60 s between sends: "Send another email
      in 42 s") and "Use a different email". Enter sends the email / signs
      in. When the link is opened, the app signs in and goes to Home.
+   - While working, the button reads "Sending…" / "Signing in…" and every
+     choice (Play as guest too) waits. The field turns red only for a
+     problem with what was typed, never for a service error.
+   - The code step is remembered on the device for 10 minutes, so a player
+     who comes back from their mail app finds it again.
+   - Opened from a "Sign in" link (not on first open): a "‹ Back" link at
+     the top right (phone: in the header row; wide: in the top bar).
+   - After "Delete account and history": a banner "Your account and saved
+     games were deleted."
    - A link opened on another device or browser can't sign in (it only
      works where it was asked for): "This sign-in link only works on the
      device and browser where you asked for it. Go back there, or type
@@ -217,7 +226,10 @@ wraps to colour 1). Used for the person avatar next to Name answers.
    host hasn't pressed it 60 seconds after the results appear, every
    player gets the same primary button instead of the wait line.
 6. **Final scoreboard:** winner, tie-break explanation, standings, See
-   your game graph, Play again, Back to home.
+   your game graph, Play again, Back to home. A player's perfect rounds
+   show under their name only when they had at least one ("1 perfect
+   round", "3 perfect rounds"). Your own row is on `soft`; your avatar
+   there uses `card` so its circle stays visible.
 7. **Your game graph:** total, place, perfect rounds; bar chart of points
    per round with each round's letter; line chart of the running total.
 8. **Reconnecting:** seat is saved, missed rounds score 0, Try again
@@ -236,9 +248,11 @@ wraps to colour 1). Used for the person avatar next to Name answers.
     email, a secondary **Sign out**, and a text button **Delete account and
     history** in the Invalid text colour. Delete asks first, in place:
     "This deletes your account and all your saved games. It can't be
-    undone." with **Delete account** (Invalid text colour as background,
-    white text) and **Cancel**. While in a room, delete is disabled with
-    "Leave your game first." Guest: "You're playing as a guest. Sign in to
+    undone." with **Cancel** (secondary, first, and focused) and **Delete
+    account** (the danger button: Invalid text colour as background, `bg`
+    colour text, which stays readable in dark mode; "Deleting…" while it
+    works). While in a room, Sign out and Delete are disabled with "Leave
+    your game first." Guest: "You're playing as a guest. Sign in to
     keep a history of your games." and a secondary **Sign in**.
 11. **History** (signed-in players; no image):
     - List: back header "History"; one card per game, newest first (last
@@ -246,17 +260,20 @@ wraps to colour 1). Used for the person avatar next to Name answers.
       total right-aligned (20 px / 650, tabular), place line ("1st of 5 ·
       Won", "1st of 5 · Joint win", "3rd of 4"), the other players'
       nicknames ("with Lina, Omar, Priya, Sam", 13 px muted, one line).
-    - One game: back header with the date, "1st of 5 · 260 points", then a
+    - One game: back header with the date and time ("Sat 19 Dec · 21:40"),
+      "1st of 5 · 260 points", then a
       segmented control Standings / Answers / Graph. Standings: winner
       line, tie-break note and final rows with mine on `soft`. Answers: a
       card per round, "Round 3 · M · 30 points", my answers with status
-      pills, notes and pictures; a missed round reads "Missed: 0 points".
-      Graph: the game graph's charts and summary line.
+      pills, notes and pictures; a missed round's title reads "Missed: 0
+      points" and its card "You were disconnected this round." Graph: the
+      perfect-rounds line ("2 perfect rounds") and the two charts.
     - Empty: "No games yet. Games you finish while signed in appear here."
       and **Back to home**. Loading: "Loading your games…". Error: "Can't
       load your history. Check your connection and try again." with **Try
-      again**. Not found: "That game isn't in your history." A guest is
-      sent to Welcome.
+      again**. Not found: "That game isn't in your history." with a
+      secondary **See your games** (the list). A guest is sent to Welcome.
+      Card labels for screen readers include the other players.
 
 During the 10-second countdown, the timer chip on the Round screen shows
 whichever end comes first (the countdown or the round timer), so it agrees
@@ -292,11 +309,13 @@ with the banner.
     nickname). Top bar right, signed in: "Rules", "History", avatar and
     display name (opens Settings), the gear. Guest: "Rules", "Sign in",
     the gear.
-  - History: top bar right "‹ Back to home". The list (400 px) on the
-    left, the selected game on `soft`; the selected game on the right:
-    title (36 px) with date and time, the place line, Standings and the two
-    graph charts side by side in cards, then the round cards in two
-    columns. `/history` selects the newest game.
+  - History: top bar right "‹ Back to home". Two columns that never wrap
+    (40 px gap): the list (340 px) on the left, the selected game on
+    `soft`; the list sticks to the top and scrolls on its own, so a click
+    always shows its game (the page scrolls back to the top). The selected
+    game on the right: title (36 px) with date and time, the place line,
+    Standings, the two graph charts side by side in cards, then the round
+    cards in two columns. `/history` selects the newest game.
   - Lobby: room code and 8 player seats on the left, game settings card on
     the right. Top bar right: "Rules", the gear and "Leave room".
   - Round: big letter tile and countdown banner on the left, the four

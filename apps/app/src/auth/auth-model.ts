@@ -109,3 +109,14 @@ export function deleteErrorText(status: number | "offline"): string {
   if (status === 503) return "Accounts aren't available right now. Try again later.";
   return "Something went wrong. Please try again.";
 }
+
+const FIELD_ERRORS = new Set([
+  EMAIL_TEXT,
+  "Enter the 6-digit code from the email.",
+  "That code isn't right or has expired. Check it, or send another email.",
+]);
+
+/** True when the error is about what was typed, so the field turns red; not for service errors. */
+export function errorMarksField(text: string): boolean {
+  return FIELD_ERRORS.has(text);
+}

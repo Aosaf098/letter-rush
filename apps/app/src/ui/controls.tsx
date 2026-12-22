@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ComponentRef, type ReactNode } from "react";
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 import { useTheme } from "../theme/theme";
 import { fonts, sizes } from "../theme/tokens";
@@ -8,29 +8,51 @@ import { Txt } from "./Txt";
 type ButtonProps = {
   label: string;
   onPress?: () => void;
-  kind?: "primary" | "secondary" | "soft" | "text";
+  kind?: "primary" | "secondary" | "soft" | "danger" | "text";
   disabled?: boolean;
   icon?: ReactNode;
   flex?: boolean;
+  /** Takes keyboard focus when it appears (e.g. Cancel in a confirmation). */
+  autoFocus?: boolean;
 };
 
-/** Primary (one per screen), secondary, soft (Play as guest) or text button. 52 px tall, 12 px corners. */
-export function Button({ label, onPress, kind = "primary", disabled, icon, flex }: ButtonProps) {
+/**
+ * Primary (one per screen), secondary, soft (Play as guest), danger (Delete account) or
+ * text button. 52 px tall, 12 px corners.
+ */
+export function Button({
+  label,
+  onPress,
+  kind = "primary",
+  disabled,
+  icon,
+  flex,
+  autoFocus,
+}: ButtonProps) {
   const { colors } = useTheme();
+  const ref = useRef<ComponentRef<typeof Pressable>>(null);
+  useEffect(() => {
+    if (autoFocus) ref.current?.focus?.();
+  }, [autoFocus]);
+  const danger = colors.status.invalid.text;
   const bg = {
     primary: colors.accent,
     secondary: colors.card,
     soft: colors.soft,
+    danger,
     text: "transparent",
   }[kind];
+  // Danger text uses the background colour: white on dark mode's pink would fail contrast.
   const fg = {
     primary: colors.onAccent,
     secondary: colors.text,
     soft: colors.softText,
+    danger: colors.bg,
     text: colors.muted,
   }[kind];
   return (
     <Pressable
+      ref={ref}
       accessibilityRole="button"
       aria-disabled={!!disabled}
       disabled={disabled}
@@ -211,6 +233,8 @@ const styles = StyleSheet.create({
   },
   textLink: {
     minHeight: sizes.minTouch,
+    minWidth: sizes.minTouch,
+    justifyContent: "center",
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
@@ -225,13 +249,13 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: 16,
   },
-  track: { flexDirection: "row", borderRadius: 12, padding: 3, minHeight: 46 },
+  track: { flexDirection: "row", borderRadius: 12, padding: 3, minHeight: 50 },
   segment: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 10,
-    minHeight: 40,
+    minHeight: sizes.minTouch,
     paddingHorizontal: 6,
     paddingVertical: 4,
   },

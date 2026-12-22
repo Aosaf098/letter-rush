@@ -85,7 +85,7 @@ export function FinalWide({
                 <Txt variant="small" color="muted" numbers style={styles.place}>
                   {row.place}
                 </Txt>
-                <Avatar name={nameOf(row.seatId)} size={36} />
+                <Avatar name={nameOf(row.seatId)} size={36} onSoft={row.you} />
                 <View style={styles.flex}>
                   <Txt
                     variant="bodyMedium"
@@ -94,9 +94,11 @@ export function FinalWide({
                   >
                     {row.name}
                   </Txt>
-                  <Txt variant="label" color="muted">
-                    {row.perfect}
-                  </Txt>
+                  {row.perfect ? (
+                    <Txt variant="label" color="muted">
+                      {row.perfect}
+                    </Txt>
+                  ) : null}
                 </View>
                 <Txt style={wideType.cardTitle} weight="bold" numbers>
                   {row.total}

@@ -9,10 +9,13 @@ export function Avatar({
   name,
   host,
   size = 40,
+  onSoft,
 }: {
   name?: string;
   host?: boolean;
   size?: number;
+  /** On a `soft` row (your own): card colour, so the circle doesn't vanish. */
+  onSoft?: boolean;
 }) {
   const { colors } = useTheme();
   const shape = { width: size, height: size, borderRadius: size / 2 };
@@ -28,7 +31,7 @@ export function Avatar({
       style={[
         shape,
         styles.center,
-        { backgroundColor: colors.soft },
+        { backgroundColor: onSoft ? colors.card : colors.soft },
         host ? { borderWidth: 2, borderColor: colors.accent } : null,
       ]}
     >
