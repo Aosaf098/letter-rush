@@ -12,7 +12,7 @@ import {
   type WelcomeChoice,
 } from "./auth-model";
 import { authCallbackUrl, finishSignIn, signInWithGoogle } from "./callback";
-import { supabase } from "./supabase";
+import { currentAccessToken, supabase } from "./supabase";
 
 /** Every action resolves with an error sentence to show, or null when it worked. */
 type Auth = {
@@ -78,11 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Storage unavailable: the choice lasts until the app closes.
       }
     };
-    const accessToken = async () => {
-      if (!client) return null;
-      const { data } = await client.auth.getSession().catch(() => ({ data: { session: null } }));
-      return data.session?.access_token ?? null;
-    };
+    const accessToken = currentAccessToken;
     const signOut = async () => {
       await client?.auth.signOut({ scope: "local" }).catch(() => undefined);
       setSession(null);

@@ -1,6 +1,7 @@
 import type { ClientToServerEvents, ServerToClientEvents } from "@letter-rush/protocol";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { io, type Socket } from "socket.io-client";
+import { currentAccessToken } from "../auth/supabase";
 import { serverUrl } from "../config";
 import { deviceIdentity } from "../device-identity";
 import type { Identity } from "../identity";
@@ -43,6 +44,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       onState: setState,
       onStatus: setStatus,
       onKicked: setKicked,
+      accessToken: currentAccessToken,
     });
     return { connection, identity, socket };
   }, []);

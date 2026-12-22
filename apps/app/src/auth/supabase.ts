@@ -44,3 +44,15 @@ export function supabase(): SupabaseClient | null {
   }
   return client;
 }
+
+/** A fresh access token while signed in (refreshed if needed), else null. */
+export async function currentAccessToken(): Promise<string | null> {
+  const client = supabase();
+  if (!client) return null;
+  try {
+    const { data } = await client.auth.getSession();
+    return data.session?.access_token ?? null;
+  } catch {
+    return null;
+  }
+}

@@ -70,6 +70,8 @@ export function createConnection(deps: {
   onState: (state: RoomState | null) => void;
   onStatus: (status: Status) => void;
   onKicked: (reason: KickReason) => void;
+  /** A fresh sign-in token, or null for guests. Sent with create, join and rejoin. */
+  accessToken?: () => Promise<string | null>;
   now?: () => number;
 }): Connection {
   const { socket, identity } = deps;
@@ -78,6 +80,12 @@ export function createConnection(deps: {
   /** After session:replaced, don't take the seat back automatically. */
   let parked = false;
   let pending: { round: number; answers: Answers } | null = null;
+
+  /** `{ accessToken }` when signed in, `{}` for guests (or if the token can't be read). */
+  const signIn = async (): Promise<{ accessToken?: string }> => {
+    const token = await deps.accessToken?.().catch(() => null);
+    return token ? { accessToken: token } : {};
+  };
   let debounce: ReturnType<typeof setTimeout> | undefined;
   /** The answers typed for the open round, kept so they survive a reconnect. */
   let typed: { round: number; answers: Answers } | null = null;
@@ -176,6 +184,7 @@ export function createConnection(deps: {
       code: session.code,
       playerId,
       nickname,
+      ...(await signIn()),
     });
     // A newer rejoin has taken over (a new connection): this answer is stale.
     if (id !== latestRejoin) return;
@@ -227,6 +236,7 @@ export function createConnection(deps: {
       ...payload,
       playerId,
       nickname,
+      ...(await signIn()),
     });
     if (!ack.ok) return ack;
     await enterRoom(ack.snapshot, nickname);

@@ -60,7 +60,7 @@ const snapshot = (code = "K7M2Q", round?: number): RoomSnapshot => ({
 
 const flush = () => vi.advanceTimersByTimeAsync(0);
 
-function setup(store: Store = memoryStore()) {
+function setup(store: Store = memoryStore(), accessToken?: () => Promise<string | null>) {
   const socket = new FakeSocket();
   const identity = createIdentity(store, { newId: () => "player-abcdefgh-1" });
   const states: unknown[] = [];
@@ -72,6 +72,7 @@ function setup(store: Store = memoryStore()) {
     onState: (s) => states.push(s),
     onStatus: (s) => statuses.push(s),
     onKicked: (reason) => kicked.push(reason),
+    ...(accessToken && { accessToken }),
   });
   return { socket, identity, connection, states, kicked, statuses };
 }
@@ -81,6 +82,45 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe("connection: signed-in players", () => {
+  it("create and join send the access token", async () => {
+    const { socket, connection } = setup(memoryStore(), async () => "tok-1");
+    socket.connect();
+    socket.reply = () => ({ ok: true, snapshot: snapshot() });
+    await connection.create("Sam");
+    expect(socket.ofType("room:create")[0]!.payload).toEqual({
+      playerId: "player-abcdefgh-1",
+      nickname: "Sam",
+      accessToken: "tok-1",
+    });
+    await connection.leave();
+    await connection.join("K7M2Q", "Sam");
+    expect(socket.ofType("room:join").at(-1)!.payload).toMatchObject({ accessToken: "tok-1" });
+  });
+
+  it("the automatic rejoin sends a fresh token too", async () => {
+    let token = "tok-1";
+    const store = memoryStore();
+    const { socket, connection } = setup(store, async () => token);
+    socket.connect();
+    socket.reply = () => ({ ok: true, snapshot: snapshot() });
+    await connection.create("Sam");
+    token = "tok-2";
+    socket.disconnect();
+    socket.connect();
+    await flush();
+    expect(socket.ofType("room:join").at(-1)!.payload).toMatchObject({ accessToken: "tok-2" });
+  });
+
+  it("guests send no token field", async () => {
+    const { socket, connection } = setup(memoryStore(), async () => null);
+    socket.connect();
+    socket.reply = () => ({ ok: true, snapshot: snapshot() });
+    await connection.create("Sam");
+    expect(socket.ofType("room:create")[0]!.payload).not.toHaveProperty("accessToken");
+  });
 });
 
 describe("connection", () => {
