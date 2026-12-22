@@ -52,7 +52,7 @@ function WelcomeWide(model: WelcomeModel) {
       <Columns gap={56} style={styles.wideColumns}>
         <Column basis={480}>
           <Txt accessibilityRole="header" style={wideType.display}>
-            One letter. Four answers. Only unique ones score.
+            {"One letter. Four answers.\nOnly unique ones score."}
           </Txt>
           <Txt color="muted" style={[wideType.lead, styles.lead]}>
             Play Name, Country, Flower, Fruit and Animal against the clock with 4 to 8 friends, on
