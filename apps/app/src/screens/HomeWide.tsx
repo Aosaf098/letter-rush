@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { useTheme } from "../theme/theme";
+import { AccountButton } from "../ui/AccountButton";
 import { Button, Field, TextLink } from "../ui/controls";
 import { ErrorLine } from "../ui/ErrorLine";
 import { SettingsButton } from "../ui/SettingsButton";
@@ -18,10 +19,13 @@ export function HomeWide({
   codeError,
   busy,
   kicked,
-  savedName,
+  headline,
+  accountName,
   create,
   join,
   openRules,
+  openHistory,
+  openSignIn,
 }: HomeModel) {
   const { colors } = useTheme();
   const field = { backgroundColor: colors.bg };
@@ -30,6 +34,14 @@ export function HomeWide({
       right={
         <>
           <TextLink label="Rules" onPress={openRules} />
+          {accountName !== null ? (
+            <>
+              <TextLink label="History" onPress={openHistory} />
+              <AccountButton name={accountName} showName />
+            </>
+          ) : (
+            <TextLink label="Sign in" onPress={openSignIn} />
+          )}
           <SettingsButton />
         </>
       }
@@ -42,7 +54,7 @@ export function HomeWide({
         </Banner>
       ) : null}
       <Txt accessibilityRole="header" style={[wideType.display, styles.headline]}>
-        {savedName ? `Ready for a round, ${savedName}?` : "Ready for a round?"}
+        {headline}
       </Txt>
       <Txt color="muted" style={[wideType.lead, styles.subtitle]}>
         Start a new room and invite friends, or join one with a code.

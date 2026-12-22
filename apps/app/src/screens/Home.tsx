@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import { useTheme } from "../theme/theme";
-import { Button, Field } from "../ui/controls";
+import { AccountButton } from "../ui/AccountButton";
+import { Button, Field, TextLink } from "../ui/controls";
 import { Banner, Screen } from "../ui/surfaces";
 import { SettingsButton } from "../ui/SettingsButton";
 import { ErrorLine } from "../ui/ErrorLine";
@@ -29,10 +30,22 @@ function HomePhone({
   create,
   join,
   openRules,
+  openHistory,
+  openSignIn,
+  accountName,
 }: HomeModel) {
   const { colors } = useTheme();
+  const footer =
+    accountName !== null ? (
+      <View style={styles.footerRow}>
+        <Button kind="secondary" label="History" onPress={openHistory} flex />
+        <Button kind="secondary" label="Rules" onPress={openRules} flex />
+      </View>
+    ) : (
+      <Button kind="secondary" label="Rules" onPress={openRules} />
+    );
   return (
-    <Screen footer={<Button kind="secondary" label="Rules" onPress={openRules} />}>
+    <Screen footer={footer}>
       <View style={styles.brand}>
         <View style={[styles.logo, { backgroundColor: colors.accent }]}>
           <Txt variant="title" weight="bold" color="onAccent">
@@ -42,6 +55,11 @@ function HomePhone({
         <Txt variant="section" weight="semibold" style={styles.flex}>
           Letter Rush
         </Txt>
+        {accountName !== null ? (
+          <AccountButton name={accountName} />
+        ) : (
+          <TextLink label="Sign in" onPress={openSignIn} />
+        )}
         <SettingsButton />
       </View>
 
@@ -120,4 +138,5 @@ const styles = StyleSheet.create({
   rule: { flex: 1, height: 1 },
   joinRow: { flexDirection: "row", gap: 10 },
   flex: { flex: 1 },
+  footerRow: { flexDirection: "row", gap: 10 },
 });

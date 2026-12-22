@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { useAuth } from "../auth/auth-context";
+import { prefillNickname } from "../auth/auth-model";
 import { errorText } from "../logic/errors";
 import { useGame } from "../state/game-context";
 import {
@@ -9,6 +10,7 @@ import {
   cleanNickname,
   codeFromSearch,
   codeProblem,
+  homeHeadline,
   nicknameProblem,
 } from "./home-model";
 
@@ -40,9 +42,11 @@ export function useHome() {
   useEffect(() => {
     void identity.nickname().then((saved) => {
       setSavedName(saved ?? null);
-      if (saved) setNickname((current) => current || saved);
+      // Pre-fill: the last nickname on this device, else the signed-in player's name.
+      const fill = prefillNickname(saved ?? null, auth.displayName);
+      if (fill) setNickname((current) => current || fill);
     });
-  }, [identity]);
+  }, [identity, auth.displayName]);
 
   // Back in a room (created, joined or rejoined): go to it.
   useEffect(() => {
@@ -101,10 +105,14 @@ export function useHome() {
     codeError,
     busy,
     kicked,
-    savedName,
+    headline: homeHeadline(savedName, auth.displayName),
+    /** The signed-in player's name for the avatar, or null for guests. */
+    accountName: auth.status === "signedIn" ? auth.displayName : null,
     create,
     join,
     openRules: () => router.push("/rules"),
+    openHistory: () => router.push("/history"),
+    openSignIn: () => router.push("/welcome"),
   };
 }
 

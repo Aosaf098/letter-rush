@@ -38,3 +38,9 @@ export function codeProblem(raw: string): string | null {
 export function codeFromSearch(search: string): string {
   return cleanCode(new URLSearchParams(search).get("code") ?? "");
 }
+
+/** The wide Home headline: the saved nickname, else the account's name, else none. */
+export function homeHeadline(savedNickname: string | null, accountName: string): string {
+  const name = savedNickname || accountName;
+  return name ? `Ready for a round, ${name}?` : "Ready for a round?";
+}

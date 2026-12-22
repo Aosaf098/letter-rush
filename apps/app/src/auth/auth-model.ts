@@ -32,11 +32,6 @@ export function displayName(user: UserLike): string {
   );
 }
 
-export function initialOf(name: string): string {
-  const first = [...name.trim()][0];
-  return first ? first.toLocaleUpperCase() : "?";
-}
-
 const MAX_NICKNAME = 16;
 
 /** The nickname last used on this device, else the display name (cut to 16 characters). */

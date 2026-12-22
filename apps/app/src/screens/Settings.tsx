@@ -4,6 +4,7 @@ import { THEME_OPTIONS } from "../theme/theme-preference";
 import { useThemePreference } from "../theme/theme";
 import { BackHeader } from "../ui/BackHeader";
 import { useGame } from "../state/game-context";
+import { AccountSection } from "./AccountSection";
 import { useBackToGameOnStart } from "./useBackToGameOnStart";
 import { Segmented } from "../ui/controls";
 import { Screen } from "../ui/surfaces";
@@ -21,6 +22,7 @@ export function SettingsScreen() {
   const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
   const appearance = (
     <>
+      <AccountSection />
       <Txt variant="section" style={styles.section}>
         Appearance
       </Txt>

@@ -10,7 +10,6 @@ import {
   deleteErrorText,
   displayName,
   emailProblem,
-  initialOf,
   prefillNickname,
 } from "./auth-model";
 
@@ -62,10 +61,6 @@ describe("names", () => {
   });
   it("falls back to the part of the email before @", () => {
     expect(displayName({ email: "lina.k@x.com", user_metadata: {} })).toBe("lina.k");
-  });
-  it("initial is the first letter, upper case", () => {
-    expect(initialOf("lina.k")).toBe("L");
-    expect(initialOf("")).toBe("?");
   });
   it("nickname: the device's last one, else the display name cut to 16", () => {
     expect(prefillNickname("Sammy", "Samira")).toBe("Sammy");
