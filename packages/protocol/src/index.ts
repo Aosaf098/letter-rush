@@ -83,6 +83,30 @@ export type RoundScore = Omit<PlayerRoundScore, "playerId"> & { seatId: string; 
 
 export type PublicStanding = Omit<Standing, "playerId"> & { seatId: string };
 
+/** A player in a saved game's final standings. */
+export type HistoryStanding = PublicStanding & { nickname: string };
+
+/** One of my rounds in a saved game. `sharedWith` in each answer lists seat IDs. */
+export type HistoryRound = { round: number; letter: string } & Omit<RoundScore, "seatId">;
+
+/**
+ * A saved game, as one signed-in player sees it: one row in the `game_history`
+ * table (supabase/migrations/0001_game_history.sql). Written only by the server.
+ */
+export type HistoryRow = {
+  user_id: string;
+  room_code: string;
+  /** ISO 8601 times. */
+  started_at: string;
+  ended_at: string;
+  settings: GameSettings;
+  standings: HistoryStanding[];
+  my_seat_id: string;
+  my_place: number;
+  my_total: number;
+  rounds: HistoryRound[];
+};
+
 export type RoundResults = {
   round: number;
   letter: string;

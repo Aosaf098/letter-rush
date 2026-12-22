@@ -1,8 +1,25 @@
+import { createClient } from "@supabase/supabase-js";
+import { SupabaseAccountVerifier } from "./accounts";
 import { loadConfig } from "./config";
+import type { ServerDeps } from "./deps";
 import { createServer } from "./server";
+import { SupabaseGameRecorder, supabaseHistoryStore } from "./supabase-recorder";
 
 const config = loadConfig(process.env);
-const { httpServer } = createServer(config);
+
+/** With Supabase configured: verify sign-ins and save games there. Otherwise guests only. */
+function accountDeps(): Partial<ServerDeps> {
+  if (!config.supabase) return {};
+  const client = createClient(config.supabase.url, config.supabase.secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  return {
+    verifier: new SupabaseAccountVerifier(client),
+    recorder: new SupabaseGameRecorder(supabaseHistoryStore(client)),
+  };
+}
+
+const { httpServer } = createServer(config, accountDeps());
 
 httpServer.listen(config.port, () => {
   console.log(`Letter Rush server listening on http://localhost:${config.port}`);
