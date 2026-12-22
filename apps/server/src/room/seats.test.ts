@@ -85,4 +85,35 @@ describe("Seats", () => {
     expect(seats.connected().map((s) => s.playerId)).toEqual([id(1), id(3)]);
     expect(seats.has(id(2))).toBe(true);
   });
+
+  describe("accounts", () => {
+    it("a seat keeps the account it was taken with", () => {
+      const seats = new Seats();
+      seats.join(id(1), "Sam", "u1");
+      expect(seats.get(id(1))!.userId).toBe("u1");
+    });
+
+    it("refuses a second seat for the same account", () => {
+      const seats = new Seats();
+      seats.join(id(1), "Sam", "u1");
+      expect(seats.join(id(2), "Lina", "u1")).toEqual({ ok: false, error: "account-in-room" });
+      expect(seats.list()).toHaveLength(1);
+    });
+
+    it("rejoining never changes the seat's account", () => {
+      const seats = new Seats();
+      seats.join(id(1), "Sam", "u1");
+      seats.setConnected(id(1), false);
+      expect(seats.join(id(1), "Sam", "u2")).toEqual({ ok: true, rejoined: true });
+      expect(seats.join(id(1), "Sam")).toEqual({ ok: true, rejoined: true });
+      expect(seats.get(id(1))!.userId).toBe("u1");
+    });
+
+    it("guest seats never clash", () => {
+      const seats = new Seats();
+      seats.join(id(1), "Sam");
+      expect(seats.join(id(2), "Lina")).toEqual({ ok: true, rejoined: false });
+      expect(seats.get(id(2))!.userId).toBeUndefined();
+    });
+  });
 });

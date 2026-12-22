@@ -135,14 +135,24 @@ export class Room {
 
   // ---- seats ----
 
-  join(rawPlayerId: unknown, rawNickname: unknown): Ack<{ snapshot: RoomSnapshot }> {
+  /** Whether this player already holds a seat here (a join would be a rejoin). */
+  hasSeat(playerId: string): boolean {
+    return this.seats.has(playerId);
+  }
+
+  /** `userId`: the verified account of a signed-in player; only counts for a new seat. */
+  join(
+    rawPlayerId: unknown,
+    rawNickname: unknown,
+    userId?: string,
+  ): Ack<{ snapshot: RoomSnapshot }> {
     const playerId = parsePlayerId(rawPlayerId);
     const nickname = parseNickname(rawNickname);
     if (playerId === null || nickname === null) return { ok: false, error: "bad-input" };
     if (this._phase !== "lobby" && !this.seats.has(playerId)) {
       return { ok: false, error: this._phase === "playing" ? "game-running" : "game-finished" };
     }
-    const result = this.seats.join(playerId, nickname);
+    const result = this.seats.join(playerId, nickname, userId);
     if (!result.ok) return result;
     const seat = this.seats.get(playerId)!;
     this.cancel(this.seatTimers.get(playerId));
@@ -545,7 +555,12 @@ export class Room {
       startedAt: game.startedAt,
       endedAt: Date.now(),
       settings: game.settings,
-      players: seats.map((s) => ({ playerId: s.playerId, seatId: s.seatId, nickname: s.nickname })),
+      players: seats.map((s) => ({
+        playerId: s.playerId,
+        seatId: s.seatId,
+        nickname: s.nickname,
+        ...(s.userId !== undefined && { userId: s.userId }),
+      })),
       rounds: game.results.map((r) => ({ round: r.round, letter: r.letter, scores: r.scores })),
       standings,
     });

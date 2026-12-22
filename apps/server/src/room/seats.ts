@@ -7,10 +7,13 @@ export type Seat = {
   seatId: string;
   nickname: string;
   connected: boolean;
+  /** Secret: the signed-in account that took this seat (absent for guests). Fixed for the seat's life. */
+  userId?: string;
 };
 
 export type JoinResult =
-  { ok: true; rejoined: boolean } | { ok: false; error: "room-full" | "nickname-taken" };
+  | { ok: true; rejoined: boolean }
+  | { ok: false; error: "room-full" | "nickname-taken" | "account-in-room" };
 
 /**
  * A room's seats in join order. Each player ID has at most one seat, so
@@ -21,7 +24,8 @@ export class Seats {
   private seatsMade = 0;
   hostId: string | undefined;
 
-  join(playerId: string, nickname: string): JoinResult {
+  /** Takes a seat, or takes it back. `userId` only counts for a new seat. */
+  join(playerId: string, nickname: string, userId?: string): JoinResult {
     const existing = this.get(playerId);
     if (existing) {
       existing.connected = true;
@@ -32,8 +36,13 @@ export class Seats {
     if (this.seats.some((s) => s.nickname.toLocaleLowerCase() === folded)) {
       return { ok: false, error: "nickname-taken" };
     }
+    if (userId !== undefined && this.seats.some((s) => s.userId === userId)) {
+      return { ok: false, error: "account-in-room" };
+    }
     this.seatsMade += 1;
-    this.seats.push({ playerId, seatId: "s" + this.seatsMade, nickname, connected: true });
+    const seat: Seat = { playerId, seatId: "s" + this.seatsMade, nickname, connected: true };
+    if (userId !== undefined) seat.userId = userId;
+    this.seats.push(seat);
     this.hostId ??= playerId;
     return { ok: true, rejoined: false };
   }

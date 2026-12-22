@@ -7,8 +7,8 @@ export type GameRecord = {
   startedAt: number;
   endedAt: number;
   settings: GameSettings;
-  /** Player IDs (for history in Milestone 5) with the seat IDs the rounds use. */
-  players: { playerId: string; seatId: string; nickname: string }[];
+  /** Player IDs with the seat IDs the rounds use; `userId` for signed-in players only. */
+  players: { playerId: string; seatId: string; nickname: string; userId?: string }[];
   rounds: { round: number; letter: string; scores: RoundScore[] }[];
   standings: PublicStanding[];
 };
