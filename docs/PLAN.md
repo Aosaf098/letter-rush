@@ -135,9 +135,12 @@ history, and a guest can still play a full game.
       `http://localhost:8081`), and decide whether `*` should mean "any
       site" (today it is treated as a literal address)
 - [ ] Add the live site's address to Supabase's allowed sign-in URLs
-- [ ] Set up our own email provider for Supabase Auth (such as Resend's free
-      tier), so friends get sign-in codes: Supabase's built-in sender only
-      reaches the project's team, a few emails an hour
+- [ ] Set up our own email provider (custom SMTP) for Supabase Auth (such as
+      Resend's free tier), so friends get sign-in emails: Supabase's
+      built-in sender only reaches the project's team, a few emails an
+      hour. Then edit the "Magic Link" and "Confirm signup" templates to
+      show the 6-digit code (`{{ .Token }}`) as well as the link (see
+      `supabase/README.md`)
 - [ ] Publish the Google OAuth consent screen (out of "Testing"), so anyone
       can sign in with Google, not only the listed test users
 - [ ] Favicon, page title and a link preview image for sharing

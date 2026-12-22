@@ -13,19 +13,30 @@ games. Do these steps once in the Supabase dashboard
    **Authentication → Policies** `game_history` shows RLS enabled with one
    policy, "read own games".
 
-## 2. Email sign-in codes
+## 2. Email sign-in (link now, code after custom SMTP)
 
-The app signs in with a 6-digit code typed into the app, not a link.
+The app accepts both ways to sign in by email:
+
+- **The sign-in link** in Supabase's default email. Nothing to set up. The
+  link only signs in on the device and browser where the email was asked
+  for (website: the same browser; phone: opens Expo Go).
+- **A 6-digit code** typed into the app. Supabase only lets new free
+  projects edit email templates once a custom SMTP provider is connected,
+  so the code arrives after Milestone 6's SMTP step.
+
+When custom SMTP is connected (**Project Settings → Authentication → SMTP
+Settings**, e.g. Resend):
 
 1. **Authentication → Emails → Templates** (on some dashboards:
    **Authentication → Email Templates**).
-2. Open **Magic Link**. Set the subject to `Your Letter Rush code` and the
-   body to:
+2. Open **Magic Link**. Set the subject to `Your Letter Rush sign-in` and the
+   body to (keeps the link, adds the code):
 
    ```html
-   <h2>Your Letter Rush code</h2>
-   <p>Type this code into Letter Rush to sign in:</p>
+   <h2>Sign in to Letter Rush</h2>
+   <p>Type this code into Letter Rush:</p>
    <p style="font-size:28px;font-weight:bold;letter-spacing:4px">{{ .Token }}</p>
+   <p>Or open this link on the same device: <a href="{{ .ConfirmationURL }}">Sign in</a></p>
    <p>It works once and expires soon. If you didn't ask for it, ignore this email.</p>
    ```
 
@@ -34,10 +45,10 @@ The app signs in with a 6-digit code typed into the app, not a link.
 3. Open **Confirm signup** (sent to a new email address the first time) and
    set the same subject and body. Save.
 4. **Authentication → Sign In / Providers → Email**: keep **Email OTP
-   Length** at 6 (the app expects 6 digits). Save if you changed it.
+   Length** at 6 (the app expects 6 digits).
 
-The built-in email sender only reaches members of your Supabase team, a few
-emails an hour. Milestone 6 sets up our own email provider for friends.
+Until then the built-in sender only reaches members of your Supabase team,
+a few emails an hour.
 
 ## 3. Redirect URLs (already done)
 

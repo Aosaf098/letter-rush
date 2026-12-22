@@ -173,10 +173,16 @@ wraps to colour 1). Used for the person avatar next to Name answers.
    - The "Terms and Privacy Policy" line in the images is left out until
      those pages exist (Milestone 6).
    - Email, step 1 (replaces the buttons): an "Email" field, primary **Send
-     code**, text button "Back". Step 2: "We sent a 6-digit code to
-     sam@example.com.", a code field, primary **Sign in**, text buttons
-     "Send a new code" (60 s between sends: "Send a new code in 42 s") and
-     "Use a different email". Enter sends the code / signs in.
+     email**, text button "Back". Step 2: "We sent an email to
+     sam@example.com. Open the link in it on this device, or type the
+     6-digit code from it.", a code field, primary **Sign in**, text
+     buttons "Send another email" (60 s between sends: "Send another email
+     in 42 s") and "Use a different email". Enter sends the email / signs
+     in. When the link is opened, the app signs in and goes to Home.
+   - A link opened on another device or browser can't sign in (it only
+     works where it was asked for): "This sign-in link only works on the
+     device and browser where you asked for it. Go back there, or type
+     the code instead."
    - Errors under the field: "Enter an email address like
      sam@example.com."; "Enter the 6-digit code from the email."; "That
      code isn't right. Check it and try again."; "That code has expired.

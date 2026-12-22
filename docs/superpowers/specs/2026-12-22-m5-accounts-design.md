@@ -41,7 +41,7 @@ fake a result.
 
 | Topic | Decision |
 | --- | --- |
-| Email sign-in | A 6-digit code typed into the app (Supabase email OTP). No magic links, no passwords. |
+| Email sign-in | Both a sign-in link and a 6-digit code (Supabase email OTP), no passwords. The default Supabase template only has the link (template edits need custom SMTP, M6); the code works once M6 adds `{{ .Token }}` to the templates. (Revised 2026-12-22.) |
 | Storage | One `game_history` row per signed-in player per game (approach A, below). |
 | Same account twice in one room | The second device is refused: "You're already in this room on another device." |
 | Signed-in player leaves mid-game | The game is still saved for them when it finishes, with 0 for missed rounds. |
@@ -162,6 +162,13 @@ removes a player's history with their account.
   session and goes Home. Expo Go: same call with `skipBrowserRedirect`, the
   URL opened by `WebBrowser.openAuthSessionAsync`, redirect
   `Linking.createURL("auth/callback")` (an `exp://` address, now allowed).
+- **Email link:** `signInWithOtp({ email, options: { emailRedirectTo } })`
+  with the same `auth/callback` address as Google (web origin, or the
+  `exp://` address in Expo Go). PKCE means the link only signs in on the
+  device and browser that asked for it; elsewhere the callback shows the
+  "only works on the device" line. In Expo Go the link opens the browser,
+  which hands over to Expo Go (where possible: Expo Go must be running this
+  project).
 - **Connection:** `create` and `join` (and automatic rejoins) send a fresh
   `accessToken` when signed in.
 
@@ -176,18 +183,22 @@ Home when no choice is remembered and nobody is signed in.
   (secondary, mail icon), "or", Play as guest (`soft` background, `softText`),
   the note "Guests can play every mode, but games aren't saved."
 - Email, step 1 (replaces the buttons, in the same card on wide): "Email"
-  field (email keyboard, autofill), primary **Send code**, text button
+  field (email keyboard, autofill), primary **Send email**, text button
   "Back".
-- Email, step 2: "We sent a 6-digit code to sam@example.com." Code field
-  (number pad, one-time-code autofill), primary **Sign in**, text buttons
-  "Send a new code" (waits 60 s between sends, showing "Send a new code in
-  42 s") and "Use a different email".
+- Email, step 2: "We sent an email to sam@example.com. Open the link in it
+  on this device, or type the 6-digit code from it." Code field (number
+  pad, one-time-code autofill), primary **Sign in**, text buttons "Send
+  another email" (waits 60 s between sends, showing "Send another email in
+  42 s") and "Use a different email". Opening the link signs in and goes
+  Home; a link opened elsewhere shows "This sign-in link only works on the
+  device and browser where you asked for it. Go back there, or type the
+  code instead."
 - Errors (muted red line under the field, as elsewhere): "Enter an email
   address like sam@example.com."; "That code isn't right. Check it and try
   again."; "That code has expired. Send a new one."; "Too many tries. Wait a
   minute and try again."; offline: "Can't reach the sign-in service. Check
   your connection and try again."; Google cancelled: no message.
-- Enter in the email field sends the code; Enter in the code field signs in.
+- Enter in the email field sends the email; Enter in the code field signs in.
 
 **Home, signed in** (matches `02-home.png`).
 

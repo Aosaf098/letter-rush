@@ -365,8 +365,10 @@ for each round.
   added.
 - Signed-in players can delete their account and history from inside the
   app.
-- Signing in with email sends a 6-digit code to that address; the player
-  types it into the app. There are no passwords.
+- Signing in with email sends an email to that address with a sign-in
+  link, a 6-digit code, or both (depending on the email template). The
+  player opens the link on the same device, or types the code into the
+  app. There are no passwords.
 - The choice made on the Welcome screen is remembered on the device.
   Signing out or deleting the account shows the Welcome screen again.
 - A player's account is fixed when they take a seat in a room: signing in
