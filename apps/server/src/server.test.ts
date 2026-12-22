@@ -11,7 +11,11 @@ describe("createServer", () => {
   });
 
   async function start(): Promise<string> {
-    const { httpServer, io } = createServer({ port: 0, allowedOrigins: ["http://localhost:8081"] });
+    const { httpServer, io } = createServer({
+      port: 0,
+      allowedOrigins: ["http://localhost:8081"],
+      supabase: null,
+    });
     await new Promise<void>((resolve) => httpServer.listen(0, resolve));
     close = () => new Promise<void>((resolve) => io.close(() => resolve()));
     const { port } = httpServer.address() as AddressInfo;

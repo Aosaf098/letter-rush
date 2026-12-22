@@ -1,6 +1,8 @@
 export type ServerConfig = {
   port: number;
   allowedOrigins: string[];
+  /** Accounts and saved games; null when SUPABASE_URL or SUPABASE_SECRET_KEY is missing. */
+  supabase: { url: string; secretKey: string } | null;
 };
 
 const DEFAULT_PORT = 3000;
@@ -11,6 +13,7 @@ export function loadConfig(env: Record<string, string | undefined>): ServerConfi
   return {
     port: parsePort(env.PORT),
     allowedOrigins: parseOrigins(env.ALLOWED_ORIGINS),
+    supabase: parseSupabase(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY),
   };
 }
 
@@ -30,4 +33,13 @@ function parseOrigins(raw: string | undefined): string[] {
     .map((origin) => origin.trim())
     .filter((origin) => origin !== "");
   return origins.length > 0 ? origins : [...DEFAULT_ORIGINS];
+}
+
+function parseSupabase(
+  rawUrl: string | undefined,
+  rawKey: string | undefined,
+): ServerConfig["supabase"] {
+  const url = (rawUrl ?? "").trim().replace(/\/+$/, "");
+  const secretKey = (rawKey ?? "").trim();
+  return url !== "" && secretKey !== "" ? { url, secretKey } : null;
 }

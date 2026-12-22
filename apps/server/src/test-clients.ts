@@ -12,7 +12,10 @@ export type Client = Socket<ServerToClientEvents, ClientToServerEvents>;
 
 /** Starts a real server on a free port. Call `close()` when done. */
 export async function startTestServer(deps: Partial<ServerDeps> = {}) {
-  const server = createServer({ port: 0, allowedOrigins: ["http://localhost:8081"] }, deps);
+  const server = createServer(
+    { port: 0, allowedOrigins: ["http://localhost:8081"], supabase: null },
+    deps,
+  );
   await new Promise<void>((resolve) => server.httpServer.listen(0, resolve));
   const { port } = server.httpServer.address() as AddressInfo;
   const url = `http://localhost:${port}`;

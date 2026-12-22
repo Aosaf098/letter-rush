@@ -58,7 +58,11 @@ export type ErrorCode =
   | "round-closed"
   | "not-all-filled"
   | "already-in-room"
-  | "not-in-room";
+  | "not-in-room"
+  /** This account already holds a seat in the room (on another device). */
+  | "account-in-room"
+  /** The sign-in token sent with create/join didn't verify. */
+  | "signed-out";
 
 export type Failure = { ok: false; error: ErrorCode; problems?: SettingsProblem[] };
 export type Ack<T extends object = object> = ({ ok: true } & T) | Failure;
@@ -120,11 +124,12 @@ type Reply<T extends object = object> = (ack: Ack<T>) => void;
 
 export type ClientToServerEvents = {
   "room:create": (
-    req: { playerId: string; nickname: string },
+    /** `accessToken`: the Supabase access token of a signed-in player; absent for guests. */
+    req: { playerId: string; nickname: string; accessToken?: string },
     reply: Reply<{ snapshot: RoomSnapshot }>,
   ) => void;
   "room:join": (
-    req: { code: string; playerId: string; nickname: string },
+    req: { code: string; playerId: string; nickname: string; accessToken?: string },
     reply: Reply<{ snapshot: RoomSnapshot }>,
   ) => void;
   "room:leave": (req: object, reply: Reply) => void;

@@ -269,4 +269,11 @@ describe("errors", () => {
     expect(errorText("room-not-found")).toBe("No room has that code.");
     expect(errorText("nickname-taken")).toBe("Someone in this room already has that name.");
   });
+
+  it("explains the account errors", () => {
+    expect(errorText("account-in-room")).toBe("You're already in this room on another device.");
+    expect(errorText("signed-out")).toBe(
+      "Your sign-in has expired. Sign in again, or play as a guest.",
+    );
+  });
 });

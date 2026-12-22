@@ -3,7 +3,11 @@ import { loadConfig } from "./config";
 
 describe("loadConfig", () => {
   it("uses defaults when nothing is set", () => {
-    expect(loadConfig({})).toEqual({ port: 3000, allowedOrigins: ["http://localhost:8081"] });
+    expect(loadConfig({})).toEqual({
+      port: 3000,
+      allowedOrigins: ["http://localhost:8081"],
+      supabase: null,
+    });
   });
 
   it("reads PORT", () => {
@@ -23,5 +27,23 @@ describe("loadConfig", () => {
 
   it.each(["abc", "-1", "70000"])("rejects PORT=%s", (port) => {
     expect(() => loadConfig({ PORT: port })).toThrow(/PORT/);
+  });
+
+  it("reads the Supabase URL and secret key, trimming a trailing slash", () => {
+    expect(
+      loadConfig({
+        SUPABASE_URL: " https://x.supabase.co/ ",
+        SUPABASE_SECRET_KEY: " sb_secret_abc ",
+      }).supabase,
+    ).toEqual({ url: "https://x.supabase.co", secretKey: "sb_secret_abc" });
+  });
+
+  it.each([
+    { SUPABASE_URL: "https://x.supabase.co" },
+    { SUPABASE_SECRET_KEY: "sb_secret_abc" },
+    { SUPABASE_URL: " ", SUPABASE_SECRET_KEY: "sb_secret_abc" },
+    { SUPABASE_URL: "https://x.supabase.co", SUPABASE_SECRET_KEY: "" },
+  ])("turns accounts off when a Supabase setting is missing (%o)", (env) => {
+    expect(loadConfig(env).supabase).toBeNull();
   });
 });

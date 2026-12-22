@@ -16,6 +16,8 @@ const TEXT: Record<ErrorCode, string> = {
   "not-all-filled": "Fill in every answer to finish.",
   "already-in-room": "You're already in a room.",
   "not-in-room": "You're not in this room any more.",
+  "account-in-room": "You're already in this room on another device.",
+  "signed-out": "Your sign-in has expired. Sign in again, or play as a guest.",
 };
 
 export const ERROR_CODES = Object.keys(TEXT) as ErrorCode[];
