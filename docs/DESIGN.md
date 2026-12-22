@@ -160,10 +160,39 @@ wraps to colour 1). Used for the person avatar next to Name answers.
 ## Screens
 
 1. **Welcome:** Continue with Google, Continue with email, or Play as
-   guest. The Google button must follow Google's official sign-in button
-   style and logo.
+   guest. Shown on first open and after signing out or deleting the
+   account; the choice is remembered on the device.
+   - The Google button follows Google's sign-in button guidelines: the
+     four-colour G logo and "Continue with Google" in Roboto Medium. Light:
+     #FFFFFF background, 1 px #747775 border, #1F1F1F text. Dark: #131314
+     background, 1 px #8E918F border, #E3E3E3 text. Same 52 px height and
+     12 px corners as our buttons.
+   - Continue with email: secondary button with a mail icon. Play as guest:
+     `soft` background with `softText`. Under it: "Guests can play every
+     mode, but games aren't saved."
+   - The "Terms and Privacy Policy" line in the images is left out until
+     those pages exist (Milestone 6).
+   - Email, step 1 (replaces the buttons): an "Email" field, primary **Send
+     code**, text button "Back". Step 2: "We sent a 6-digit code to
+     sam@example.com.", a code field, primary **Sign in**, text buttons
+     "Send a new code" (60 s between sends: "Send a new code in 42 s") and
+     "Use a different email". Enter sends the code / signs in.
+   - Errors under the field: "Enter an email address like
+     sam@example.com."; "Enter the 6-digit code from the email."; "That
+     code isn't right. Check it and try again."; "That code has expired.
+     Send a new one."; "Too many tries. Wait a minute and try again.";
+     "Can't reach the sign-in service. Check your connection and try
+     again."
 2. **Home:** nickname, Create a room, join with a code, a secondary
    "Rules" button, and a gear icon (Settings) at the top right.
+   - Signed in: the nickname is pre-filled (last nickname on this device,
+     else the display name). The header shows the player's avatar (the
+     display name's initial on `soft`, 44 × 44 tap target) left of the
+     gear; it opens Settings. The footer has "History" and "Rules"
+     secondary buttons side by side.
+   - Guest: a "Sign in" text button left of the gear opens Welcome.
+   - Display name: the Google first name, otherwise the part of the email
+     before "@".
 3. **Lobby:** room code with copy and share, 8 player seats, host settings
    (categories, rounds, timer, spelling), Start game. A gear icon
    (Settings) at the right of the header and a "Rules" text button under
@@ -196,6 +225,31 @@ wraps to colour 1). Used for the person avatar next to Name answers.
 10. **Settings** (gear icon on Home and in the lobby): a back arrow, the
     title "Settings", and an "Appearance" section with a segmented control:
     Light / Dark / Use device setting. Default: Use device setting.
+    Above it, an "Account" section. Signed in: avatar, display name and
+    email, a secondary **Sign out**, and a text button **Delete account and
+    history** in the Invalid text colour. Delete asks first, in place:
+    "This deletes your account and all your saved games. It can't be
+    undone." with **Delete account** (Invalid text colour as background,
+    white text) and **Cancel**. While in a room, delete is disabled with
+    "Leave your game first." Guest: "You're playing as a guest. Sign in to
+    keep a history of your games." and a secondary **Sign in**.
+11. **History** (signed-in players; no image):
+    - List: back header "History"; one card per game, newest first (last
+      100). Card: date and time ("Sat 19 Dec · 21:40", 13 px muted), my
+      total right-aligned (20 px / 650, tabular), place line ("1st of 5 ·
+      Won", "1st of 5 · Joint win", "3rd of 4"), the other players'
+      nicknames ("with Lina, Omar, Priya, Sam", 13 px muted, one line).
+    - One game: back header with the date, "1st of 5 · 260 points", then a
+      segmented control Standings / Answers / Graph. Standings: winner
+      line, tie-break note and final rows with mine on `soft`. Answers: a
+      card per round, "Round 3 · M · 30 points", my answers with status
+      pills, notes and pictures; a missed round reads "Missed: 0 points".
+      Graph: the game graph's charts and summary line.
+    - Empty: "No games yet. Games you finish while signed in appear here."
+      and **Back to home**. Loading: "Loading your games…". Error: "Can't
+      load your history. Check your connection and try again." with **Try
+      again**. Not found: "That game isn't in your history." A guest is
+      sent to Welcome.
 
 During the 10-second countdown, the timer chip on the Round screen shows
 whichever end comes first (the countdown or the round timer), so it agrees
@@ -228,8 +282,14 @@ with the banner.
   - Welcome: headline on the left, sign-in card (400 px) on the right.
   - Home: "Create a room" and "Join a room" cards side by side; headline
     "Ready for a round, Sam?" (or "Ready for a round?" with no saved
-    nickname). Top bar right: "Rules" and the gear. (History and the avatar
-    in the image come with accounts.)
+    nickname). Top bar right, signed in: "Rules", "History", avatar and
+    display name (opens Settings), the gear. Guest: "Rules", "Sign in",
+    the gear.
+  - History: top bar right "‹ Back to home". The list (400 px) on the
+    left, the selected game on `soft`; the selected game on the right:
+    title (36 px) with date and time, the place line, Standings and the two
+    graph charts side by side in cards, then the round cards in two
+    columns. `/history` selects the newest game.
   - Lobby: room code and 8 player seats on the left, game settings card on
     the right. Top bar right: "Rules", the gear and "Leave room".
   - Round: big letter tile and countdown banner on the left, the four

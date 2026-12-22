@@ -365,6 +365,19 @@ for each round.
   added.
 - Signed-in players can delete their account and history from inside the
   app.
+- Signing in with email sends a 6-digit code to that address; the player
+  types it into the app. There are no passwords.
+- The choice made on the Welcome screen is remembered on the device.
+  Signing out or deleting the account shows the Welcome screen again.
+- A player's account is fixed when they take a seat in a room: signing in
+  or out happens outside rooms, and rejoining keeps the seat's account.
+- One account can hold only one seat in a room. Joining the same room with
+  the same account on a second device is refused.
+- A finished game is saved for every signed-in player who has a seat when
+  it ends, including players who were disconnected (missed rounds score
+  0). An abandoned game is not saved for anyone.
+- A player can read only their own saved games. Only the game server
+  writes them.
 
 ## After the game
 
