@@ -5,6 +5,7 @@ import {
   Inter_700Bold,
   useFonts,
 } from "@expo-google-fonts/inter";
+import { Roboto_500Medium } from "@expo-google-fonts/roboto";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
@@ -30,6 +31,8 @@ function App() {
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
+    // Google's sign-in button (src/ui/GoogleButton.tsx).
+    Roboto_500Medium,
   });
   const { colors, scheme } = useTheme();
   const { ready } = useThemePreference();

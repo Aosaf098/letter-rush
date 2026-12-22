@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
+import { useAuth } from "../auth/auth-context";
 import { errorText } from "../logic/errors";
 import { useGame } from "../state/game-context";
 import {
@@ -23,6 +24,7 @@ const offlineText = "Can't reach the game server. Check your connection and try 
 export function useHome() {
   const router = useRouter();
   const { connection, identity, state, kicked, clearKicked } = useGame();
+  const auth = useAuth();
   const [nickname, setNickname] = useState("");
   const [code, setCode] = useState(() =>
     Platform.OS === "web" && typeof window !== "undefined"
@@ -46,6 +48,11 @@ export function useHome() {
   useEffect(() => {
     if (state) router.replace(`/room/${state.snapshot.code}`);
   }, [state, router]);
+
+  // Nothing chosen on this device yet (or just signed out): Welcome first.
+  useEffect(() => {
+    if (auth.status === "welcome" && !state) router.replace("/welcome");
+  }, [auth.status, state, router]);
 
   const checkNickname = () => {
     const problem = nicknameProblem(nickname);
@@ -78,6 +85,8 @@ export function useHome() {
   };
 
   return {
+    /** Home is drawn only once the sign-in state is known and no Welcome is due. */
+    ready: auth.status === "guest" || auth.status === "signedIn",
     nickname,
     setNickname: (text: string) => {
       setNickname(text);

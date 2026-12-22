@@ -11,7 +11,10 @@ import { KICK_TEXT, useHome, type HomeModel } from "./useHome";
 
 export function Home() {
   const model = useHome();
-  return useLayout() === "wide" ? <HomeWide {...model} /> : <HomePhone {...model} />;
+  const layout = useLayout();
+  const { colors } = useTheme();
+  if (!model.ready) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  return layout === "wide" ? <HomeWide {...model} /> : <HomePhone {...model} />;
 }
 
 function HomePhone({

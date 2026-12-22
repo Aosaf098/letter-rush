@@ -8,19 +8,27 @@ import { Txt } from "./Txt";
 type ButtonProps = {
   label: string;
   onPress?: () => void;
-  kind?: "primary" | "secondary" | "text";
+  kind?: "primary" | "secondary" | "soft" | "text";
   disabled?: boolean;
   icon?: ReactNode;
   flex?: boolean;
 };
 
-/** Primary (one per screen), secondary or text button. 52 px tall, 12 px corners. */
+/** Primary (one per screen), secondary, soft (Play as guest) or text button. 52 px tall, 12 px corners. */
 export function Button({ label, onPress, kind = "primary", disabled, icon, flex }: ButtonProps) {
   const { colors } = useTheme();
-  const bg =
-    kind === "primary" ? colors.accent : kind === "secondary" ? colors.card : "transparent";
-  const fg =
-    kind === "primary" ? colors.onAccent : kind === "secondary" ? colors.text : colors.muted;
+  const bg = {
+    primary: colors.accent,
+    secondary: colors.card,
+    soft: colors.soft,
+    text: "transparent",
+  }[kind];
+  const fg = {
+    primary: colors.onAccent,
+    secondary: colors.text,
+    soft: colors.softText,
+    text: colors.muted,
+  }[kind];
   return (
     <Pressable
       accessibilityRole="button"
