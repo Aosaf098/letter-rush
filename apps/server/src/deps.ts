@@ -1,3 +1,4 @@
+import type { AccountAdmin } from "./account-route";
 import type { AccountVerifier } from "./accounts";
 import { prepareWordLists, type PreparedWordLists } from "@letter-rush/game-core";
 import { wordlists } from "@letter-rush/wordlists";
@@ -14,6 +15,8 @@ export type ServerDeps = {
   recorder: GameRecorder;
   /** Checks sign-in tokens; null when accounts are off (everyone plays as a guest). */
   verifier: AccountVerifier | null;
+  /** Deletes accounts and their history; null when accounts are off. */
+  accountAdmin: AccountAdmin | null;
   random: () => number;
   timing: Timing;
 };
@@ -32,6 +35,7 @@ export function makeDeps(overrides: Partial<ServerDeps> = {}): ServerDeps {
     directory: overrides.directory ?? new InMemoryRoomDirectory<HostedRoom>(),
     recorder: overrides.recorder ?? new InMemoryGameRecorder(),
     verifier: overrides.verifier ?? null,
+    accountAdmin: overrides.accountAdmin ?? null,
     random: overrides.random ?? Math.random,
     timing: overrides.timing ?? { scale: 1 },
   };

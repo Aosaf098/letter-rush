@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { supabaseAccountAdmin } from "./account-route";
 import { SupabaseAccountVerifier } from "./accounts";
 import { loadConfig } from "./config";
 import type { ServerDeps } from "./deps";
@@ -16,6 +17,7 @@ function accountDeps(): Partial<ServerDeps> {
   return {
     verifier: new SupabaseAccountVerifier(client),
     recorder: new SupabaseGameRecorder(supabaseHistoryStore(client)),
+    accountAdmin: supabaseAccountAdmin(client),
   };
 }
 

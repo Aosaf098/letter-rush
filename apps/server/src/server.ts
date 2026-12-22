@@ -1,6 +1,7 @@
 import http from "node:http";
 import type { ClientToServerEvents, ServerToClientEvents } from "@letter-rush/protocol";
 import { Server } from "socket.io";
+import { handleAccountRequest } from "./account-route";
 import type { ServerConfig } from "./config";
 import { makeDeps, type ServerDeps } from "./deps";
 import { attachSocketHandlers, type SocketData } from "./socket-handlers";
@@ -17,7 +18,9 @@ export function createServer(
   io: Server<ClientToServerEvents, ServerToClientEvents, object, SocketData>;
   deps: ServerDeps;
 } {
+  const deps = makeDeps(overrides);
   const httpServer = http.createServer((req, res) => {
+    if (handleAccountRequest(req, res, deps, config.allowedOrigins)) return;
     const path = (req.url ?? "/").split("?")[0];
     if (req.method === "GET" && path === "/health") {
       res.writeHead(200, { "content-type": "application/json" });
@@ -33,7 +36,6 @@ export function createServer(
     { cors: { origin: config.allowedOrigins }, maxHttpBufferSize: MAX_MESSAGE_BYTES },
   );
 
-  const deps = makeDeps(overrides);
   attachSocketHandlers(io, deps);
 
   return { httpServer, io, deps };
