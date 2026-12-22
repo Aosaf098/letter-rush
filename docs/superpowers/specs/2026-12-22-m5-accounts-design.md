@@ -194,8 +194,7 @@ Home when no choice is remembered and nobody is signed in.
   device and browser where you asked for it. Go back there, or type the
   code instead."
 - Errors (muted red line under the field, as elsewhere): "Enter an email
-  address like sam@example.com."; "That code isn't right. Check it and try
-  again."; "That code has expired. Send a new one."; "Too many tries. Wait a
+  address like sam@example.com."; "That code isn't right or has expired. Check it, or send another email."; "Too many tries. Wait a
   minute and try again."; offline: "Can't reach the sign-in service. Check
   your connection and try again."; Google cancelled: no message.
 - Enter in the email field sends the email; Enter in the code field signs in.

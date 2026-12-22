@@ -185,10 +185,11 @@ wraps to colour 1). Used for the person avatar next to Name answers.
      the code instead."
    - Errors under the field: "Enter an email address like
      sam@example.com."; "Enter the 6-digit code from the email."; "That
-     code isn't right. Check it and try again."; "That code has expired.
-     Send a new one."; "Too many tries. Wait a minute and try again.";
-     "Can't reach the sign-in service. Check your connection and try
-     again."
+     code isn't right or has expired. Check it, or send another email."
+     (Supabase can't tell the two apart); "Too many tries. Wait a minute
+     and try again."; "Can't reach the sign-in service. Check your
+     connection and try again." An expired link: "That sign-in link has
+     expired. Send another email."
 2. **Home:** nickname, Create a room, join with a code, a secondary
    "Rules" button, and a gear icon (Settings) at the top right.
    - Signed in: the nickname is pre-filled (last nickname on this device,

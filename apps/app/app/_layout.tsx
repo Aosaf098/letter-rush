@@ -10,6 +10,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { AuthProvider } from "../src/auth/auth-context";
 import { deviceStore } from "../src/device-identity";
 import { GameProvider } from "../src/state/game-context";
 import { applyFocusRing } from "../src/ui/focus-ring";
@@ -43,16 +44,18 @@ function App() {
   if (!fontsLoaded || !ready) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   return (
     <SafeAreaProvider>
-      <GameProvider>
-        <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.bg },
-            title: "Letter Rush",
-          }}
-        />
-      </GameProvider>
+      <AuthProvider>
+        <GameProvider>
+          <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.bg },
+              title: "Letter Rush",
+            }}
+          />
+        </GameProvider>
+      </AuthProvider>
     </SafeAreaProvider>
   );
 }
