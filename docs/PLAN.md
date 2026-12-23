@@ -109,12 +109,12 @@ browsers, can play a full game together against a locally running server.
 
 ## Milestone 5: Accounts and history
 
-- [ ] Supabase project (free tier): Auth with email and Google
-- [ ] Welcome screen: sign in with email or Google, or play as guest
-- [ ] Server verifies Supabase tokens; guests keep working with no account
-- [ ] Save each finished game for signed-in players
-- [ ] History screen: past games, tap one to see standings and answers
-- [ ] Delete account and history from inside the app
+- [x] Supabase project (free tier): Auth with email and Google
+- [x] Welcome screen: sign in with email or Google, or play as guest
+- [x] Server verifies Supabase tokens; guests keep working with no account
+- [x] Save each finished game for signed-in players
+- [x] History screen: past games, tap one to see standings and answers
+- [x] Delete account and history from inside the app
 
 **Done when:** a signed-in player finishes a game and sees it in their
 history, and a guest can still play a full game.
