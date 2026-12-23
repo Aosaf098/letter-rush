@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { fakeVerifier } from "./room/test-helpers";
 import { collect, pause, request, startTestServer } from "./test-clients";
 
-const verifier = fakeVerifier({ "tok-a": "u-a", "tok-b": "u-b" });
+const verifier = fakeVerifier({ "tok-a": "u-a", "tok-b": "u-b", "tok-down": null });
 
 describe("signing in to rooms", () => {
   let close: (() => Promise<void>) | undefined;
@@ -138,5 +138,33 @@ describe("signing in to rooms", () => {
       accessToken: "tok-a",
     });
     expect(joined.ok).toBe(true);
+  });
+
+  it("sign-in can't be checked: the player is seated as a guest and told it won't be saved", async () => {
+    const s = await server();
+    const host = await s.client();
+    const created = await request(host, "room:create", {
+      playerId: "player-1",
+      nickname: "Sam",
+      accessToken: "tok-down",
+    });
+    expect(created.ok).toBe(true);
+    expect(created.snapshot.unsaved).toBe(true);
+    const guest = await s.client();
+    const joined = await request(guest, "room:join", {
+      code: created.snapshot.code,
+      playerId: "player-2",
+      nickname: "Lina",
+    });
+    expect(joined.snapshot.unsaved).toBeUndefined();
+    // The same account on another device isn't blocked: neither seat holds it.
+    const other = await s.client();
+    const again = await request(other, "room:join", {
+      code: created.snapshot.code,
+      playerId: "player-3",
+      nickname: "Sam2",
+      accessToken: "tok-down",
+    });
+    expect(again.ok).toBe(true);
   });
 });

@@ -8,7 +8,7 @@ import { fonts } from "../theme/tokens";
 import { Avatar } from "../ui/badges";
 import { Button, Chip, Segmented, TextLink } from "../ui/controls";
 import { SettingsButton } from "../ui/SettingsButton";
-import { Card } from "../ui/surfaces";
+import { Banner, Card } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
 import { Column, Columns, WideScreen, wideType } from "../ui/wide";
 import {
@@ -41,6 +41,7 @@ export function LobbyWide({
   leave,
   openRules,
   settingsNote,
+  unsavedNote,
 }: LobbyModel) {
   const { colors } = useTheme();
   return (
@@ -60,6 +61,13 @@ export function LobbyWide({
         </>
       }
     >
+      {unsavedNote ? (
+        <Banner style={styles.unsaved}>
+          <Txt variant="small" color="softText">
+            {unsavedNote}
+          </Txt>
+        </Banner>
+      ) : null}
       <Columns>
         <Column basis={520}>
           <Txt variant="label" color="muted">
@@ -227,6 +235,7 @@ function Seat({ player }: { player: PublicPlayer | null }) {
 }
 
 const styles = StyleSheet.create({
+  unsaved: { marginBottom: 16, alignSelf: "stretch" },
   codeRow: {
     flexDirection: "row",
     alignItems: "center",

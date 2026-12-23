@@ -4,6 +4,7 @@ import { AppState, Platform } from "react-native";
 import { supabaseConfig } from "../config";
 import { currentDevPlayer } from "../device-identity";
 import { authStorageKey } from "./auth-model";
+import { storedSession, withTimeout, type StoredUser } from "./stored-session";
 
 let client: SupabaseClient | null | undefined;
 
@@ -45,14 +46,31 @@ export function supabase(): SupabaseClient | null {
   return client;
 }
 
-/** A fresh access token while signed in (refreshed if needed), else null. */
-export async function currentAccessToken(): Promise<string | null> {
+/** Longest the app waits on Supabase before carrying on without it. */
+const SUPABASE_WAIT_MS = 3_000;
+
+async function readStored() {
+  const raw = await AsyncStorage.getItem(authStorageKey(currentDevPlayer())).catch(() => null);
+  return storedSession(raw);
+}
+
+/**
+ * The signed-in player's token and user, refreshed if Supabase answers within 3 s.
+ * Otherwise (Supabase unreachable) the session kept on the device, even if its token
+ * has expired: the player stays signed in, and the server plays them unsaved.
+ */
+export async function quickSession(): Promise<{ accessToken: string; user: StoredUser } | null> {
   const client = supabase();
   if (!client) return null;
-  try {
-    const { data } = await client.auth.getSession();
-    return data.session?.access_token ?? null;
-  } catch {
-    return null;
-  }
+  const result = await withTimeout(client.auth.getSession(), SUPABASE_WAIT_MS);
+  if (result === "timeout") return readStored();
+  const session = result.data.session;
+  if (session) return { accessToken: session.access_token, user: session.user };
+  // A refresh that failed on the network leaves the stored session in place.
+  return result.error ? readStored() : null;
+}
+
+/** An access token while signed in, else null. Never waits on Supabase for more than 3 s. */
+export async function currentAccessToken(): Promise<string | null> {
+  return (await quickSession())?.accessToken ?? null;
 }

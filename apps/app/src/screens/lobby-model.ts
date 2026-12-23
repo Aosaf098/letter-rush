@@ -114,3 +114,8 @@ export function pendingAfterFailure(
 ): GameSettings | null {
   return pendingNow === sent ? null : pendingNow;
 }
+
+/** The lobby note for a signed-in player whose sign-in couldn't be checked (snapshot.unsaved). */
+export function unsavedNote(unsaved: boolean | undefined): string | null {
+  return unsaved ? "Can't check your sign-in right now, so this game won't be saved." : null;
+}

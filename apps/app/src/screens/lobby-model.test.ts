@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { GameSettings } from "@letter-rush/game-core";
 import {
   headerLine,
+  unsavedNote,
   mergePendingSettings,
   pendingAfterFailure,
   seatSlots,
@@ -138,5 +139,14 @@ describe("a rejected settings change", () => {
   });
   it("a late failure of an older change keeps the newer pending one", () => {
     expect(pendingAfterFailure(b, a)).toBe(b);
+  });
+});
+
+describe("unsavedNote", () => {
+  it("tells a player whose sign-in couldn't be checked that the game won't be saved", () => {
+    expect(unsavedNote(true)).toBe(
+      "Can't check your sign-in right now, so this game won't be saved.",
+    );
+    expect(unsavedNote(undefined)).toBeNull();
   });
 });

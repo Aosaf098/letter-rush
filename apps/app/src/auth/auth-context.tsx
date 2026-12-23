@@ -1,4 +1,3 @@
-import type { Session } from "@supabase/supabase-js";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { serverUrl } from "../config";
 import { currentDevPlayer, deviceStore } from "../device-identity";
@@ -12,7 +11,8 @@ import {
   type WelcomeChoice,
 } from "./auth-model";
 import { authCallbackUrl, finishSignIn, signInWithGoogle } from "./callback";
-import { currentAccessToken, supabase } from "./supabase";
+import type { StoredUser } from "./stored-session";
+import { currentAccessToken, quickSession, supabase } from "./supabase";
 
 /** Every action resolves with an error sentence to show, or null when it worked. */
 type Auth = {
@@ -42,26 +42,25 @@ const choiceKey = () => {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const client = useMemo(() => supabase(), []);
-  const [session, setSession] = useState<Session | null>(null);
+  const [user, setUser] = useState<StoredUser | null>(null);
   const [choice, setChoice] = useState<WelcomeChoice>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let live = true;
     const stored = deviceStore.get(choiceKey()).catch(() => null);
-    const current = client
-      ? client.auth
-          .getSession()
-          .then(({ data }) => data.session)
-          .catch(() => null)
-      : Promise.resolve(null);
+    // Never more than 3 s: with Supabase unreachable, the session kept on the device counts.
+    const current = quickSession().catch(() => null);
     void Promise.all([stored, current]).then(([saved, s]) => {
       if (!live) return;
       setChoice(saved === "guest" ? "guest" : null);
-      setSession(s);
+      setUser(s?.user ?? null);
       setReady(true);
     });
-    const sub = client?.auth.onAuthStateChange((_event, s) => setSession(s));
+    // The first state comes from quickSession; later sign-ins, refreshes and sign-outs from here.
+    const sub = client?.auth.onAuthStateChange((event, s) => {
+      if (event !== "INITIAL_SESSION") setUser(s?.user ?? null);
+    });
     return () => {
       live = false;
       sub?.data.subscription.unsubscribe();
@@ -81,13 +80,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const accessToken = currentAccessToken;
     const signOut = async () => {
       await client?.auth.signOut({ scope: "local" }).catch(() => undefined);
-      setSession(null);
+      setUser(null);
       await remember(null);
     };
-    const user = session?.user;
     return {
       status: ready
-        ? authStatus({ configured: client !== null, hasSession: session !== null, choice })
+        ? authStatus({ configured: client !== null, hasSession: user !== null, choice })
         : "loading",
       configured: client !== null,
       displayName: user ? displayName(user) : "",
@@ -138,7 +136,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       accessToken,
     };
-  }, [client, session, choice, ready]);
+  }, [client, user, choice, ready]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

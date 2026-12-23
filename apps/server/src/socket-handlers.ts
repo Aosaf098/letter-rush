@@ -51,15 +51,17 @@ function parseToken(raw: unknown): string | undefined | null {
 
 /**
  * The account for a new seat: `{}` for a guest (or when accounts are off),
- * `{ userId }` when the token verifies, null when it doesn't.
+ * `{ userId }` when the token verifies, `{ unsaved: true }` when the sign-in can't
+ * be checked (seated as a guest, told the game won't be saved), null when it's bad.
  */
 async function accountFor(
   deps: ServerDeps,
   token: string | undefined,
-): Promise<{ userId?: string } | null> {
+): Promise<{ userId?: string; unsaved?: true } | null> {
   if (token === undefined || deps.verifier === null) return {};
-  const verified = await deps.verifier.verify(token);
-  return verified ? { userId: verified.userId } : null;
+  const check = await deps.verifier.verify(token);
+  if (check === "invalid") return null;
+  return check === "unsaved" ? { unsaved: true } : { userId: check.userId };
 }
 
 /** Wires Socket.IO events to rooms. Holds no state of its own: rooms live in the directory. */
@@ -160,7 +162,7 @@ export function attachSocketHandlers(io: GameServer, deps: ServerDeps): void {
         });
         // The socket may have gone while the directory was working: don't seat it.
         const result: Ack<object> = socket.connected
-          ? room.room.join(playerId, nickname, account.userId)
+          ? room.room.join(playerId, nickname, account.userId, account.unsaved)
           : { ok: false, error: "not-in-room" };
         if (result.ok) takeSeat(room, playerId);
         else await deps.directory.remove(room.room.code);
@@ -179,14 +181,19 @@ export function attachSocketHandlers(io: GameServer, deps: ServerDeps): void {
         const token = parseToken(field(req, "accessToken"));
         if (token === null) return { ok: false, error: "bad-input" };
         // Rejoining a seat keeps its account, so a reconnect never fails over sign-in.
-        let userId: string | undefined;
+        let account: { userId?: string; unsaved?: true } = {};
         if (typeof playerId !== "string" || !hosted.room.hasSeat(playerId)) {
-          const account = await accountFor(deps, token);
-          if (account === null) return { ok: false, error: "signed-out" };
-          userId = account.userId;
+          const checked = await accountFor(deps, token);
+          if (checked === null) return { ok: false, error: "signed-out" };
+          account = checked;
           if (!socket.connected) return { ok: false, error: "not-in-room" };
         }
-        const result = hosted.room.join(playerId, field(req, "nickname"), userId);
+        const result = hosted.room.join(
+          playerId,
+          field(req, "nickname"),
+          account.userId,
+          account.unsaved,
+        );
         if (result.ok) takeSeat(hosted, playerId as string);
         return result;
       }),

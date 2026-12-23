@@ -9,7 +9,7 @@ import { Avatar } from "../ui/badges";
 import { BackHeader } from "../ui/BackHeader";
 import { SettingsButton } from "../ui/SettingsButton";
 import { Button, Chip, Segmented } from "../ui/controls";
-import { Card, Screen } from "../ui/surfaces";
+import { Banner, Card, Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
 import { useLayout } from "../ui/useLayout";
 import {
@@ -44,6 +44,7 @@ function LobbyPhone({
   leave,
   openRules,
   settingsNote,
+  unsavedNote,
 }: LobbyModel) {
   const { colors } = useTheme();
   // 8 seats in one row at any phone width.
@@ -70,6 +71,13 @@ function LobbyPhone({
       }
     >
       <BackHeader title="Lobby" centered onBack={leave} right={<SettingsButton />} />
+      {unsavedNote ? (
+        <Banner style={styles.unsaved}>
+          <Txt variant="small" color="softText">
+            {unsavedNote}
+          </Txt>
+        </Banner>
+      ) : null}
 
       <Card style={styles.codeCard}>
         <View style={styles.codeText}>
@@ -207,6 +215,7 @@ function IconButton({
 }
 
 const styles = StyleSheet.create({
+  unsaved: { marginBottom: 16, alignSelf: "stretch" },
   codeCard: { marginTop: 16, padding: 16, flexDirection: "row", alignItems: "center", gap: 10 },
   codeText: { flex: 1 },
   code: { letterSpacing: 4, marginTop: 2 },

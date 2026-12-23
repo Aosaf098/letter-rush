@@ -141,9 +141,16 @@ export async function finishGame(room: Room, outbox: RecordingOutbox, rounds: nu
   if (!shown.ok) throw new Error(`show final scores failed: ${shown.error}`);
 }
 
-/** A verifier that knows a fixed set of tokens (token → account ID). */
-export function fakeVerifier(tokens: Record<string, string>): AccountVerifier {
+/**
+ * A verifier that knows a fixed set of tokens: token → account ID, or null for a
+ * token whose sign-in can't be checked ("unsaved"). Unknown tokens are invalid.
+ */
+export function fakeVerifier(tokens: Record<string, string | null>): AccountVerifier {
   return {
-    verify: async (token) => (Object.hasOwn(tokens, token) ? { userId: tokens[token]! } : null),
+    verify: async (token) => {
+      if (!Object.hasOwn(tokens, token)) return "invalid";
+      const userId = tokens[token];
+      return userId === null || userId === undefined ? "unsaved" : { userId };
+    },
   };
 }

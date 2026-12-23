@@ -380,6 +380,11 @@ for each round.
   0). An abandoned game is not saved for anyone.
 - A player can read only their own saved games. Only the game server
   writes them.
+- If a signed-in player's sign-in can't be checked when they create or
+  join a room (the sign-in service is down, or their sign-in expired and
+  couldn't be renewed), they still play: they are seated as a guest for
+  that game and told it won't be saved. A sign-in that is simply wrong is
+  refused.
 
 ## After the game
 

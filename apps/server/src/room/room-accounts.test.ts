@@ -57,4 +57,19 @@ describe("Room accounts", () => {
     const missed = game.rounds[1]!.scores.find((s) => s.seatId === "s2")!;
     expect(missed).toMatchObject({ total: 0, missed: true });
   });
+
+  it("an unsaved seat holds no account and its own snapshot says so", () => {
+    const { room } = makeRoom();
+    room.join(id(1), "P1", undefined, true);
+    room.join(id(2), "P2");
+    expect(room.snapshot(id(1)).unsaved).toBe(true);
+    expect(room.snapshot(id(2)).unsaved).toBeUndefined();
+  });
+
+  it("a join that arrives after the room closed is refused", () => {
+    const { room } = makeRoom();
+    room.join(id(1), "P1");
+    room.leave(id(1)); // last player leaves the lobby: the room closes
+    expect(room.join(id(2), "P2")).toEqual({ ok: false, error: "room-not-found" });
+  });
 });

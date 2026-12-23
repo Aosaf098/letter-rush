@@ -140,19 +140,25 @@ export class Room {
     return this.seats.has(playerId);
   }
 
-  /** `userId`: the verified account of a signed-in player; only counts for a new seat. */
+  /**
+   * `userId`: the verified account of a signed-in player; `unsaved`: a signed-in player
+   * whose sign-in couldn't be checked. Both only count for a new seat.
+   */
   join(
     rawPlayerId: unknown,
     rawNickname: unknown,
     userId?: string,
+    unsaved?: true,
   ): Ack<{ snapshot: RoomSnapshot }> {
+    // The room may have closed while the player's sign-in was being checked.
+    if (this.closed) return { ok: false, error: "room-not-found" };
     const playerId = parsePlayerId(rawPlayerId);
     const nickname = parseNickname(rawNickname);
     if (playerId === null || nickname === null) return { ok: false, error: "bad-input" };
     if (this._phase !== "lobby" && !this.seats.has(playerId)) {
       return { ok: false, error: this._phase === "playing" ? "game-running" : "game-finished" };
     }
-    const result = this.seats.join(playerId, nickname, userId);
+    const result = this.seats.join(playerId, nickname, userId, unsaved);
     if (!result.ok) return result;
     const seat = this.seats.get(playerId)!;
     this.cancel(this.seatTimers.get(playerId));
@@ -345,7 +351,8 @@ export class Room {
   // ---- views ----
 
   snapshot(forPlayerId: string): RoomSnapshot {
-    return toSnapshot({
+    const unsaved = this.seats.get(forPlayerId)?.unsaved === true;
+    const snapshot = toSnapshot({
       code: this.code,
       phase: this._phase,
       you: this.seats.get(forPlayerId)?.seatId ?? "",
@@ -357,6 +364,8 @@ export class Room {
       standings: this._phase === "finished" ? (this.game?.standings ?? null) : null,
       now: Date.now(),
     });
+    // Only this player's own snapshot says their game won't be saved.
+    return unsaved ? { ...snapshot, unsaved: true } : snapshot;
   }
 
   /** Stops every timer. The room sends nothing afterwards. */

@@ -212,7 +212,9 @@ wraps to colour 1). Used for the person avatar next to Name answers.
 3. **Lobby:** room code with copy and share, 8 player seats, host settings
    (categories, rounds, timer, spelling), Start game. A gear icon
    (Settings) at the right of the header and a "Rules" text button under
-   the settings.
+   the settings. A signed-in player whose sign-in couldn't be checked sees
+   a banner at the top: "Can't check your sign-in right now, so this game
+   won't be saved."
 4. **Round:** round number, timer, big letter, countdown banner when
    someone finishes, four answer fields, Done. While an answer is missing,
    a muted line above Done says "Fill in all 4 answers to finish."

@@ -68,9 +68,14 @@ async function deleteAccount(
     return;
   }
   const match = /^Bearer (\S+)$/.exec(req.headers.authorization ?? "");
-  const account = match ? await verifier.verify(match[1]!) : null;
-  if (account === null) {
+  const account = match ? await verifier.verify(match[1]!) : "invalid";
+  if (account === "invalid") {
     res.writeHead(401).end();
+    return;
+  }
+  if (account === "unsaved") {
+    // The sign-in can't be checked right now: try again later.
+    res.writeHead(503).end();
     return;
   }
   try {

@@ -142,6 +142,8 @@ export type RoomSnapshot = {
   current: CurrentRound | null;
   standings: PublicStanding[] | null;
   serverNow: number;
+  /** Set when your sign-in couldn't be checked: you play as a guest and this game isn't saved. */
+  unsaved?: true;
 };
 
 type Reply<T extends object = object> = (ack: Ack<T>) => void;

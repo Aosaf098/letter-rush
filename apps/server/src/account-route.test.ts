@@ -57,6 +57,17 @@ describe("DELETE /account", () => {
     },
   );
 
+  it("answers 503 when the sign-in can't be checked", async () => {
+    const { calls, accountAdmin } = admin();
+    const url = await start({ verifier: fakeVerifier({ "tok-down": null }), accountAdmin });
+    const res = await fetch(`${url}/account`, {
+      method: "DELETE",
+      headers: { authorization: "Bearer tok-down" },
+    });
+    expect(res.status).toBe(503);
+    expect(calls).toEqual([]);
+  });
+
   it("answers 503 when accounts are off", async () => {
     const url = await start({});
     const res = await fetch(`${url}/account`, {

@@ -9,6 +9,8 @@ export type Seat = {
   connected: boolean;
   /** Secret: the signed-in account that took this seat (absent for guests). Fixed for the seat's life. */
   userId?: string;
+  /** A signed-in player whose sign-in couldn't be checked: seated as a guest, game not saved. */
+  unsaved?: true;
 };
 
 export type JoinResult =
@@ -25,7 +27,7 @@ export class Seats {
   hostId: string | undefined;
 
   /** Takes a seat, or takes it back. `userId` only counts for a new seat. */
-  join(playerId: string, nickname: string, userId?: string): JoinResult {
+  join(playerId: string, nickname: string, userId?: string, unsaved?: true): JoinResult {
     const existing = this.get(playerId);
     if (existing) {
       existing.connected = true;
@@ -42,6 +44,7 @@ export class Seats {
     this.seatsMade += 1;
     const seat: Seat = { playerId, seatId: "s" + this.seatsMade, nickname, connected: true };
     if (userId !== undefined) seat.userId = userId;
+    else if (unsaved) seat.unsaved = true;
     this.seats.push(seat);
     this.hostId ??= playerId;
     return { ok: true, rejoined: false };

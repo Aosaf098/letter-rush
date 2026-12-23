@@ -8,6 +8,7 @@ import { useGame } from "../state/game-context";
 import type { RoomState } from "../state/room-state";
 import { useFlash } from "../ui/useFlash";
 import {
+  unsavedNote,
   mergePendingSettings,
   pendingAfterFailure,
   settingsNote,
@@ -84,6 +85,8 @@ export function useLobby(state: RoomState) {
   };
 
   return {
+    /** Shown when this player's game won't be saved (sign-in couldn't be checked). */
+    unsavedNote: unsavedNote(snapshot.unsaved),
     code,
     players,
     settings,
