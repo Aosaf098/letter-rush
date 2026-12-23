@@ -28,6 +28,39 @@ export function tokenExpired(token: string, now: number): boolean {
   }
 }
 
+const MAX_TOKEN_CHARS = 4096;
+const BASE64URL = /^[A-Za-z0-9_-]+$/;
+
+/** Decodes one base64url JSON part of a token to an object, or null. */
+function jsonPart(part: string): Record<string, unknown> | null {
+  try {
+    const value: unknown = JSON.parse(Buffer.from(part, "base64url").toString("utf8"));
+    return value !== null && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Cheap check that a token looks like a Supabase access token (a JWT with
+ * `alg`, `sub` and `exp`), so junk is refused without a call to Supabase.
+ * Proves nothing about the signature: `getClaims` still checks that.
+ */
+export function tokenShapeOk(token: string): boolean {
+  if (token.length > MAX_TOKEN_CHARS) return false;
+  const parts = token.split(".");
+  if (parts.length !== 3 || !parts.every((part) => BASE64URL.test(part))) return false;
+  const header = jsonPart(parts[0] as string);
+  const payload = jsonPart(parts[1] as string);
+  return (
+    typeof header?.alg === "string" &&
+    typeof payload?.sub === "string" &&
+    typeof payload.exp === "number"
+  );
+}
+
 type ErrorLike = { name?: string; status?: number } | null | undefined;
 
 /** Supabase couldn't be reached or failed, as opposed to rejecting the token. */
@@ -48,6 +81,7 @@ export class SupabaseAccountVerifier implements AccountVerifier {
   ) {}
 
   async verify(token: string): Promise<AccountCheck> {
+    if (!tokenShapeOk(token)) return "invalid";
     // Nothing is saved for it either way, so an expired token needs no network call.
     if (tokenExpired(token, this.now())) return "unsaved";
     try {
