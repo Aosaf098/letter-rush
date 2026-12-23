@@ -1,7 +1,7 @@
 import { Mail } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
 import { useTheme } from "../theme/theme";
-import { Button, Field } from "../ui/controls";
+import { Button, Field, TextLink } from "../ui/controls";
 import { ErrorLine } from "../ui/ErrorLine";
 import { GoogleButton } from "../ui/GoogleButton";
 import { Banner, Card, Screen } from "../ui/surfaces";
@@ -165,6 +165,9 @@ function SignInActions(model: WelcomeModel) {
       <Txt variant="label" color="muted" style={styles.note}>
         {"Guests can play every mode, but games aren't saved."}
       </Txt>
+      <View style={styles.privacy}>
+        <TextLink label="Privacy policy" onPress={model.openPrivacy} />
+      </View>
     </View>
   );
 }
@@ -189,6 +192,7 @@ const styles = StyleSheet.create({
   headline: { marginTop: 48 },
   subtitle: { marginTop: 10 },
   emailSteps: { marginTop: 32 },
+  privacy: { alignItems: "center", marginTop: 4 },
   wideColumns: { alignItems: "center" },
   lead: { marginTop: 16, maxWidth: 480 },
   wideCard: { padding: 32 },

@@ -1,70 +1,7 @@
-import { useRouter } from "expo-router";
-import { StyleSheet, View } from "react-native";
 import { RULES } from "../logic/rules-content";
-import { BackHeader } from "../ui/BackHeader";
-import { useGame } from "../state/game-context";
-import { useBackToGameOnStart } from "./useBackToGameOnStart";
-import { Card, Row, Screen } from "../ui/surfaces";
-import { Txt } from "../ui/Txt";
-import { useLayout } from "../ui/useLayout";
-import { BackLink, WideScreen, wideType } from "../ui/wide";
+import { DocPage } from "./DocPage";
 
 /** Rules (docs/DESIGN.md Screens 9): every rule a player needs, from docs/SPEC.md. */
 export function Rules() {
-  const router = useRouter();
-  const layout = useLayout();
-  useBackToGameOnStart();
-  const { state } = useGame();
-  const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
-  const sections = RULES.map((section) => (
-    <SectionBlock key={section.title} title={section.title} lines={section.lines} />
-  ));
-  if (layout === "wide") {
-    return (
-      <WideScreen
-        right={<BackLink onPress={back} />}
-        // The logo goes Home from here, but never out of a game (or its lobby).
-        onLogoPress={state ? undefined : () => router.replace("/")}
-      >
-        <View style={styles.wideColumn}>
-          <Txt accessibilityRole="header" style={wideType.pageTitle}>
-            Rules
-          </Txt>
-          {sections}
-        </View>
-      </WideScreen>
-    );
-  }
-  return (
-    <Screen>
-      <BackHeader title="Rules" onBack={back} />
-      {sections}
-    </Screen>
-  );
+  return <DocPage title="Rules" sections={RULES} />;
 }
-
-function SectionBlock({ title, lines }: { title: string; lines: readonly string[] }) {
-  return (
-    <>
-      <Txt variant="section" accessibilityRole="header" style={styles.section}>
-        {title}
-      </Txt>
-      <Card>
-        {lines.map((line, i) => (
-          <Row key={line} first={i === 0} style={styles.row}>
-            <Txt variant="small" style={styles.flex}>
-              {line}
-            </Txt>
-          </Row>
-        ))}
-      </Card>
-    </>
-  );
-}
-
-const styles = StyleSheet.create({
-  section: { marginTop: 24, marginBottom: 10 },
-  row: { alignItems: "flex-start", paddingVertical: 12 },
-  flex: { flex: 1 },
-  wideColumn: { maxWidth: 720 },
-});

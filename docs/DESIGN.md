@@ -179,8 +179,8 @@ wraps to colour 1). Used for the person avatar next to Name answers.
      secondary button with a mail icon. Play as guest:
      `soft` background with `softText`. Under it: "Guests can play every
      mode, but games aren't saved."
-   - The "Terms and Privacy Policy" line in the images is left out until
-     those pages exist (Milestone 6).
+   - In place of the images' "Terms and Privacy Policy" line: a centred
+     text link "Privacy policy" under the guest note (there are no terms).
    - Email, step 1 (replaces the buttons): an "Email" field, primary **Send
      email**, text button "Back". Step 2: "We sent an email to
      sam@example.com. Open the link in it on this device, or type the
@@ -265,6 +265,7 @@ wraps to colour 1). Used for the person avatar next to Name answers.
     works). While in a room, Sign out and Delete are disabled with "Leave
     your game first." Guest: "You're playing as a guest. Sign in to
     keep a history of your games." and a secondary **Sign in**.
+    Below Appearance, an "About" section with a text link "Privacy policy".
 11. **History** (signed-in players; no image):
     - List: back header "History"; one card per game, newest first (last
       100). Card: date and time ("Sat 19 Dec · 21:40", 13 px muted), my
@@ -288,6 +289,9 @@ wraps to colour 1). Used for the person avatar next to Name answers.
     icon, "Can't reach the server", "Check your connection and try
     again.", and a **Try again** button. Welcome, Rules, Settings, History
     and Privacy never wait for the game server.
+13. **Privacy policy** (`/privacy`, from Welcome and Settings; no image):
+    same look as Rules (back arrow, title, short sections in cards). Also
+    the privacy address given to Google's sign-in screen.
       and **Back to home**. Loading: "Loading your games…". Error: "Can't
       load your history. Check your connection and try again." with **Try
       again**. Not found: "That game isn't in your history." with a

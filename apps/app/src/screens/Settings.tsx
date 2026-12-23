@@ -6,7 +6,7 @@ import { BackHeader } from "../ui/BackHeader";
 import { useGame } from "../state/game-context";
 import { AccountSection } from "./AccountSection";
 import { useBackToGameOnStart } from "./useBackToGameOnStart";
-import { Segmented } from "../ui/controls";
+import { Segmented, TextLink } from "../ui/controls";
 import { Screen } from "../ui/surfaces";
 import { Txt } from "../ui/Txt";
 import { useLayout } from "../ui/useLayout";
@@ -35,6 +35,12 @@ export function SettingsScreen() {
       <Txt variant="label" color="muted" style={styles.note}>
         Your choice is saved on this device.
       </Txt>
+      <Txt variant="section" style={styles.section}>
+        About
+      </Txt>
+      <View style={styles.links}>
+        <TextLink label="Privacy policy" onPress={() => router.push("/privacy")} />
+      </View>
     </>
   );
   if (layout === "wide") {
@@ -62,6 +68,7 @@ export function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
+  links: { alignItems: "flex-start" },
   section: { marginTop: 24, marginBottom: 10 },
   note: { marginTop: 10 },
   wideColumn: { maxWidth: 560 },

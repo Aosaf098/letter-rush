@@ -78,6 +78,7 @@ export function useWelcome() {
 
   return {
     step: state.step,
+    openPrivacy: () => router.push("/privacy"),
     /** Off until custom email (SMTP) is set up: Google and guest only. */
     emailOn: emailSignIn(),
     sentTo: state.step === "code" ? state.email : "",
