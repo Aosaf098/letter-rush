@@ -2,6 +2,7 @@ import type { Ack, ClientToServerEvents, ServerToClientEvents } from "@letter-ru
 import type { Server, Socket } from "socket.io";
 import type { ServerDeps } from "./deps";
 import { parseNickname, parsePlayerId } from "./input";
+import { RateLimiter } from "./rate-limit";
 import { Room } from "./room/room";
 
 /** The seat a socket holds. `joining` is set while a create or join is in progress. */
@@ -67,12 +68,22 @@ async function accountFor(
 /** Wires Socket.IO events to rooms. Holds no state of its own: rooms live in the directory. */
 export function attachSocketHandlers(io: GameServer, deps: ServerDeps): void {
   io.on("connection", (socket: GameSocket) => {
+    const limiter = new RateLimiter({ ...deps.rateLimit, now: Date.now });
+
     /** Runs a handler and acks its result; a missing ack is fine, a throw becomes bad-input. */
     const handle = (
       event: keyof ClientToServerEvents,
       run: (req: unknown) => Promise<Ack<object>> | Ack<object>,
     ) => {
       socket.on(event, async (req: unknown, reply: unknown) => {
+        if (!limiter.take()) {
+          if (limiter.overForMs() >= deps.rateLimit.disconnectAfterMs) {
+            socket.disconnect(true);
+            return;
+          }
+          if (typeof reply === "function") reply({ ok: false, error: "rate-limited" });
+          return;
+        }
         let result: Ack<object>;
         try {
           result = await run(req);

@@ -190,8 +190,8 @@ export function createConnection(deps: {
     if (id !== latestRejoin) return;
     if (ack.ok) {
       await enterRoom(ack.snapshot, nickname);
-    } else if (ack.error === "offline") {
-      // No reply: keep the seat and show Reconnecting (Try again).
+    } else if (ack.error === "offline" || ack.error === "rate-limited") {
+      // No reply, or asked to slow down: keep the seat and show Reconnecting (Try again).
       deps.onStatus("reconnecting");
     } else {
       // The room can't be rejoined (gone, finished, name now taken...): go home.

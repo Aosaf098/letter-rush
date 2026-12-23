@@ -18,6 +18,7 @@ const TEXT: Record<ErrorCode, string> = {
   "not-in-room": "You're not in this room any more.",
   "account-in-room": "You're already in this room on another device.",
   "signed-out": "Your sign-in has expired. Sign in again, or play as a guest.",
+  "rate-limited": "Too many requests. Wait a moment and try again.",
 };
 
 export const ERROR_CODES = Object.keys(TEXT) as ErrorCode[];

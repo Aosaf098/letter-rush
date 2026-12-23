@@ -414,6 +414,18 @@ describe("connection", () => {
     expect(await refused.identity.session()).toBeNull();
   });
 
+  it("a rate-limited rejoin keeps the seat and shows Reconnecting", async () => {
+    const limited = setup();
+    await limited.identity.setSession({ code: "K7M2Q" });
+    await limited.identity.setNickname("Sam");
+    limited.socket.reply = () => ({ ok: false, error: "rate-limited" });
+    limited.socket.connect();
+    await flush();
+    expect(limited.kicked).toEqual([]);
+    expect(limited.statuses.at(-1)).toBe("reconnecting");
+    expect(await limited.identity.session()).toEqual({ code: "K7M2Q" });
+  });
+
   it("events that arrive while the session is being saved are not lost (slow phone storage)", async () => {
     const base = memoryStore();
     const slowStore: Store = {

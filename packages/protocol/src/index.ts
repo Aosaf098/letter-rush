@@ -62,7 +62,9 @@ export type ErrorCode =
   /** This account already holds a seat in the room (on another device). */
   | "account-in-room"
   /** The sign-in token sent with create/join didn't verify. */
-  | "signed-out";
+  | "signed-out"
+  /** Too many messages from this connection; the request was not handled. */
+  | "rate-limited";
 
 export type Failure = { ok: false; error: ErrorCode; problems?: SettingsProblem[] };
 export type Ack<T extends object = object> = ({ ok: true } & T) | Failure;

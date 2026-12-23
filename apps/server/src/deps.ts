@@ -5,6 +5,7 @@ import { wordlists } from "@letter-rush/wordlists";
 import { InMemoryGameRecorder, type GameRecorder } from "./game-recorder";
 import type { Timing } from "./room/room";
 import { InMemoryRoomDirectory, type RoomDirectory } from "./room-directory";
+import type { RateLimitOptions } from "./rate-limit";
 import type { HostedRoom } from "./socket-handlers";
 
 /** Everything the server is built from. Tests replace parts of it. */
@@ -19,7 +20,12 @@ export type ServerDeps = {
   accountAdmin: AccountAdmin | null;
   random: () => number;
   timing: Timing;
+  /** Per-connection message limit; a connection refused for `disconnectAfterMs` is cut off. */
+  rateLimit: RateLimitOptions & { disconnectAfterMs: number };
 };
+
+/** Normal play peaks at about 3 messages a second (answers are sent 300 ms after typing stops). */
+const DEFAULT_RATE_LIMIT = { capacity: 20, perSecond: 10, disconnectAfterMs: 10_000 };
 
 let builtInLists: PreparedWordLists | undefined;
 
@@ -38,5 +44,6 @@ export function makeDeps(overrides: Partial<ServerDeps> = {}): ServerDeps {
     accountAdmin: overrides.accountAdmin ?? null,
     random: overrides.random ?? Math.random,
     timing: overrides.timing ?? { scale: 1 },
+    rateLimit: overrides.rateLimit ?? DEFAULT_RATE_LIMIT,
   };
 }
