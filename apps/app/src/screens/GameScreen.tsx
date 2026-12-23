@@ -24,7 +24,7 @@ export function GameScreen() {
     if (state && state.snapshot.code !== code) router.replace(`/room/${state.snapshot.code}`);
   }, [state, code, router]);
 
-  // Before the first connection (a sleeping server): the waking screen, not Reconnecting.
+  // Not in a room yet and the server isn't answering (asleep): the waking screen.
   if (wake.screen !== "none") return <Waking screen={wake.screen} retry={wake.retry} />;
   if (!state) {
     if (status === "reconnecting") return <Reconnecting state={null} />;

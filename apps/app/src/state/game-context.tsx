@@ -30,9 +30,7 @@ type Game = {
 
 export type Link = {
   connected: boolean;
-  /** Connected at least once since the app started. */
-  everConnected: boolean;
-  /** When the app started trying (reset by Try again). */
+  /** When the app started trying to connect: launch, the last drop, or Try again. */
   since: number;
 };
 
@@ -43,11 +41,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<RoomState | null>(null);
   const [status, setStatus] = useState<Status>("connecting");
   const [kicked, setKicked] = useState<KickReason | null>(null);
-  const [link, setLink] = useState<Link>(() => ({
-    connected: false,
-    everConnected: false,
-    since: Date.now(),
-  }));
+  const [link, setLink] = useState<Link>(() => ({ connected: false, since: Date.now() }));
 
   const { connection, identity, socket } = useMemo(() => {
     const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(serverUrl(), {
@@ -67,8 +61,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const onConnect = () => setLink((l) => ({ ...l, connected: true, everConnected: true }));
-    const onDisconnect = () => setLink((l) => ({ ...l, connected: false }));
+    const onConnect = () => setLink((l) => ({ ...l, connected: true }));
+    const onDisconnect = () => setLink({ connected: false, since: Date.now() });
     socket.on("connect", onConnect);
     socket.on("disconnect", onDisconnect);
     socket.connect();

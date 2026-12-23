@@ -39,7 +39,7 @@ describe("RateLimiter", () => {
     }
   });
 
-  it("measures how long it has been refusing, and resets on a success", () => {
+  it("measures how long it has been refusing", () => {
     const { limit, advance } = limiter();
     for (let i = 0; i < 20; i++) limit.take();
     expect(limit.overForMs()).toBe(0);
@@ -47,7 +47,21 @@ describe("RateLimiter", () => {
     advance(50);
     limit.take();
     expect(limit.overForMs()).toBe(50);
-    advance(50);
+  });
+
+  it("a steady flood stays over the limit even though a refill lets one event through every 100 ms", () => {
+    const { limit, advance } = limiter();
+    for (let ms = 0; ms <= 11_000; ms += 10) {
+      limit.take();
+      advance(10);
+    }
+    expect(limit.overForMs()).toBeGreaterThanOrEqual(10_000);
+  });
+
+  it("forgets the flood after a full second with nothing refused", () => {
+    const { limit, advance } = limiter();
+    for (let i = 0; i < 25; i++) limit.take();
+    advance(1_100);
     expect(limit.take()).toBe(true);
     expect(limit.overForMs()).toBe(0);
   });

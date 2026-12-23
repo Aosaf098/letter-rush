@@ -33,7 +33,16 @@ export function createServer(
 
   const io = new Server<ClientToServerEvents, ServerToClientEvents, object, SocketData>(
     httpServer,
-    { cors: { origin: config.allowedOrigins }, maxHttpBufferSize: MAX_MESSAGE_BYTES },
+    {
+      cors: { origin: config.allowedOrigins },
+      // Browsers don't apply CORS to WebSockets, so check the Origin here too.
+      // The phone app sends no Origin.
+      allowRequest: (req, callback) => {
+        const origin = req.headers.origin;
+        callback(null, origin === undefined || config.allowedOrigins.includes(origin));
+      },
+      maxHttpBufferSize: MAX_MESSAGE_BYTES,
+    },
   );
 
   attachSocketHandlers(io, deps);

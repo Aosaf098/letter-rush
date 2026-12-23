@@ -134,8 +134,9 @@ In `apps/app/.env`, set `EXPO_PUBLIC_SERVER_URL` to the Render address and
 - **The site loads but stays on "Waking up the server"** for over a
   minute: open the Render address `/health`. No answer: check Render's
   Logs. Answers fine: the website's `EXPO_PUBLIC_SERVER_URL` is wrong, or
-  the site's address is missing from `ALLOWED_ORIGINS` (the server logs the
-  list when it starts).
+  the site's address is missing from `ALLOWED_ORIGINS` (exactly, with
+  `https://` and no trailing slash; the server refuses game connections
+  from other sites and logs the list when it starts).
 - **Google sign-in fails or returns to the wrong site**: check Supabase's
   Site URL and Redirect URLs (step C) and Google's JavaScript origins
   (step D).
@@ -143,9 +144,8 @@ In `apps/app/.env`, set `EXPO_PUBLIC_SERVER_URL` to the Render address and
   project (see above).
 - **Render's build fails at `corepack enable`**: in Render → the service →
   **Settings**, set Build Command to
-  `npx --yes pnpm@12.29.0 install --frozen-lockfile --prod` and Start
-  Command to `npx --yes pnpm@12.29.0 --filter server start` (and the same
-  in `render.yaml`).
+  `npx --yes pnpm@12.29.0 install --frozen-lockfile --prod` (and the same
+  in `render.yaml`). The Start Command stays as it is.
 - **Vercel's build fails at install** with a pnpm or lockfile version
   error: check that `ENABLE_EXPERIMENTAL_COREPACK=1` is set (step A).
 - **Load test**: see `apps/server/load/README.md`.

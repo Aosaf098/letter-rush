@@ -1,3 +1,6 @@
+/** A flood is over once nothing has been refused for this long. */
+const FLOOD_QUIET_MS = 1_000;
+
 export type RateLimitOptions = {
   /** Events allowed at once. */
   capacity: number;
@@ -12,8 +15,9 @@ export type RateLimitOptions = {
 export class RateLimiter {
   private tokens: number;
   private last: number;
-  /** When the current run of refused events started, or null. */
+  /** When the current flood started, or null. */
   private refusingSince: number | null = null;
+  private lastRefused = 0;
 
   constructor(private readonly opts: RateLimitOptions & { now: () => number }) {
     this.tokens = opts.capacity;
@@ -31,15 +35,20 @@ export class RateLimiter {
     this.last = now;
     if (this.tokens >= 1) {
       this.tokens -= 1;
-      this.refusingSince = null;
+      // A refill lets a flood through now and then; the flood ends only after
+      // a full second with nothing refused.
+      if (now - this.lastRefused >= FLOOD_QUIET_MS) this.refusingSince = null;
       return true;
     }
     this.refusingSince ??= now;
+    this.lastRefused = now;
     return false;
   }
 
-  /** How long events have been refused without a success in between (0 if not refusing). */
+  /** How long the current flood has lasted (0 if not flooding). */
   overForMs(): number {
-    return this.refusingSince === null ? 0 : this.opts.now() - this.refusingSince;
+    const now = this.opts.now();
+    if (this.refusingSince === null || now - this.lastRefused >= FLOOD_QUIET_MS) return 0;
+    return now - this.refusingSince;
   }
 }

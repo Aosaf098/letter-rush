@@ -12,7 +12,8 @@ services:
     autoDeploy: true
     # Install only what the server needs to run (no test or lint tools).
     buildCommand: corepack enable && pnpm install --frozen-lockfile --prod
-    startCommand: pnpm --filter server start
+    # Start tsx directly: no package manager to fetch on every wake from sleep.
+    startCommand: cd apps/server && ../../node_modules/.bin/tsx src/index.ts
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
