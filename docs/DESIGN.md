@@ -282,9 +282,11 @@ wraps to colour 1). Used for the person avatar next to Name answers.
       perfect-rounds line ("2 perfect rounds") and the two charts.
     - Empty: "No games yet. Games you finish while signed in appear here."
 12. **Waking up the server** (no image; same layout as Reconnecting: icon
-    in a `soft` circle, title, muted body, centred): shown on Home and in
-    a room only until the app's first connection, when that takes over 2
-    seconds (the free server sleeps when idle). Hourglass icon, "Waking up
+    in a `soft` circle, title, muted body, centred): shown on Home (and on a
+    room's address before the room has loaded) when the app has been
+    unable to reach the game server for over 2 seconds: at launch, or after
+    the phone or laptop slept (the free server sleeps when idle). Drops
+    during a game show Reconnecting instead. Hourglass icon, "Waking up
     the server", "This can take up to a minute…". After 90 seconds: wifi-off
     icon, "Can't reach the server", "Check your connection and try
     again.", and a **Try again** button. Welcome, Rules, Settings, History
