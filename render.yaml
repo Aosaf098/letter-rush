@@ -1,0 +1,28 @@
+# Render Blueprint for the Letter Rush game server (free plan).
+# Render reads this file when you create the service with New -> Blueprint.
+# Secrets are never written here: values marked `sync: false` are typed into
+# the Render dashboard when the Blueprint is first applied.
+# See docs/DEPLOY.md.
+services:
+  - type: web
+    name: letter-rush-server
+    runtime: node
+    plan: free
+    branch: main
+    autoDeploy: true
+    # Install only what the server needs to run (no test or lint tools).
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod
+    startCommand: pnpm --filter server start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # The live website, for example https://letter-rush-app.vercel.app
+      # (comma-separated, no trailing slash, never *).
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      # SECRET: Supabase secret key (sb_secret_...).
+      - key: SUPABASE_SECRET_KEY
+        sync: false

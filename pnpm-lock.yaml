@@ -318,6 +318,9 @@ importers:
       socket.io:
         specifier: ^4.8.4
         version: 4.8.4(supports-color@8.1.1)
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
     devDependencies:
       '@types/node':
         specifier: ^24.19.5
@@ -325,9 +328,6 @@ importers:
       socket.io-client:
         specifier: ^4.8.4
         version: 4.8.4(supports-color@8.1.1)
-      tsx:
-        specifier: ^4.23.16
-        version: 4.23.16
 
   packages/game-core: {}
 
