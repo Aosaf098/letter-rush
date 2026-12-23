@@ -54,3 +54,21 @@ export function emailSignIn(): boolean {
   // Expo replaces this exact expression at build time.
   return emailSignInFrom(process.env.EXPO_PUBLIC_EMAIL_SIGNIN);
 }
+
+/**
+ * The live website's address, for share links. Pure, so it can be tested.
+ * `pageOrigin`: the page's own address on the web (null in the phone app);
+ * `raw`: EXPO_PUBLIC_SITE_URL.
+ */
+export function siteUrlFrom(pageOrigin: string | null, raw: string | undefined): string | null {
+  const url = (pageOrigin ?? raw ?? "").trim().replace(/\/+$/, "");
+  return url === "" ? null : url;
+}
+
+/** The website's address for share links, or null when it isn't known. */
+export function siteUrl(): string | null {
+  // The phone app has a `window` but no `window.location`.
+  const origin = typeof window !== "undefined" ? (window.location?.origin ?? null) : null;
+  // Expo replaces this exact expression at build time.
+  return siteUrlFrom(origin, process.env.EXPO_PUBLIC_SITE_URL);
+}

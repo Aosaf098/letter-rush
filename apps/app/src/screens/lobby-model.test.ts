@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { GameSettings } from "@letter-rush/game-core";
 import {
   headerLine,
+  shareMessage,
   unsavedNote,
   mergePendingSettings,
   pendingAfterFailure,
@@ -148,5 +149,23 @@ describe("unsavedNote", () => {
       "Can't check your sign-in right now, so this game won't be saved.",
     );
     expect(unsavedNote(undefined)).toBeNull();
+  });
+});
+
+describe("shareMessage", () => {
+  it("adds a link that opens Home with the code filled in", () => {
+    expect(shareMessage("K7M2Q", "https://letter-rush-app.vercel.app")).toBe(
+      "Join my Letter Rush game. Room code: K7M2Q\nhttps://letter-rush-app.vercel.app/?code=K7M2Q",
+    );
+  });
+
+  it("trims a trailing slash from the site address", () => {
+    expect(shareMessage("K7M2Q", "https://letter-rush-app.vercel.app/")).toBe(
+      "Join my Letter Rush game. Room code: K7M2Q\nhttps://letter-rush-app.vercel.app/?code=K7M2Q",
+    );
+  });
+
+  it("is the code alone when there is no site address", () => {
+    expect(shareMessage("K7M2Q", null)).toBe("Join my Letter Rush game. Room code: K7M2Q");
   });
 });

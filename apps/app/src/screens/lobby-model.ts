@@ -119,3 +119,9 @@ export function pendingAfterFailure(
 export function unsavedNote(unsaved: boolean | undefined): string | null {
   return unsaved ? "Can't check your sign-in right now, so this game won't be saved." : null;
 }
+
+/** Share text for a room (docs/DESIGN.md Wording), with a link that fills in the code. */
+export function shareMessage(code: string, siteUrl: string | null): string {
+  const text = `Join my Letter Rush game. Room code: ${code}`;
+  return siteUrl === null ? text : `${text}\n${siteUrl.replace(/\/+$/, "")}/?code=${code}`;
+}

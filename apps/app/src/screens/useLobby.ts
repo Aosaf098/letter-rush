@@ -3,6 +3,7 @@ import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Platform, Share } from "react-native";
+import { siteUrl } from "../config";
 import { errorText } from "../logic/errors";
 import { useGame } from "../state/game-context";
 import type { RoomState } from "../state/room-state";
@@ -13,6 +14,7 @@ import {
   pendingAfterFailure,
   settingsNote,
   settleSettings,
+  shareMessage,
   shownSettings,
   startState,
 } from "./lobby-model";
@@ -59,7 +61,7 @@ export function useLobby(state: RoomState) {
   };
 
   const share = async () => {
-    const message = `Join my Letter Rush game. Room code: ${code}`;
+    const message = shareMessage(code, siteUrl());
     if (Platform.OS !== "web") {
       await Share.share({ message });
       return;

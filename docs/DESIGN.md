@@ -130,7 +130,11 @@ colour-blind players can tell them apart.
   has closed."; the game was opened in another tab or device: "You're
   playing this game on another screen."; the room is gone when the app
   tries to rejoin: "That game has ended."
-- Share text for a room: "Join my Letter Rush game. Room code: K7M2Q".
+- Share text for a room: "Join my Letter Rush game. Room code: K7M2Q",
+  then on a new line the link that opens Home with the code filled in:
+  "https://letter-rush-app.vercel.app/?code=K7M2Q" (the website's own
+  address; `EXPO_PUBLIC_SITE_URL` in the phone app; no link if neither is
+  known).
 - Too many requests from one connection: "Too many requests. Wait a moment
   and try again."
 - Short, plain sentences. No exclamation marks.
