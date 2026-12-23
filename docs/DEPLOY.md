@@ -141,4 +141,11 @@ In `apps/app/.env`, set `EXPO_PUBLIC_SERVER_URL` to the Render address and
   (step D).
 - **Sign-in and history stopped working**: Supabase may have paused the
   project (see above).
+- **Render's build fails at `corepack enable`**: in Render → the service →
+  **Settings**, set Build Command to
+  `npx --yes pnpm@12.29.0 install --frozen-lockfile --prod` and Start
+  Command to `npx --yes pnpm@12.29.0 --filter server start` (and the same
+  in `render.yaml`).
+- **Vercel's build fails at install** with a pnpm or lockfile version
+  error: check that `ENABLE_EXPERIMENTAL_COREPACK=1` is set (step A).
 - **Load test**: see `apps/server/load/README.md`.
