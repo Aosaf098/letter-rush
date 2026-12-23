@@ -164,3 +164,5 @@ Node 24 (see `.nvmrc`). pnpm settings live in `pnpm-workspace.yaml`
 - Run the phone app with Expo Go: `pnpm --filter app start`
 - Check the Expo setup: `pnpm dlx expo-doctor` (run inside `apps/app`)
 - Add an app dependency: `pnpm --filter app exec expo install <pkg>` (picks SDK-matched versions)
+- Load test a server: `pnpm --filter server load-test -- --url <server>` (see `apps/server/load/README.md`)
+- Deploy: push `main` (Vercel and Render deploy on their own). Setup, updates, settings and rollback: `docs/DEPLOY.md`

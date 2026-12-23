@@ -119,31 +119,36 @@ browsers, can play a full game together against a locally running server.
 **Done when:** a signed-in player finishes a game and sees it in their
 history, and a guest can still play a full game.
 
-## Milestone 6: Deploy to the web
+## Milestone 6: Deploy to the web (free plans only)
 
-- [ ] Deploy the game server to a host with WebSocket support (Render,
-      Railway or Fly.io)
-- [ ] Deploy the web app as a static site (Vercel, Netlify or Cloudflare
-      Pages)
-- [ ] Make the server's `start` script work after a production-only install:
-      it runs `tsx`, which is a dev dependency, so either move `tsx` to
-      `dependencies` or add a build step
-- [ ] Set the production server URL and Supabase keys as environment
-      variables, never in the code
-- [ ] Make a wrong `ALLOWED_ORIGINS` easy to spot: log the allowed origins
-      when the server starts (an empty value quietly falls back to
-      `http://localhost:8081`), and decide whether `*` should mean "any
-      site" (today it is treated as a literal address)
-- [ ] Add the live site's address to Supabase's allowed sign-in URLs
-- [ ] Hide email sign-in until custom SMTP (moved to "Later: email sign-in")
+Website on Vercel Hobby (https://letter-rush-app.vercel.app), game server on
+Render Free, Supabase Free. Setup and updates: `docs/DEPLOY.md`.
+
+- [x] Make the server's `start` script work after a production-only install
+      (`tsx` moved to `dependencies`); Render Blueprint in `render.yaml`
+- [x] Website build settings in `apps/app/vercel.json`
+- [x] Log the allowed origins at startup (and when the default was used);
+      `*` in `ALLOWED_ORIGINS` refuses to start
+- [x] Startup warning when the Supabase keys are missing (or only one is set)
+- [x] Rate limit per connection (20 messages at once, 10 a second; a
+      connection that floods for 10 seconds is cut off)
+- [x] Refuse malformed sign-in tokens without a call to Supabase
+- [x] "Waking up the server" screen while the sleeping free server starts
+- [x] Hide email sign-in until custom SMTP (moved to "Later: email sign-in")
+- [x] Favicon, page title, description and link preview image
+- [x] Privacy policy page (`/privacy`), linked from Welcome and Settings
+- [x] Share message includes the live link (`/?code=K7M2Q`), and the code
+      survives Welcome and Google sign-in
+- [x] Load-test script (`apps/server/load/`)
+- [x] Deploy guide (`docs/DEPLOY.md`)
+- [ ] Deploy the game server on Render and the website on Vercel; set their
+      environment variables (`docs/DEPLOY.md` A and B)
+- [ ] Add the live site to Supabase's Site URL and Redirect URLs, and to
+      Google's JavaScript origins (`docs/DEPLOY.md` C and D)
 - [ ] Publish the Google OAuth consent screen (out of "Testing"), so anyone
       can sign in with Google, not only the listed test users
-- [ ] Favicon, page title and a link preview image for sharing
-- [ ] Privacy policy page (needed because you store accounts and game history)
-- [ ] Optional: connect your own domain
-- [ ] Load test with fake players (k6 or Artillery) against the live server:
-      find how many players and rooms one server handles before it slows
-      down, and write the number in this file
+- [ ] Load test against the live server, within the free plan: result:
+      _not run yet_
 - [ ] Play a few full games with friends on the live site and fix what they
       report
 

@@ -54,10 +54,14 @@ Settings**, e.g. Resend):
 Until then the built-in sender only reaches members of your Supabase team,
 a few emails an hour.
 
-## 3. Redirect URLs (already done)
+## 3. Site URL and redirect URLs
 
-**Authentication → URL Configuration → Redirect URLs** must include
-`http://localhost:8081/**` (website) and `exp://**` (Expo Go).
+**Authentication → URL Configuration**:
+
+- **Site URL**: `https://letter-rush-app.vercel.app` (the live website).
+- **Redirect URLs** must include `https://letter-rush-app.vercel.app/**`
+  (live website), `http://localhost:8081/**` (local website) and `exp://**`
+  (Expo Go).
 
 ## 4. Keys
 
