@@ -39,6 +39,21 @@ export function codeFromSearch(search: string): string {
   return cleanCode(new URLSearchParams(search).get("code") ?? "");
 }
 
+export type CodeStore = { get(): string | null; set(code: string): void; clear(): void };
+
+/**
+ * The room code to prefill on Home. A shared link's code is kept (`store`, the
+ * tab's session storage on the web) so it survives Welcome and the Google
+ * sign-in round trip; `keep` is true while Welcome still has to be shown.
+ */
+export function sharedCode(search: string, store: CodeStore, { keep }: { keep: boolean }): string {
+  const fromLink = codeFromSearch(search);
+  const code = fromLink || (store.get() ?? "");
+  if (keep && code) store.set(code);
+  else store.clear();
+  return code;
+}
+
 /** The wide Home headline: the saved nickname, else the account's name, else none. */
 export function homeHeadline(savedNickname: string | null, accountName: string): string {
   const name = savedNickname || accountName;

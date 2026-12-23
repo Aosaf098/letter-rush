@@ -8,10 +8,11 @@ import { useGame } from "../state/game-context";
 import {
   cleanCode,
   cleanNickname,
-  codeFromSearch,
   codeProblem,
   homeHeadline,
   nicknameProblem,
+  sharedCode,
+  type CodeStore,
 } from "./home-model";
 
 export const KICK_TEXT = {
@@ -19,6 +20,32 @@ export const KICK_TEXT = {
   replaced: "You're playing this game on another screen.",
   gone: "That game has ended.",
 } as const;
+
+/** A shared link's room code, kept for this browser tab (web only). */
+const SHARED_CODE_KEY = "lr:sharedCode";
+const tabCodeStore: CodeStore = {
+  get: () => {
+    try {
+      return window.sessionStorage.getItem(SHARED_CODE_KEY);
+    } catch {
+      return null;
+    }
+  },
+  set: (code) => {
+    try {
+      window.sessionStorage.setItem(SHARED_CODE_KEY, code);
+    } catch {
+      // Storage blocked: the code just won't survive Welcome.
+    }
+  },
+  clear: () => {
+    try {
+      window.sessionStorage.removeItem(SHARED_CODE_KEY);
+    } catch {
+      // Nothing kept.
+    }
+  },
+};
 
 const offlineText = "Can't reach the game server. Check your connection and try again.";
 
@@ -28,11 +55,16 @@ export function useHome() {
   const { connection, identity, state, kicked, clearKicked } = useGame();
   const auth = useAuth();
   const [nickname, setNickname] = useState("");
+  // Kept until Home is really shown, so it survives Welcome and Google sign-in.
   const [code, setCode] = useState(() =>
     Platform.OS === "web" && typeof window !== "undefined"
-      ? codeFromSearch(window.location.search)
+      ? sharedCode(window.location.search, tabCodeStore, { keep: true })
       : "",
   );
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof window === "undefined") return;
+    if (auth.status === "guest" || auth.status === "signedIn") tabCodeStore.clear();
+  }, [auth.status]);
   const [nickError, setNickError] = useState<string | null>(null);
   const [codeError, setCodeError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

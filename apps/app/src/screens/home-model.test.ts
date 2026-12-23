@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   cleanCode,
   codeFromSearch,
+  sharedCode,
   codeProblem,
   homeHeadline,
   nicknameProblem,
@@ -37,5 +38,34 @@ describe("homeHeadline", () => {
     expect(homeHeadline("Sam", "Samira")).toBe("Ready for a round, Sam?");
     expect(homeHeadline(null, "Samira")).toBe("Ready for a round, Samira?");
     expect(homeHeadline(null, "")).toBe("Ready for a round?");
+  });
+});
+
+describe("sharedCode", () => {
+  function memory(initial: string | null = null) {
+    let value = initial;
+    return {
+      get: () => value,
+      set: (v: string) => void (value = v),
+      clear: () => void (value = null),
+      peek: () => value,
+    };
+  }
+
+  it("takes the code from the link and keeps it while Welcome is shown", () => {
+    const store = memory();
+    expect(sharedCode("?code=k7m2q", store, { keep: true })).toBe("K7M2Q");
+    expect(store.peek()).toBe("K7M2Q");
+  });
+
+  it("brings the kept code back after Welcome or Google sign-in, then forgets it", () => {
+    const store = memory("K7M2Q");
+    expect(sharedCode("", store, { keep: false })).toBe("K7M2Q");
+    expect(store.peek()).toBeNull();
+    expect(sharedCode("", store, { keep: false })).toBe("");
+  });
+
+  it("a code in the link wins over a kept one", () => {
+    expect(sharedCode("?code=ABCDE", memory("K7M2Q"), { keep: false })).toBe("ABCDE");
   });
 });
