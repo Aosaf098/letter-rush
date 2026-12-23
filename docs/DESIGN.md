@@ -131,6 +131,8 @@ colour-blind players can tell them apart.
   playing this game on another screen."; the room is gone when the app
   tries to rejoin: "That game has ended."
 - Share text for a room: "Join my Letter Rush game. Room code: K7M2Q".
+- Too many requests from one connection: "Too many requests. Wait a moment
+  and try again."
 - Short, plain sentences. No exclamation marks.
 
 ## Categories on screen
