@@ -141,14 +141,29 @@ Render Free, Supabase Free. Setup and updates: `docs/DEPLOY.md`.
       survives Welcome and Google sign-in
 - [x] Load-test script (`apps/server/load/`)
 - [x] Deploy guide (`docs/DEPLOY.md`)
-- [ ] Deploy the game server on Render and the website on Vercel; set their
-      environment variables (`docs/DEPLOY.md` A and B)
-- [ ] Add the live site to Supabase's Site URL and Redirect URLs, and to
+- [x] Deploy the game server on Render
+      (https://letter-rush-server.onrender.com) and the website on Vercel;
+      set their environment variables (`docs/DEPLOY.md` A and B)
+- [x] Add the live site to Supabase's Site URL and Redirect URLs, and to
       Google's JavaScript origins (`docs/DEPLOY.md` C and D)
-- [ ] Publish the Google OAuth consent screen (out of "Testing"), so anyone
+- [x] Publish the Google OAuth consent screen (out of "Testing"), so anyone
       can sign in with Google, not only the listed test users
-- [ ] Load test against the live server, within the free plan: result:
-      _not run yet_
+- [x] Load test against the live server, within the free plan (23 Dec
+      2026, two 10-minute runs, guest bots, `apps/server/load/`):
+      **275 rooms (1,100 players) with no errors or dropped connections and
+      replies under 500 ms** (p95 331 ms). Replies held at about 215 ms
+      (mostly network time) up to 225 rooms (900 players) and started to
+      rise at 250 rooms. The test stopped at its 10-minute limit, so the
+      true ceiling is higher. Bots finish a round in about 10 seconds, far
+      busier than real players, so real games load the server less. Plan
+      on one free server for about 200 rooms at once.
+- [x] Live checks (23 Dec 2026): a full 5-round game on the live site (host
+      on the wide layout, a friend who joined through the share link on the
+      phone layout, two bots); game sockets from other sites refused; link
+      preview tags, `og.png` and `/privacy` served. Cold start from sleep:
+      the waking screen showed and Home was ready about 15 s after opening
+      the site. Still for you: Google sign-in with an account that isn't a
+      test user (then the game in History), and Expo Go on the live server
 - [ ] Play a few full games with friends on the live site and fix what they
       report
 
