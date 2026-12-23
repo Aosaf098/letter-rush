@@ -7,13 +7,17 @@ import { SettingsButton } from "../ui/SettingsButton";
 import { ErrorLine } from "../ui/ErrorLine";
 import { Txt } from "../ui/Txt";
 import { useLayout } from "../ui/useLayout";
+import { useConnectScreen } from "../net/useConnectScreen";
 import { HomeWide } from "./HomeWide";
 import { KICK_TEXT, useHome, type HomeModel } from "./useHome";
+import { Waking } from "./Waking";
 
 export function Home() {
   const model = useHome();
   const layout = useLayout();
   const { colors } = useTheme();
+  const wake = useConnectScreen();
+  if (wake.screen !== "none") return <Waking screen={wake.screen} retry={wake.retry} />;
   if (!model.ready) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   return layout === "wide" ? <HomeWide {...model} /> : <HomePhone {...model} />;
 }

@@ -273,6 +273,14 @@ wraps to colour 1). Used for the person avatar next to Name answers.
       points" and its card "You were disconnected this round." Graph: the
       perfect-rounds line ("2 perfect rounds") and the two charts.
     - Empty: "No games yet. Games you finish while signed in appear here."
+12. **Waking up the server** (no image; same layout as Reconnecting: icon
+    in a `soft` circle, title, muted body, centred): shown on Home and in
+    a room only until the app's first connection, when that takes over 2
+    seconds (the free server sleeps when idle). Hourglass icon, "Waking up
+    the server", "This can take up to a minute…". After 90 seconds: wifi-off
+    icon, "Can't reach the server", "Check your connection and try
+    again.", and a **Try again** button. Welcome, Rules, Settings, History
+    and Privacy never wait for the game server.
       and **Back to home**. Loading: "Loading your games…". Error: "Can't
       load your history. Check your connection and try again." with **Try
       again**. Not found: "That game isn't in your history." with a

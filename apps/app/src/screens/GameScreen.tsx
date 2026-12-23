@@ -1,6 +1,7 @@
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect } from "react";
 import { View } from "react-native";
+import { useConnectScreen } from "../net/useConnectScreen";
 import { useGame } from "../state/game-context";
 import { useTheme } from "../theme/theme";
 import { Lobby } from "./Lobby";
@@ -8,6 +9,7 @@ import { Final } from "./Final";
 import { Reconnecting } from "./Reconnecting";
 import { Round } from "./Round";
 import { RoundResults } from "./RoundResults";
+import { Waking } from "./Waking";
 
 /** /room/CODE: shows the screen for the room's phase, or Reconnecting while offline. */
 export function GameScreen() {
@@ -15,12 +17,15 @@ export function GameScreen() {
   const router = useRouter();
   const { code } = useLocalSearchParams<{ code: string }>();
   const { state, status, kicked } = useGame();
+  const wake = useConnectScreen();
 
   // The address follows the room this device is actually in.
   useEffect(() => {
     if (state && state.snapshot.code !== code) router.replace(`/room/${state.snapshot.code}`);
   }, [state, code, router]);
 
+  // Before the first connection (a sleeping server): the waking screen, not Reconnecting.
+  if (wake.screen !== "none") return <Waking screen={wake.screen} retry={wake.retry} />;
   if (!state) {
     if (status === "reconnecting") return <Reconnecting state={null} />;
     // Only while the first connection and rejoin are under way; otherwise there's no room here.
