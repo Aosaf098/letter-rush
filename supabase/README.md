@@ -15,6 +15,10 @@ games. Do these steps once in the Supabase dashboard
 
 ## 2. Email sign-in (link now, code after custom SMTP)
 
+Email sign-in is hidden in the app for now (`EXPO_PUBLIC_EMAIL_SIGNIN` in
+`apps/app/.env.example`); it comes back with custom SMTP (`docs/PLAN.md`
+"Later: email sign-in"). The rest of this section is for then.
+
 The app accepts both ways to sign in by email:
 
 - **The sign-in link** in Supabase's default email. Nothing to set up. The

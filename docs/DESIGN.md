@@ -169,7 +169,10 @@ wraps to colour 1). Used for the person avatar next to Name answers.
      #FFFFFF background, 1 px #747775 border, #1F1F1F text. Dark: #131314
      background, 1 px #8E918F border, #E3E3E3 text. Same 52 px height and
      12 px corners as our buttons.
-   - Continue with email: secondary button with a mail icon. Play as guest:
+   - Continue with email is hidden for now (set `EXPO_PUBLIC_EMAIL_SIGNIN=on`
+     to show it, after custom SMTP; see `docs/PLAN.md` "Later: email
+     sign-in"). When shown:
+     secondary button with a mail icon. Play as guest:
      `soft` background with `softText`. Under it: "Guests can play every
      mode, but games aren't saved."
    - The "Terms and Privacy Policy" line in the images is left out until

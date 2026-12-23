@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useEffect, useReducer, useState } from "react";
 import { useAuth } from "../auth/auth-context";
+import { emailSignIn } from "../config";
 import { codeProblem, emailProblem, errorMarksField } from "../auth/auth-model";
 import { currentDevPlayer, deviceStore } from "../device-identity";
 import { useNow } from "../ui/useNow";
@@ -36,6 +37,7 @@ export function useWelcome() {
 
   // Back from the mail app after a reload: carry on at the code step.
   useEffect(() => {
+    if (!emailSignIn()) return;
     void deviceStore
       .get(pendingKey())
       .catch(() => null)
@@ -76,6 +78,8 @@ export function useWelcome() {
 
   return {
     step: state.step,
+    /** Off until custom email (SMTP) is set up: Google and guest only. */
+    emailOn: emailSignIn(),
     sentTo: state.step === "code" ? state.email : "",
     /** Shown after "Delete account and history". */
     deletedNote: deleted === "1" ? "Your account and saved games were deleted." : null,

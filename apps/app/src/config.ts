@@ -40,3 +40,17 @@ export function supabaseConfig(): { url: string; key: string } | null {
     process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   );
 }
+
+/** Email sign-in is shown only when set to "on". Pure, so it can be tested. */
+export function emailSignInFrom(raw: string | undefined): boolean {
+  return (raw ?? "").trim().toLowerCase() === "on";
+}
+
+/**
+ * Whether the Welcome screen offers email sign-in. Off until a custom email
+ * provider is set up for Supabase (docs/PLAN.md "Later: email sign-in").
+ */
+export function emailSignIn(): boolean {
+  // Expo replaces this exact expression at build time.
+  return emailSignInFrom(process.env.EXPO_PUBLIC_EMAIL_SIGNIN);
+}

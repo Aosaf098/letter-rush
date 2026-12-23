@@ -144,13 +144,15 @@ function SignInActions(model: WelcomeModel) {
   return (
     <View style={styles.stack}>
       <GoogleButton onPress={model.google} disabled={model.busy} />
-      <Button
-        kind="secondary"
-        label="Continue with email"
-        icon={<Mail size={18} color={colors.text} />}
-        onPress={model.useEmail}
-        disabled={model.busy}
-      />
+      {model.emailOn ? (
+        <Button
+          kind="secondary"
+          label="Continue with email"
+          icon={<Mail size={18} color={colors.text} />}
+          onPress={model.useEmail}
+          disabled={model.busy}
+        />
+      ) : null}
       {model.error ? <ErrorLine text={model.error} /> : null}
       <View style={styles.divider}>
         <View style={[styles.rule, { backgroundColor: colors.line }]} />

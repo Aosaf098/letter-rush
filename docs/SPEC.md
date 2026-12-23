@@ -352,7 +352,8 @@ the place: tied players at the top are joint winners.
 
 Players choose how to play when they open the app:
 
-- **Sign in with email**
+- **Sign in with email** (off for now: hidden until the game has its own
+  domain and email provider, see `docs/PLAN.md` "Later: email sign-in")
 - **Sign in with Google**
 - **Play as guest:** no account. A guest can create and join rooms like
   anyone else, but nothing is saved after the game.

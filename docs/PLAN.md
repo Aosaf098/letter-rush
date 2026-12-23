@@ -135,12 +135,7 @@ history, and a guest can still play a full game.
       `http://localhost:8081`), and decide whether `*` should mean "any
       site" (today it is treated as a literal address)
 - [ ] Add the live site's address to Supabase's allowed sign-in URLs
-- [ ] Set up our own email provider (custom SMTP) for Supabase Auth (such as
-      Resend's free tier), so friends get sign-in emails: Supabase's
-      built-in sender only reaches the project's team, a few emails an
-      hour. Then edit the "Magic Link" and "Confirm signup" templates to
-      show the 6-digit code (`{{ .Token }}`) as well as the link (see
-      `supabase/README.md`)
+- [ ] Hide email sign-in until custom SMTP (moved to "Later: email sign-in")
 - [ ] Publish the Google OAuth consent screen (out of "Testing"), so anyone
       can sign in with Google, not only the listed test users
 - [ ] Favicon, page title and a link preview image for sharing
@@ -155,6 +150,22 @@ history, and a guest can still play a full game.
 **Done when:** friends can open the link, sign in or play as guests, and
 finish games with no blocking bugs. The phone app (through Expo Go) can
 join the same live games.
+
+## Later: email sign-in (needs your own domain)
+
+Email sign-in is built but hidden (`EXPO_PUBLIC_EMAIL_SIGNIN`), because
+Supabase's built-in sender only reaches the project's team, a few emails an
+hour, and free email providers need a domain you own.
+
+- [ ] Connect your own domain (to the website on Vercel, and verified with the
+      email provider)
+- [ ] Set up our own email provider (custom SMTP) for Supabase Auth (such as
+      Resend's free tier): **Project Settings → Authentication → SMTP
+      Settings**
+- [ ] Edit the "Magic Link" and "Confirm signup" templates to show the
+      6-digit code (`{{ .Token }}`) as well as the link (see
+      `supabase/README.md`)
+- [ ] Set `EXPO_PUBLIC_EMAIL_SIGNIN=on` in Vercel and redeploy
 
 ## Later: scale up (only when real players need it)
 
