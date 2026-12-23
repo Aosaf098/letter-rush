@@ -27,11 +27,19 @@ function parsePort(raw: string | undefined): number {
   return port;
 }
 
-function parseOrigins(raw: string | undefined): string[] {
-  const origins = (raw ?? "")
+function listedOrigins(raw: string | undefined): string[] {
+  return (raw ?? "")
     .split(",")
     .map((origin) => origin.trim())
     .filter((origin) => origin !== "");
+}
+
+function parseOrigins(raw: string | undefined): string[] {
+  const origins = listedOrigins(raw);
+  // Socket.IO would treat "*" as a literal address, so nothing could connect.
+  if (origins.includes("*")) {
+    throw new Error("ALLOWED_ORIGINS can't be *: list your site addresses");
+  }
   return origins.length > 0 ? origins : [...DEFAULT_ORIGINS];
 }
 
@@ -42,4 +50,33 @@ function parseSupabase(
   const url = (rawUrl ?? "").trim().replace(/\/+$/, "");
   const secretKey = (rawKey ?? "").trim();
   return url !== "" && secretKey !== "" ? { url, secretKey } : null;
+}
+
+/**
+ * Lines the server prints at startup, so a wrong ALLOWED_ORIGINS or missing
+ * Supabase keys are easy to spot in the host's logs.
+ */
+export function startupReport(
+  config: ServerConfig,
+  env: Record<string, string | undefined>,
+): { info: string[]; warnings: string[] } {
+  const usedDefault = listedOrigins(env.ALLOWED_ORIGINS).length === 0;
+  const info = [
+    `Allowed origins: ${config.allowedOrigins.join(", ")}` +
+      (usedDefault ? " (default, ALLOWED_ORIGINS not set)" : ""),
+  ];
+  const warnings: string[] = [];
+  if (config.supabase) {
+    info.push("Accounts: on");
+  } else {
+    const missing = (["SUPABASE_URL", "SUPABASE_SECRET_KEY"] as const).filter(
+      (key) => (env[key] ?? "").trim().replace(/\/+$/, "") === "",
+    );
+    const what =
+      missing.length === 2 ? `${missing.join(" and ")} are not set` : `${missing[0]} is not set`;
+    warnings.push(
+      `WARNING: accounts are off (${what}). Everyone plays as a guest and no games are saved.`,
+    );
+  }
+  return { info, warnings };
 }

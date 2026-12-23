@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { supabaseAccountAdmin } from "./account-route";
 import { SupabaseAccountVerifier } from "./accounts";
-import { loadConfig } from "./config";
+import { loadConfig, startupReport } from "./config";
 import type { ServerDeps } from "./deps";
 import { createServer } from "./server";
 import { SupabaseGameRecorder, supabaseHistoryStore } from "./supabase-recorder";
@@ -38,9 +38,7 @@ const { httpServer } = createServer(config, accountDeps());
 
 httpServer.listen(config.port, () => {
   console.log(`Letter Rush server listening on http://localhost:${config.port}`);
-  console.log(
-    config.supabase
-      ? "Accounts: on"
-      : "Accounts: off (SUPABASE_URL or SUPABASE_SECRET_KEY not set; everyone plays as a guest)",
-  );
+  const { info, warnings } = startupReport(config, process.env);
+  for (const line of info) console.log(line);
+  for (const line of warnings) console.warn(line);
 });
